@@ -1681,14 +1681,8 @@ window.validarSegundaUnidadFormulario = function(form, checkboxId, cajaId) {
     const factorVal = parseFloat(inputFactor?.value || '');
     const pvsVal = parseFloat(inputPVSec?.value || '');
     const pcsVal = parseFloat(inputPCSec?.value || '');
-    const tieneAlgunDato = !!(
-        (selectSec && selectSec.value) ||
-        (!isNaN(factorVal) && factorVal > 0) ||
-        (!isNaN(pvsVal) && pvsVal > 0) ||
-        (!isNaN(pcsVal) && pcsVal > 0)
-    );
 
-    if (!((checkbox && checkbox.checked) || tieneAlgunDato)) {
+    if (!checkbox || !checkbox.checked) {
         return true;
     }
 

@@ -232,8 +232,7 @@ class ProductoController extends Controller
         $intentoActivar = $habilitada
             || $request->filled('id_unidad_secundaria')
             || ($pvs ?? 0) > 0
-            || ($pcs ?? 0) > 0
-            || ($tieneFactor && $factor > 0);
+            || ($pcs ?? 0) > 0;
 
         if ($intentoActivar) {
             if (!$request->filled('id_unidad_secundaria')) {
