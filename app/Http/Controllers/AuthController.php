@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class AuthController extends Controller
 {
@@ -24,6 +26,13 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
+            $request->session()->put('last_activity_time', time());
+
+            if ($uid = Auth::id()) {
+                DB::table('users')->where('id', $uid)->update(['ultima_conexion' => now()]);
+                Cache::put('user_online_' . $uid, true, now()->addMinutes(5));
+            }
+
             return redirect()->intended('/inicio');
         }
 
@@ -34,6 +43,10 @@ class AuthController extends Controller
 
     // Cierra la sesión
     public function logout(Request $request) {
+        if ($uid = Auth::id()) {
+            DB::table('users')->where('id', $uid)->update(['ultima_conexion' => now()]);
+            Cache::forget('user_online_' . $uid);
+        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

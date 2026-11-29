@@ -5,6 +5,8 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 class CheckInactivity
@@ -26,6 +28,9 @@ class CheckInactivity
             $lastActivity = session('last_activity_time');
 
             if ($lastActivity && (time() - $lastActivity) > $this->timeout) {
+                if ($uid = Auth::id()) {
+                    Cache::forget('user_online_' . $uid);
+                }
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
@@ -40,8 +45,17 @@ class CheckInactivity
                 return redirect()->route('login')->with('warning', 'Tu sesión se cerró automáticamente por inactividad (15 minutos sin uso). Por tu seguridad, vuelve a ingresar.');
             }
 
-            // Actualizar la marca de tiempo de la última actividad
+            // Actualizar la marca de tiempo de la última actividad y estado de conexión
             session(['last_activity_time' => time()]);
+            $user = Auth::user();
+            if ($user) {
+                Cache::put('user_online_' . $user->id, true, now()->addMinutes(5));
+                if (!$user->ultima_conexion || $user->ultima_conexion->lt(now()->subMinute())) {
+                    $ahora = now();
+                    DB::table('users')->where('id', $user->id)->update(['ultima_conexion' => $ahora]);
+                    $user->ultima_conexion = $ahora;
+                }
+            }
         }
 
         return $next($request);

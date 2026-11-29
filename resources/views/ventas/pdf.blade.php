@@ -225,13 +225,7 @@
                 <td style="width: 40%; text-align: right;">
                     <span class="info-label">Método de Pago:</span><br>
                     <span class="info-value">
-                        @if($venta->metodo_pago === 'QR')
-                            QR SIMPLE / TRANSFERENCIA
-                        @elseif($venta->metodo_pago === 'Por Pagar')
-                            VENTA A CRÉDITO (PENDIENTE)
-                        @else
-                            EFECTIVO
-                        @endif
+                        {{ $venta->metodo_pago_legible }}
                     </span>
                 </td>
             </tr>

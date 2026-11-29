@@ -10,6 +10,7 @@ use App\Models\MovimientoCaja;
 use App\Models\CajaChicaMovimiento;
 use App\Models\CierreMes;
 use App\Models\Configuracion;
+use App\Models\GastoFijoPlantilla;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -67,6 +68,50 @@ class GastoController extends Controller
         $turnoActivo = ArqueoCaja::sesionActiva();
         $saldoCajaChica = CajaChicaMovimiento::saldoActual();
 
+        // ----------------------------------------------------
+        // Gastos Fijos del Mes (Pestaña 2)
+        // ----------------------------------------------------
+        $mesFijo = $request->input('mes_fijo', Carbon::now()->format('Y-m'));
+        $carbonMesFijo = Carbon::parse($mesFijo . '-01');
+        $anioFijo = $carbonMesFijo->year;
+        $numMesFijo = $carbonMesFijo->month;
+
+        $plantillasFijas = GastoFijoPlantilla::with('categoria')->orderBy('dia_vencimiento')->get();
+
+        $gastosFijosMes = Gasto::whereNotNull('gasto_fijo_plantilla_id')
+            ->whereYear('fecha', $anioFijo)
+            ->whereMonth('fecha', $numMesFijo)
+            ->get()
+            ->keyBy('gasto_fijo_plantilla_id');
+
+        $checklistFijos = $plantillasFijas->map(function ($p) use ($gastosFijosMes, $carbonMesFijo) {
+            $gasto = $gastosFijosMes->get($p->id);
+            $hoy = Carbon::today();
+            $diaVenc = $p->dia_vencimiento;
+            $fechaVenc = $carbonMesFijo->copy()->day(min($diaVenc, $carbonMesFijo->daysInMonth));
+
+            if ($gasto) {
+                $estado = 'pagado';
+            } elseif ($carbonMesFijo->isPast() && ($carbonMesFijo->format('Y-m') < $hoy->format('Y-m') || ($carbonMesFijo->format('Y-m') === $hoy->format('Y-m') && $hoy->day > $diaVenc))) {
+                $estado = 'vencido';
+            } else {
+                $estado = 'pendiente';
+            }
+
+            return [
+                'plantilla'  => $p,
+                'gasto'      => $gasto,
+                'estado'     => $estado,
+                'fecha_venc' => $fechaVenc,
+            ];
+        });
+
+        $checklistActivos = $checklistFijos->filter(fn($item) => (bool) $item['plantilla']->activo);
+        $totalEstimadoFijos = $plantillasFijas->where('activo', true)->sum('monto_estimado');
+        $totalPagadoFijos = $gastosFijosMes->sum('monto');
+        $conteoPagadosFijos = $checklistActivos->where('estado', 'pagado')->count();
+        $conteoPendientesFijos = $checklistActivos->whereIn('estado', ['pendiente', 'vencido'])->count();
+
         return view('finanzas.gastos.index', compact(
             'gastos',
             'categorias',
@@ -78,7 +123,14 @@ class GastoController extends Controller
             'gastosBancoQr',
             'conteoGastos',
             'fechaDesde',
-            'fechaHasta'
+            'fechaHasta',
+            'mesFijo',
+            'checklistFijos',
+            'plantillasFijas',
+            'totalEstimadoFijos',
+            'totalPagadoFijos',
+            'conteoPagadosFijos',
+            'conteoPendientesFijos'
         ));
     }
 
@@ -119,9 +171,13 @@ class GastoController extends Controller
                 $movimientoCajaId = null;
 
                 if ($request->origen_pago === 'gaveta') {
-                    $sesion = ArqueoCaja::sesionActiva();
+                    $sesion = ArqueoCaja::sesionActivaLocked();
                     if (!$sesion) {
                         throw new \Exception('No hay ningún Turno de Caja abierto en este momento. Abre un turno en "Turno en Vivo" antes de registrar un gasto desde gaveta, o selecciona otro origen de pago.');
+                    }
+                    if ($sesion->efectivo_esperado < $monto) {
+                        $sim = Configuracion::monedaSimbolo();
+                        throw new \Exception("Efectivo insuficiente en Gaveta ({$sim} " . number_format($sesion->efectivo_esperado, 2) . ") para registrar este gasto de {$sim} " . number_format($monto, 2) . '.');
                     }
 
                     // 1. Crear el egreso en la gaveta activa
@@ -157,7 +213,7 @@ class GastoController extends Controller
                     $movCaja->update(['gasto_id' => $gasto->id]);
 
                 } elseif ($request->origen_pago === 'caja_chica') {
-                    $saldoActual = CajaChicaMovimiento::saldoActual();
+                    $saldoActual = CajaChicaMovimiento::saldoActualLocked();
                     if ($saldoActual < $monto) {
                         $sim = Configuracion::monedaSimbolo();
                         throw new \Exception('Saldo insuficiente en Caja Chica. Saldo disponible actual: ' . $sim . ' ' . number_format($saldoActual, 2) . '. Realiza una reposición antes de registrar este gasto.');
@@ -221,6 +277,13 @@ class GastoController extends Controller
     {
         $gasto = Gasto::findOrFail($id);
 
+        // 0. Impedir borrar gastos administrados por RRHH (deben gestionarse/revertirse desde RRHH)
+        $tieneMovRrhh = \App\Models\EmpleadoMovimiento::where('gasto_id', $gasto->id)->exists();
+        $tienePlanillaRrhh = \App\Models\PlanillaDetalle::where('gasto_id', $gasto->id)->exists();
+        if ($tieneMovRrhh || $tienePlanillaRrhh) {
+            return back()->with('error', 'Este gasto fue generado automáticamente desde Recursos Humanos (Adelanto o Liquidación de Planilla). Por seguridad contable debe gestionarse desde el módulo RRHH.');
+        }
+
         // 1. Validar si el mes cuenta con cierre oficial congelado
         $mesGasto = Carbon::parse($gasto->fecha)->format('Y-m');
         $cierreMes = CierreMes::where('mes', $mesGasto)->where('estado', 'Cerrado')->first();
@@ -228,8 +291,8 @@ class GastoController extends Controller
             return back()->with('error', "No se puede eliminar este gasto porque pertenece al mes {$mesGasto}, el cual cuenta con un Cierre de Mes Oficial congelado.");
         }
 
-        // 2. Validar si pertenece a un turno de gaveta cerrado
-        if ($gasto->turno_caja_id) {
+        // 2. Validar si pertenece a un turno de gaveta cerrado (solo cuando salió efectivo de gaveta)
+        if ($gasto->origen_pago === 'gaveta' && $gasto->turno_caja_id) {
             $turno = ArqueoCaja::find($gasto->turno_caja_id);
             if ($turno && $turno->estado === 'cerrado') {
                 return back()->with('error', "No se puede eliminar este gasto porque pertenece al Turno de Caja #{$turno->id}, el cual ya se encuentra cerrado.");
@@ -238,23 +301,30 @@ class GastoController extends Controller
 
         try {
             DB::transaction(function () use ($gasto) {
-                // Si el origen fue gaveta y el turno sigue abierto
+                // Si el origen fue gaveta (o tuvo movimiento en caja y el turno sigue abierto)
                 if ($gasto->origen_pago === 'gaveta') {
+                    $turno = $gasto->turno_caja_id ? ArqueoCaja::where('id', $gasto->turno_caja_id)->lockForUpdate()->first() : null;
+                    if ($turno && $turno->estado === 'cerrado') {
+                        throw new \Exception("El Turno de Caja #{$turno->id} ya se encuentra cerrado.");
+                    }
                     if ($gasto->movimiento_caja_id) {
                         $mov = MovimientoCaja::find($gasto->movimiento_caja_id);
                         if ($mov) {
                             $mov->delete();
                         }
                     }
-                    if ($gasto->turno_caja_id) {
-                        $turno = ArqueoCaja::find($gasto->turno_caja_id);
-                        if ($turno && $turno->estado === 'abierto') {
-                            $turno->decrement('total_egresos', $gasto->monto);
-                        }
+                    if ($turno && $turno->estado === 'abierto') {
+                        $turno->decrement('total_egresos', $gasto->monto);
+                    }
+                } elseif ($gasto->movimiento_caja_id) {
+                    // Limpiar movimiento QR espejo en turno abierto si existiera
+                    $turno = $gasto->turno_caja_id ? ArqueoCaja::where('id', $gasto->turno_caja_id)->lockForUpdate()->first() : null;
+                    if (!$turno || $turno->estado === 'abierto') {
+                        MovimientoCaja::where('id', $gasto->movimiento_caja_id)->delete();
                     }
                 } elseif ($gasto->origen_pago === 'caja_chica') {
-                    // Reversión auditable en Caja Chica para no romper la cadena de saldos
-                    $saldoPrevio = CajaChicaMovimiento::saldoActual();
+                    // Reversión auditable en Caja Chica con bloqueo pesimista
+                    $saldoPrevio = CajaChicaMovimiento::saldoActualLocked();
                     $nuevoSaldo = round($saldoPrevio + floatval($gasto->monto), 2);
 
                     CajaChicaMovimiento::create([

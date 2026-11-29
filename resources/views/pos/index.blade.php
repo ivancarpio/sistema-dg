@@ -124,11 +124,11 @@
     .btn-tarifa {
         border-radius: 8px !important;
         border: 1px solid transparent;
-        color: #64748b;
+        color: #475569;
         background: transparent;
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
         text-align: center;
-        font-size: 0.82rem;
+        font-size: 0.875rem;
     }
     .btn-tarifa:hover {
         background: #ffffff;
@@ -141,7 +141,7 @@
         box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
     }
     .btn-check:checked + label#lblTarifaRegular {
-        background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%) !important;
+        background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%) !important;
         border-color: #0284c7 !important;
         color: #0369a1 !important;
         box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25) !important;
@@ -208,6 +208,16 @@
         cursor: not-allowed;
     }
 
+    /* Quitar controles de incremento/decremento y prevenir scroll en input adelanto */
+    .input-adelanto-custom::-webkit-outer-spin-button,
+    .input-adelanto-custom::-webkit-inner-spin-button {
+        -webkit-appearance: none !important;
+        margin: 0 !important;
+    }
+    .input-adelanto-custom {
+        -moz-appearance: textfield !important;
+    }
+
     /* Paginación SaaS moderna para POS */
     .pos-pagination {
         display: flex;
@@ -242,7 +252,7 @@
     .pos-pagination .page-item.disabled .page-link {
         background: #f8fafc;
         border-color: #f1f5f9;
-        color: #94a3b8;
+        color: #475569;
         cursor: not-allowed;
     }
 
@@ -277,7 +287,7 @@
         transition: all 0.18s ease-in-out;
         border: none !important;
         box-shadow: none !important;
-        color: #64748b;
+        color: #475569;
         cursor: pointer;
         background: transparent;
     }
@@ -312,7 +322,7 @@
             font-size: 1.1rem !important;
         }
         .header-pos-title small {
-            font-size: 0.72rem !important;
+            font-size: 0.78125rem !important;
         }
         .header-pos-icon {
             width: 36px !important;
@@ -332,7 +342,7 @@
             gap: 6px !important;
         }
         .header-pos-badges .badge {
-            font-size: 0.72rem !important;
+            font-size: 0.78125rem !important;
             padding: 4px 8px !important;
         }
 
@@ -342,57 +352,57 @@
         #filtroCategoria,
         #btnActualizarCatalogoPos {
             height: 36px !important;
-            font-size: 0.82rem !important;
+            font-size: 0.875rem !important;
         }
         .search-btn-left {
             padding: 0 10px !important;
-            font-size: 0.82rem !important;
+            font-size: 0.875rem !important;
         }
         #btnActualizarCatalogoPos {
-            font-size: 0.76rem !important;
+            font-size: 0.78125rem !important;
             padding: 4px 8px !important;
         }
 
         /* Tabla de productos compacta para scroll cómodo */
         .table-custom-header th {
             padding: 7px 6px !important;
-            font-size: 0.65rem !important;
+            font-size: 0.78125rem !important;
             letter-spacing: 0.3px !important;
         }
         .table-custom td {
             padding: 6px 6px !important;
-            font-size: 0.78rem !important;
+            font-size: 0.875rem !important;
         }
         .pos-prod-nombre {
-            font-size: 0.78rem !important;
+            font-size: 0.875rem !important;
             line-height: 1.25 !important;
             font-weight: 700 !important;
             margin-bottom: 2px !important;
         }
         .badge-code {
-            font-size: 0.68rem !important;
+            font-size: 0.78125rem !important;
             padding: 1.5px 5px !important;
             border-radius: 4px !important;
         }
         .val-precio-venta {
-            font-size: 0.82rem !important;
+            font-size: 0.875rem !important;
         }
         .val-precio-cliente {
-            font-size: 0.78rem !important;
+            font-size: 0.875rem !important;
         }
         .grupo-unidades-pos {
             padding: 1px !important;
         }
         .btn-toggle-unidad {
-            font-size: 0.65rem !important;
+            font-size: 0.78125rem !important;
             padding: 1px 4px !important;
         }
         .btn-agregar-producto {
-            font-size: 0.72rem !important;
+            font-size: 0.78125rem !important;
             padding: 3px 8px !important;
         }
         .btn-agregar-producto .lbl-btn-agregar {
-            font-size: 0.72rem !important;
+            font-size: 0.78125rem !important;
         }
         td.ps-4 {
             padding-left: 6px !important;
@@ -416,12 +426,12 @@
             padding: 10px !important;
         }
         .btn-tarifa {
-            font-size: 0.74rem !important;
+            font-size: 0.78125rem !important;
             padding: 4px 6px !important;
         }
         .btn-metodo-pago {
             padding: 6px 4px !important;
-            font-size: 0.76rem !important;
+            font-size: 0.78125rem !important;
         }
     }
 </style>
@@ -586,19 +596,19 @@
                                 @if($tieneSec)
                                     <!-- Selector interactivo de unidad dual -->
                                     <div class="mt-1.5 d-flex align-items-center gap-1.5 selector-unidades-row">
-                                        <span class="text-muted" style="font-size: 0.70rem; font-weight: 600;">Vender por:</span>
+                                        <span class="text-muted" style="font-size: 0.78125rem; font-weight: 600;">Vender por:</span>
                                         <div class="btn-group btn-group-sm rounded-pill p-0.5 grupo-unidades-pos" role="group">
-                                            <button type="button" class="btn btn-xs py-0.5 px-2 rounded-pill fw-bold btn-toggle-unidad active" data-tipo="base" style="font-size: 0.72rem;">
+                                            <button type="button" class="btn btn-xs py-0.5 px-2 rounded-pill fw-bold btn-toggle-unidad active" data-tipo="base" style="font-size: 0.78125rem;">
                                                 <i class="bi bi-tag me-0.5"></i>{{ $unidadBase }}
                                             </button>
-                                            <button type="button" class="btn btn-xs py-0.5 px-2 rounded-pill fw-bold btn-toggle-unidad" data-tipo="secundaria" style="font-size: 0.72rem;">
+                                            <button type="button" class="btn btn-xs py-0.5 px-2 rounded-pill fw-bold btn-toggle-unidad" data-tipo="secundaria" style="font-size: 0.78125rem;">
                                                 <i class="bi bi-boxes me-0.5"></i>{{ $unidadSec }} (x{{ number_format($factorSec, 0) }})
                                             </button>
                                         </div>
                                     </div>
                                 @else
                                     <div class="mt-0.5">
-                                        <span class="badge bg-light text-secondary border py-0 px-1.5" style="font-size: 0.68rem;">
+                                        <span class="badge bg-light text-secondary border py-0 px-1.5" style="font-size: 0.78125rem;">
                                             <i class="bi bi-rulers me-1"></i>{{ $unidadBase }}
                                         </span>
                                     </div>
@@ -627,7 +637,7 @@
                                         {{ $stk }}
                                     </span>
                                 @endif
-                                <div class="text-muted small mt-0.5 txt-unidad-stock" style="font-size: 0.68rem;">
+                                <div class="text-muted small mt-0.5 txt-unidad-stock" style="font-size: 0.78125rem;">
                                     {{ $unidadBase }}
                                 </div>
                             </td>
@@ -638,17 +648,17 @@
                                         <span class="fw-bold text-dark val-precio-venta" style="font-size: 0.94rem;">
                                             {{ $monedaSimbolo }} {{ number_format($producto->precio_venta, 2) }}
                                         </span>
-                                        <span class="badge bg-light text-secondary border py-0 px-1" style="font-size: 0.64rem;">Venta</span>
+                                        <span class="badge bg-light text-secondary border py-0 px-1" style="font-size: 0.78125rem;">Venta</span>
                                     </div>
                                     <!-- Tarifa Cliente Regular / Ferretería -->
                                     <div class="linea-precio-cliente box-pcliente-wrap d-flex align-items-center justify-content-end gap-1 mt-0.5" style="color: #0284c7; {{ $tienePClienteBase ? '' : 'display:none !important;' }}">
-                                        <i class="bi bi-tag-fill" style="font-size: 0.65rem;"></i>
+                                        <i class="bi bi-tag-fill" style="font-size: 0.78125rem;"></i>
                                         <span class="fw-bold val-precio-cliente" style="font-size: 0.88rem;">
                                             {{ $monedaSimbolo }} {{ number_format($pClienteBase, 2) }}
                                         </span>
-                                        <span class="badge py-0 px-1" style="font-size: 0.64rem; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;">Cliente</span>
+                                        <span class="badge py-0 px-1" style="font-size: 0.78125rem; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;">Cliente</span>
                                     </div>
-                                    <div class="linea-precio-cliente-mismo text-muted mt-0.5" style="font-size: 0.68rem; {{ $tienePClienteBase ? 'display:none !important;' : '' }}" title="Sin precio especial: aplica el mismo precio de venta">
+                                    <div class="linea-precio-cliente-mismo text-muted mt-0.5" style="font-size: 0.78125rem; {{ $tienePClienteBase ? 'display:none !important;' : '' }}" title="Sin precio especial: aplica el mismo precio de venta">
                                         <span>Cliente: <em>Mismo</em></span>
                                     </div>
                                 </div>
@@ -697,11 +707,11 @@
                 <div class="d-flex align-items-center gap-2">
                     <i class="bi bi-receipt-cutoff fs-5 text-primary"></i>
                     <h6 class="fw-bold m-0 text-dark">Detalle de Cobro</h6>
-                    <span id="badgeAutoGuardado" class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-0.5" style="display: none; font-size: 0.68rem;" title="Tu carrito está guardado automáticamente en cola">
+                    <span id="badgeAutoGuardado" class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-0.5" style="display: none; font-size: 0.78125rem;" title="Tu carrito está guardado automáticamente en cola">
                         <i class="bi bi-cloud-check-fill me-1"></i>En Cola
                     </span>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-danger border-0 py-0 px-2" id="btnVaciarCarrito" title="Vaciar carrito" style="display: none; font-size: 0.78rem;">
+                <button type="button" class="btn btn-sm btn-outline-danger border-0 py-0 px-2" id="btnVaciarCarrito" title="Vaciar carrito" style="display: none; font-size: 0.78125rem;">
                     <i class="bi bi-trash3 me-1"></i> Vaciar
                 </button>
             </div>
@@ -718,20 +728,20 @@
                                 <i class="bi bi-clock-history"></i>
                             </div>
                             <div style="min-width: 0;">
-                                <div class="fw-bold text-dark text-truncate" style="font-size: 0.80rem;">
+                                <div class="fw-bold text-dark text-truncate" style="font-size: 0.875rem;">
                                     Carrito en cola recuperado
-                                    <span class="badge bg-primary text-white ms-1" id="badgeNumItemsCola" style="font-size: 0.68rem;">0 productos</span>
+                                    <span class="badge bg-primary text-white ms-1" id="badgeNumItemsCola" style="font-size: 0.78125rem;">0 productos</span>
                                 </div>
-                                <div class="text-muted small" style="font-size: 0.70rem;" id="txtDetalleCarritoCola">
+                                <div class="text-muted small" style="font-size: 0.78125rem;" id="txtDetalleCarritoCola">
                                     Restauramos tu carrito pendiente para que no pierdas tu avance.
                                 </div>
                             </div>
                         </div>
                         <div class="d-flex gap-1 flex-shrink-0 ms-2">
-                            <button type="button" class="btn btn-sm btn-outline-danger py-0.5 px-2 rounded-pill fw-semibold" id="btnDescartarCarritoCola" style="font-size: 0.70rem;" title="Descartar carrito en cola">
+                            <button type="button" class="btn btn-sm btn-outline-danger py-0.5 px-2 rounded-pill fw-semibold" id="btnDescartarCarritoCola" style="font-size: 0.78125rem;" title="Descartar carrito en cola">
                                 <i class="bi bi-x-circle me-1"></i>Descartar
                             </button>
-                            <button type="button" class="btn btn-sm btn-primary py-0.5 px-2.5 rounded-pill fw-bold" id="btnContinuarCarritoCola" style="font-size: 0.70rem;" title="Continuar venta">
+                            <button type="button" class="btn btn-sm btn-primary py-0.5 px-2.5 rounded-pill fw-bold" id="btnContinuarCarritoCola" style="font-size: 0.78125rem;" title="Continuar venta">
                                 <i class="bi bi-check2 me-1"></i>Continuar
                             </button>
                         </div>
@@ -743,7 +753,7 @@
                     <div class="text-center text-muted py-4" id="mensajeCarritoVacio">
                         <i class="bi bi-cart-x fs-2 text-secondary opacity-50 d-block mb-1"></i>
                         <span class="fw-bold text-secondary small">El carrito está vacío</span>
-                        <small class="d-block text-muted" style="font-size: 0.75rem;">Haz clic en los productos para agregarlos</small>
+                        <small class="d-block text-muted" style="font-size: 0.78125rem;">Haz clic en los productos para agregarlos</small>
                     </div>
                     
                     <ul class="list-group list-group-flush" id="listaCarrito">
@@ -764,6 +774,17 @@
                             <span class="fs-5 fw-bold text-dark">TOTAL A PAGAR:</span>
                             <span class="fs-3 fw-bold text-success" id="txtTotal">{{ $monedaSimbolo }} 0.00</span>
                         </div>
+                        @if($modalidadPeruActiva && isset($configFiscal) && $configFiscal->aplica_igv)
+                        <div class="d-flex justify-content-between align-items-center mt-1 text-muted" style="font-size: 0.78rem;" id="filaOpGravada">
+                            <span>Op. Gravada:</span>
+                            <span id="txtOpGravada" class="fw-semibold">{{ $monedaSimbolo }} 0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center text-muted" style="font-size: 0.78rem;" id="filaIgv">
+                            <span>I.G.V. ({{ number_format($configFiscal->porcentaje_igv, 0) }}%):</span>
+                            <span id="txtIgv" class="fw-semibold">{{ $monedaSimbolo }} 0.00</span>
+                        </div>
+                        @endif
+                        @if($modalidadPeruActiva)
                         <!-- Conversión Multimoneda en Tiempo Real (Ragnar Capital) -->
                         <div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top border-success-subtle" style="font-size: 0.85rem;">
                             <span class="text-secondary fw-bold d-flex align-items-center gap-1">
@@ -773,13 +794,15 @@
                                 {{ ($paisOperacion ?? 'BO') === 'PE' ? 'Bs. 0.00' : 'S/ 0.00' }}
                             </span>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center text-muted mt-1" style="font-size: 0.68rem;">
+                        <div class="d-flex justify-content-between align-items-center text-muted mt-1" style="font-size: 0.78125rem;">
                             <span><i class="bi bi-arrow-repeat text-success me-0.5"></i> Cotización Ragnar</span>
                             <span>Tasa Venta: 1 Sol = <strong>Bs. {{ number_format($tipoCambio->tasa_venta ?? 3.6, 2) }}</strong></span>
                         </div>
+                        @endif
                     </div>
                     
                     <!-- Inputs ocultos para enviar los productos -->
+                    <input type="hidden" name="_submit_token" id="inputSubmitToken" value="">
                     <input type="hidden" name="total_venta" id="inputTotalVenta" value="0">
                     <input type="hidden" name="venta_origen_id" id="inputVentaOrigenId" value="{{ isset($ventaRehacer) && $ventaRehacer ? $ventaRehacer->id : '' }}">
                     <input type="hidden" name="resolucion_diferencia" id="inputResolucionDiferencia" value="">
@@ -787,16 +810,71 @@
                     <input type="hidden" name="referencia_diferencia" id="inputReferenciaDiferencia" value="">
                     <div id="inputsOcultosCarrito"></div>
 
-                    <!-- CAMPO 1: Nº DE TALONARIO / NOTA FÍSICA -->
+                    @if($modalidadPeruActiva)
+                    @php
+                        $permiteNota = !isset($configFiscal) || $configFiscal->permite_notas_venta;
+                        $permiteBol  = !isset($configFiscal) || $configFiscal->permite_boletas;
+                        $permiteFac  = isset($configFiscal) && $configFiscal->permite_facturas;
+                        $defaultTipoDoc = $permiteNota ? 'T' : ($permiteBol ? '03' : ($permiteFac ? '01' : 'T'));
+                        $serieTNom = isset($seriesComprobantes['T']) ? $seriesComprobantes['T']->serie : 'T001';
+                        $serieBNom = isset($seriesComprobantes['03']) ? $seriesComprobantes['03']->serie : 'B001';
+                        $serieFNom = isset($seriesComprobantes['01']) ? $seriesComprobantes['01']->serie : 'F001';
+                    @endphp
+
+                    <!-- SELECTOR DE COMPROBANTE DE PAGO -->
                     <div class="mb-2.5 text-start">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="label-pos-destacado m-0 d-flex align-items-center gap-1.5">
+                                <i class="bi bi-file-earmark-text-fill text-primary fs-6"></i>
+                                <span>Tipo de Comprobante</span>
+                            </label>
+                            <span id="badgeTipoDocInfo" class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle py-0.5 px-2" style="font-size: 0.78125rem;">
+                                Nota de Venta ({{ $serieTNom }})
+                            </span>
+                        </div>
+                        <div class="btn-group w-100 p-1 rounded-3 bg-light border shadow-sm" role="group" id="btnGroupTipoComprobante">
+                            @if($permiteNota)
+                            <input type="radio" class="btn-check" name="tipo_documento" id="tipo_doc_nota" value="T" {{ $defaultTipoDoc === 'T' ? 'checked' : '' }} onchange="cambiarTipoComprobante('T')">
+                            <label class="btn btn-tarifa py-1.5 fw-bold" for="tipo_doc_nota" id="lblTipoDocNota" style="font-size: 0.875rem;">
+                                <i class="bi bi-receipt me-1"></i> Nota Venta
+                                <small class="d-block text-muted fw-normal" style="font-size: 0.78125rem;">Serie {{ $serieTNom }}</small>
+                            </label>
+                            @endif
+
+                            @if($permiteBol)
+                            <input type="radio" class="btn-check" name="tipo_documento" id="tipo_doc_boleta" value="03" {{ $defaultTipoDoc === '03' ? 'checked' : '' }} onchange="cambiarTipoComprobante('03')">
+                            <label class="btn btn-tarifa py-1.5 fw-bold" for="tipo_doc_boleta" id="lblTipoDocBoleta" style="font-size: 0.875rem;">
+                                <i class="bi bi-file-earmark-check-fill text-success me-1"></i> Boleta
+                                <small class="d-block text-muted fw-normal" style="font-size: 0.78125rem;">Serie {{ $serieBNom }}</small>
+                            </label>
+                            @endif
+
+                            @if($permiteFac)
+                            <input type="radio" class="btn-check" name="tipo_documento" id="tipo_doc_factura" value="01" {{ $defaultTipoDoc === '01' ? 'checked' : '' }} onchange="cambiarTipoComprobante('01')">
+                            <label class="btn btn-tarifa py-1.5 fw-bold" for="tipo_doc_factura" id="lblTipoDocFactura" style="font-size: 0.875rem;">
+                                <i class="bi bi-building-fill-check text-primary me-1"></i> Factura
+                                <small class="d-block text-muted fw-normal" style="font-size: 0.78125rem;">Serie {{ $serieFNom }}</small>
+                            </label>
+                            @endif
+                        </div>
+                    </div>
+                    @else
+                        @php
+                            $serieTNom = isset($seriesComprobantes['T']) ? $seriesComprobantes['T']->serie : 'T001';
+                        @endphp
+                        <input type="hidden" name="tipo_documento" value="T">
+                    @endif
+
+                    <!-- CAMPO 1: Nº DE TALONARIO / NOTA FÍSICA -->
+                    <div class="mb-2.5 text-start" id="boxNumeroTalonarioPos">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <label class="label-pos-destacado m-0 d-flex align-items-center" for="inputNumeroNota">
                                 <i class="bi bi-receipt text-primary me-1.5 fs-6"></i>
                                 <span>Nº de Talonario</span>
-                                <span class="badge bg-light text-secondary border ms-1.5 fw-normal py-0 px-1.5" style="font-size: 0.68rem;">Opcional</span>
+                                <span class="badge bg-light text-secondary border ms-1.5 fw-normal py-0 px-1.5" style="font-size: 0.78125rem;">Opcional</span>
                             </label>
-                            <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle font-monospace py-0 px-1.5" style="font-size: 0.70rem;">
-                                Auto: SYS-XXXXXX
+                            <span id="badgeAutoNumeroNota" class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle font-monospace py-0 px-1.5" style="font-size: 0.78125rem;">
+                                Auto: {{ $serieTNom }}-XXXXXX
                             </span>
                         </div>
                         <input type="text" 
@@ -814,7 +892,7 @@
                                 <i class="bi bi-tags-fill text-primary fs-6"></i>
                                 <span>Lista de Precios</span>
                             </label>
-                            <span id="badgeTarifaActiva" class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle py-0.5 px-2" style="font-size: 0.70rem;">
+                            <span id="badgeTarifaActiva" class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle py-0.5 px-2" style="font-size: 0.78125rem;">
                                 Tarifa Venta Ocasional
                             </span>
                         </div>
@@ -822,13 +900,13 @@
                             <input type="radio" class="btn-check" name="tipo_tarifa" id="tarifa_ocasional" value="Ocasional" checked autocomplete="off">
                             <label class="btn btn-tarifa py-1.5 w-50 fw-bold" for="tarifa_ocasional" id="lblTarifaOcasional">
                                 <i class="bi bi-person me-1"></i> Cliente Ocasional
-                                <small class="d-block text-muted fw-normal" style="font-size: 0.68rem;">Precio Venta Normal</small>
+                                <small class="d-block text-muted fw-normal" style="font-size: 0.78125rem;">Precio Venta Normal</small>
                             </label>
 
                             <input type="radio" class="btn-check" name="tipo_tarifa" id="tarifa_regular" value="Regular" autocomplete="off">
                             <label class="btn btn-tarifa py-1.5 w-50 fw-bold" for="tarifa_regular" id="lblTarifaRegular">
                                 <i class="bi bi-building-check me-1"></i> Cliente Regular
-                                <small class="d-block text-muted fw-normal" style="font-size: 0.68rem;">Precio Ferretería / Mayorista</small>
+                                <small class="d-block text-muted fw-normal" style="font-size: 0.78125rem;">Precio Ferretería / Mayorista</small>
                             </label>
                         </div>
                     </div>
@@ -841,7 +919,7 @@
                                     <i class="bi bi-person-fill text-primary me-1 fs-6"></i>
                                     Nombre del Cliente *
                                 </label>
-                                <button type="button" class="btn btn-xs py-0 px-2 rounded-pill border fw-bold text-primary bg-primary bg-opacity-10" id="btnChipClienteVarios" style="font-size: 0.70rem;" title="Rellenar rápidamente 'Cliente Varios'">
+                                <button type="button" class="btn btn-xs py-0 px-2 rounded-pill border fw-bold text-primary bg-primary bg-opacity-10" id="btnChipClienteVarios" style="font-size: 0.78125rem;" title="Rellenar rápidamente 'Cliente Varios'">
                                     <i class="bi bi-magic me-1"></i>Varios
                                 </button>
                             </div>
@@ -849,11 +927,11 @@
                             <div class="dropdown position-relative">
                                 <button type="button" class="btn btn-sm btn-outline-primary fw-bold shadow-sm d-inline-flex align-items-center gap-1 px-2.5 py-0.5" 
                                         id="btnDropdownClientesRegulares"
-                                        aria-expanded="false" style="font-size: 0.76rem; border-radius: 8px;"
+                                        aria-expanded="false" style="font-size: 0.78125rem; border-radius: 8px;"
                                         title="Buscar y seleccionar un cliente regular registrado">
                                     <i class="bi bi-building-check"></i> 
                                     <span>Ferreterías</span> 
-                                    <i class="bi bi-chevron-down ms-0.5" style="font-size:0.65rem;"></i>
+                                    <i class="bi bi-chevron-down ms-0.5" style="font-size:0.78125rem;"></i>
                                 </button>
                                 <div class="dropdown-menu shadow-lg p-2 rounded-3 border" 
                                      id="menuDropdownClientesRegulares"
@@ -869,14 +947,14 @@
                                             <a href="javascript:void(0)" class="dropdown-item p-2 rounded-2 item-cliente-drop mb-1"
                                                onclick="seleccionarClienteRegular({{ $cli->id }}, '{{ addslashes($cli->nombre) }}', '{{ $cli->telefono ?? '' }}')">
                                                 <div class="d-flex justify-content-between align-items-center">
-                                                    <div class="fw-bold text-dark" style="font-size: 0.86rem;">{{ $cli->nombre }}</div>
-                                                    @if(($cli->saldo_pendiente ?? 0) > 0)
-                                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle" style="font-size: 0.66rem;">
-                                                            Debe {{ $monedaSimbolo }} {{ number_format($cli->saldo_pendiente, 2) }}
+                                                    <div class="fw-bold text-dark" style="font-size: 0.875rem;">{{ $cli->nombre }}</div>
+                                                    @if(($cli->saldo_pendiente_total ?? 0) > 0)
+                                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle" style="font-size: 0.78125rem;">
+                                                            Debe {{ $monedaSimbolo }} {{ number_format($cli->saldo_pendiente_total, 2) }}
                                                         </span>
                                                     @endif
                                                 </div>
-                                                <div class="small text-muted" style="font-size: 0.72rem;">
+                                                <div class="small text-muted" style="font-size: 0.78125rem;">
                                                     @if($cli->telefono)
                                                         <i class="bi bi-telephone text-success me-1"></i>{{ $cli->telefono }}
                                                     @endif
@@ -917,13 +995,47 @@
                         <!-- Aviso de coincidencia / Corrección de mayúsculas y acentos -->
                         <div id="contenedorAvisoCliente" class="mt-1" style="display: none;"></div>
 
+                        @if($modalidadPeruActiva)
+                        <!-- CAMPOS FISCALES DEL CLIENTE (VISIBLE PARA BOLETA O FACTURA) -->
+                        <div id="contenedorDocumentoFiscal" class="mt-2 p-2 rounded-3 bg-light border border-primary-subtle" style="display: none;">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <small class="fw-bold text-primary" id="lblTituloDocFiscal" style="font-size: 0.78125rem;">
+                                    <i class="bi bi-card-heading me-1"></i> Documento para Comprobante
+                                </small>
+                                <small class="text-muted" id="lblSubDocFiscal" style="font-size: 0.78125rem;">Opcional si &le; {{ $monedaSimbolo }} 700</small>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-4">
+                                    <select name="tipo_documento_identidad" id="selectTipoDocIdentidad" class="form-select form-select-sm fw-bold" style="height: 36px; border-radius: 8px;">
+                                        <option value="0">Sin Doc.</option>
+                                        <option value="1" selected>DNI</option>
+                                        <option value="6">RUC</option>
+                                        <option value="4">C.E.</option>
+                                    </select>
+                                </div>
+                                <div class="col-8">
+                                    <input type="text" name="numero_documento" id="inputNumeroDocumento" class="form-control form-control-sm fw-bold" placeholder="Nº Documento (DNI/RUC)..." maxlength="15" style="height: 36px; border-radius: 8px;">
+                                </div>
+                            </div>
+                            <div class="mt-1.5" id="contenedorDireccionFiscalPos" style="display: none;">
+                                <input type="text" name="direccion_cliente" id="inputDireccionClientePos" class="form-control form-control-sm" placeholder="Dirección fiscal (Opcional)..." style="height: 34px; border-radius: 8px; font-size: 0.875rem;">
+                            </div>
+                        </div>
+
+                        <!-- Advertencia SUNAT para Boletas > 700 -->
+                        <div id="avisoBoleta700" class="alert alert-warning py-1.5 px-2 mt-1.5 mb-1 small rounded-3" style="display: none; font-size: 0.78125rem;">
+                            <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>
+                            <strong>Norma SUNAT:</strong> Boletas que superen {{ $monedaSimbolo }} 700.00 requieren obligatoriamente DNI o C.E. y nombre completo.
+                        </div>
+                        @endif
+
                         <!-- Chip cuando un cliente regular está seleccionado -->
                         <div id="badgeClienteSeleccionado" class="mt-1.5 p-1.5 px-2.5 rounded-3 bg-primary bg-opacity-10 border border-primary-subtle d-flex justify-content-between align-items-center" style="display: none !important;">
                             <div class="d-flex align-items-center gap-1.5">
                                 <i class="bi bi-patch-check-fill text-primary fs-6"></i>
                                 <div>
                                     <span class="fw-bold text-primary small" id="txtNombreClienteRegular">—</span>
-                                    <small class="text-muted ms-1" id="txtDetalleClienteRegular" style="font-size:0.72rem;">· Cliente Regular</small>
+                                    <small class="text-muted ms-1" id="txtDetalleClienteRegular" style="font-size:0.78125rem;">· Cliente Regular</small>
                                 </div>
                             </div>
                             <button type="button" class="btn btn-sm btn-link text-danger p-0 text-decoration-none fw-bold" onclick="desvincularClienteRegular()" title="Desvincular cliente regular">
@@ -939,7 +1051,7 @@
                                 <i class="bi bi-credit-card-2-front-fill text-primary me-1.5 fs-6"></i>
                                 Método de Pago *
                             </label>
-                            <button type="button" onclick="abrirModalQRManual()" class="btn btn-sm btn-outline-primary py-0 px-2 rounded-pill fw-semibold border-1 shadow-none" style="font-size: 0.72rem;" title="Ver código QR de pago">
+                            <button type="button" onclick="abrirModalQRManual()" class="btn btn-sm btn-outline-primary py-0 px-2 rounded-pill fw-semibold border-1 shadow-none" style="font-size: 0.78125rem;" title="Ver código QR de pago">
                                 <i class="bi bi-qr-code me-1"></i>Ver QR
                             </button>
                         </div>
@@ -979,17 +1091,20 @@
                             <span class="small fw-bold text-dark">
                                 <i class="bi bi-clock-history text-warning me-1"></i> Venta a Crédito / Por Pagar
                             </span>
-                            <span class="badge bg-warning text-dark border border-warning-subtle fw-bold" style="font-size: 0.72rem;">Adelanto Opcional</span>
+                            <span class="badge bg-warning text-dark border border-warning-subtle fw-bold" style="font-size: 0.78125rem;">Adelanto Opcional</span>
                         </div>
-                        <div class="row g-2 align-items-center mb-2">
-                            <div class="col-7">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <div class="flex-grow-1" style="min-width: 160px;">
                                 <div class="input-group input-group-sm">
-                                    <span class="input-group-text bg-white fw-bold text-muted">Adelanto {{ $monedaSimbolo }}</span>
-                                    <input type="number" step="0.5" min="0" name="monto_adelanto" id="inputMontoAdelanto" class="form-control form-control-sm fw-bold text-primary" value="0.00" placeholder="0.00">
+                                    <span class="input-group-text bg-white fw-bold text-muted" style="font-size: 0.875rem;">Adelanto {{ $monedaSimbolo }}</span>
+                                    <input type="number" step="any" min="0" name="monto_adelanto" id="inputMontoAdelanto" 
+                                           class="form-control form-control-sm fw-bold text-primary input-adelanto-custom" 
+                                           value="0.00" placeholder="0.00" 
+                                           onwheel="this.blur()" autocomplete="off">
                                 </div>
                             </div>
-                            <div class="col-5">
-                                <select name="metodo_adelanto" id="selectMetodoAdelanto" class="form-select form-select-sm fw-bold">
+                            <div style="min-width: 105px;" class="flex-shrink-0">
+                                <select name="metodo_adelanto" id="selectMetodoAdelanto" class="form-select form-select-sm fw-bold" style="height: 31px;">
                                     <option value="Efectivo">Efectivo</option>
                                     <option value="QR">QR</option>
                                 </select>
@@ -1001,8 +1116,8 @@
                         </div>
                     </div>
 
-                    <!-- BOTÓN COBRAR VENTA -->
-                    <button type="submit" class="btn btn-cobrar-pos w-100" id="btnCobrar" disabled>
+                    <!-- BOTÓN COBRAR VENTA (type=button para evitar cobro accidental por tecla Enter) -->
+                    <button type="button" class="btn btn-cobrar-pos w-100" id="btnCobrar" onclick="ejecutarCobroPos()" disabled>
                         <i class="bi bi-check2-circle me-2"></i> COBRAR VENTA
                     </button>
                 </div>
@@ -1016,12 +1131,12 @@
 <!-- ============================================== -->
 <div class="modal fade" id="modalQR" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-            <div class="modal-header bg-primary text-white border-0 py-2.5 px-3">
-                <h6 class="modal-title fw-bold m-0"><i class="bi bi-qr-code-scan me-2"></i> Cobro por Código QR</h6>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-qr-code-scan me-2"></i> Cobro por Código QR</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
-            <div class="modal-body text-center p-3">
+            <div class="modal-body text-center">
                 <div class="d-flex justify-content-center mb-2">
                     <img src="{{ asset('img/qr_banco.jpeg') }}" 
                          alt="QR de Pago" 
@@ -1029,21 +1144,23 @@
                          style="max-width: 240px; margin: 0 auto;"
                          onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=SISTEMA_DG_PAGO'">
                 </div>
-                <p class="text-muted small mb-0 fw-bold text-uppercase" style="font-size: 0.75rem;">Monto a transferir:</p>
+                <p class="text-muted small mb-0 fw-bold text-uppercase" style="font-size: 0.78125rem;">Monto a transferir:</p>
                 <h3 class="fw-bold text-success mb-1" id="totalModalQR">{{ $monedaSimbolo }} 0.00</h3>
+                @if($modalidadPeruActiva)
                 <div class="mb-2" id="boxEquivModalQR">
-                    <span class="badge bg-light text-primary border border-primary-subtle px-2.5 py-1" style="font-size: 0.80rem;" id="equivModalQR">
+                    <span class="badge bg-light text-primary border border-primary-subtle px-2.5 py-1" style="font-size: 0.875rem;" id="equivModalQR">
                         <i class="bi bi-arrow-repeat me-1"></i> Equivalente
                     </span>
                 </div>
+                @endif
                 <div class="bg-light rounded-3 p-2 text-start small border">
                     <div><strong>Beneficiario:</strong> Distribuidora Guadalupe</div>
-                    <div class="text-muted" style="font-size: 0.75rem;">Transferencia QR Simple Inmediata</div>
+                    <div class="text-muted" style="font-size: 0.78125rem;">Transferencia QR Simple Inmediata</div>
                 </div>
             </div>
-            <div class="modal-footer bg-light border-0 justify-content-center py-2 px-3">
-                <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cerrar</button>
-                <button type="button" class="btn btn-success fw-bold px-4 rounded-pill shadow-sm" id="btnConfirmarPagoQR">
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary fw-bold px-4" id="btnConfirmarPagoQR">
                     <i class="bi bi-check-lg me-1"></i> Confirmar Pago y Cobrar
                 </button>
             </div>
@@ -1056,15 +1173,15 @@
 <!-- ============================================== -->
 <div class="modal fade" id="modalDiferenciaRehacer" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-            <div class="modal-header bg-warning bg-opacity-25 border-0 py-3 px-4">
-                <h6 class="modal-title fw-bold text-dark m-0 d-flex align-items-center gap-2">
-                    <i class="bi bi-arrow-repeat text-warning fs-5"></i>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title d-flex align-items-center gap-2">
+                    <i class="bi bi-arrow-repeat"></i>
                     <span id="tituloModalDiferencia">Ajuste por Venta Rehecha</span>
-                </h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
-            <div class="modal-body p-4 text-start">
+            <div class="modal-body text-start">
                 <div class="p-3 rounded-3 mb-3 border bg-light">
                     <div class="d-flex justify-content-between mb-1 text-muted small">
                         <span>Total Pagado Originalmente:</span>
@@ -1095,7 +1212,7 @@
                                 <strong class="d-block text-dark fw-bold">
                                     <i class="bi bi-wallet2 text-success me-1"></i> Acreditar como Saldo a Favor del Cliente
                                 </strong>
-                                <small class="text-muted" style="font-size:0.75rem;">
+                                <small class="text-muted" style="font-size:0.78125rem;">
                                     El monto queda como crédito a favor del cliente para descontar en futuras compras. No sale dinero físico de la caja de hoy.
                                 </small>
                             </div>
@@ -1106,7 +1223,7 @@
                                 <strong class="d-block text-dark fw-bold">
                                     <i class="bi bi-cash-stack text-danger me-1"></i> Devolución en Efectivo de Caja
                                 </strong>
-                                <small class="text-muted" style="font-size:0.75rem;">
+                                <small class="text-muted" style="font-size:0.78125rem;">
                                     Entregar el dinero físico en efectivo al cliente. Se registrará un egreso de caja en el turno de hoy para que tu gaveta cuadre exacta.
                                 </small>
                             </div>
@@ -1139,11 +1256,11 @@
                     </div>
                 </div>
             </div>
-            <div class="modal-footer bg-light border-0 py-3 px-4 justify-content-between">
-                <button type="button" class="btn btn-outline-secondary px-3" data-bs-dismiss="modal">
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">
                     Cancelar
                 </button>
-                <button type="button" class="btn btn-primary px-4 fw-bold rounded-pill shadow-sm" id="btnConfirmarResolucionDiferencia">
+                <button type="button" class="btn btn-primary px-4 fw-bold" id="btnConfirmarResolucionDiferencia">
                     <i class="bi bi-check2-circle me-1"></i> Confirmar y Finalizar Venta
                 </button>
             </div>
@@ -1156,6 +1273,8 @@
 document.addEventListener('DOMContentLoaded', function() {
     let carrito = [];
     const POS_STORAGE_KEY = 'dg_pos_carrito_activo_v1';
+    let restaurandoStorage = false;
+    const MODALIDAD_PERU_ACTIVA = {{ $modalidadPeruActiva ? 'true' : 'false' }};
     const VENTA_COMPLETADA_EXITOSA = @if(session('success_venta_id')) true @else false @endif;
     const VENTA_REHACER = @json($ventaRehacer ?? null);
     const CARRITO_REHACER = @json($carritoRehacer ?? []);
@@ -1367,6 +1486,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             validarBotonCobrar();
+            guardarCarritoEnStorage();
         });
     });
 
@@ -1396,24 +1516,77 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
 
+    // Variable de bloqueo anti-duplicados y doble clic
+    let cobroEnProceso = false;
+    let qrConfirmadoManual = false;
+    const btnCobrarDefaultHtml = btnCobrar ? btnCobrar.innerHTML : '<i class="bi bi-cash-coin me-2"></i> COBRAR VENTA';
+    const inputSubmitToken = document.getElementById('inputSubmitToken');
+    if (inputSubmitToken && !inputSubmitToken.value) {
+        inputSubmitToken.value = (window.crypto && typeof window.crypto.randomUUID === 'function')
+            ? window.crypto.randomUUID()
+            : ('pos_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10));
+    }
+
+    radiosPago.forEach(r => {
+        r.addEventListener('change', () => {
+            qrConfirmadoManual = false;
+        });
+    });
+
+    function restaurarEstadoBotonCobrar() {
+        cobroEnProceso = false;
+        if (btnCobrar) {
+            btnCobrar.disabled = false;
+            btnCobrar.innerHTML = btnCobrarDefaultHtml;
+        }
+    }
+
+    if (modalQREl) {
+        modalQREl.addEventListener('hidden.bs.modal', function() {
+            if (!qrConfirmadoManual) {
+                restaurarEstadoBotonCobrar();
+            }
+        });
+    }
+
+    const modalDifEl = document.getElementById('modalDiferenciaRehacer');
+    if (modalDifEl) {
+        modalDifEl.addEventListener('hidden.bs.modal', function() {
+            if (!resolucionDiferenciaConfirmada) {
+                restaurarEstadoBotonCobrar();
+            }
+        });
+    }
+
     // Flujo para botón de confirmación dentro del Modal QR
     const formVenta = document.getElementById('formVenta');
     const btnConfirmarPagoQR = document.getElementById('btnConfirmarPagoQR');
     if (btnConfirmarPagoQR && formVenta) {
         btnConfirmarPagoQR.addEventListener('click', function() {
+            qrConfirmadoManual = true;
             const modalEl = document.getElementById('modalQR');
             if (modalEl && typeof bootstrap !== 'undefined') {
                 const m = bootstrap.Modal.getOrCreateInstance(modalEl);
                 m.hide();
             }
-            localStorage.removeItem(POS_STORAGE_KEY);
-            formVenta.submit();
+            window.ejecutarCobroPos();
         });
     }
 
     let resolucionDiferenciaConfirmada = false;
 
     if (formVenta) {
+        // PREVENIR QUE PRESIONAR ENTER EN CUALQUIER INPUT DISPARE EL COBRO DE LA VENTA
+        formVenta.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                if (e.target.tagName !== 'TEXTAREA') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return false;
+                }
+            }
+        });
+
         formVenta.addEventListener('submit', function(e) {
             if (carrito.length === 0) {
                 e.preventDefault();
@@ -1435,8 +1608,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             }
 
-            // Al cobrar se limpia el almacenamiento para que la próxima venta inicie limpia
-            localStorage.removeItem(POS_STORAGE_KEY);
+            // Guardar estado en localStorage por si ocurre algún error de validación en servidor
+            guardarCarritoEnStorage();
         });
     }
 
@@ -1461,6 +1634,19 @@ document.addEventListener('DOMContentLoaded', function() {
             lblRes.className = 'fw-bold text-success';
             txtRes.textContent = `${monedaSimbolo} ${sobrante.toFixed(2)}`;
             txtRes.className = 'fs-4 fw-bold text-success';
+
+            // Si es Cliente Varios (sin id_cliente seleccionado), bloquear saldo a favor y marcar devolución
+            const optSaldo = modalEl.querySelector('input[name="opt_resolucion"][value="saldo_favor"]');
+            const optDevol = modalEl.querySelector('input[name="opt_resolucion"][value="devolucion_efectivo"]');
+            const tieneCliReg = !!(inputIdCliente && inputIdCliente.value);
+            if (optSaldo && optDevol) {
+                optSaldo.disabled = !tieneCliReg;
+                if (!tieneCliReg) {
+                    optDevol.checked = true;
+                } else {
+                    optSaldo.checked = true;
+                }
+            }
 
             panelBaja.style.display = 'block';
             panelSube.style.display = 'none';
@@ -1489,29 +1675,192 @@ document.addEventListener('DOMContentLoaded', function() {
             const diff = Math.round((nuevoTotal - origPagado) * 100) / 100;
 
             if (diff < 0) {
-                // Caso baja: leer opción elegida
                 const opt = document.querySelector('input[name="opt_resolucion"]:checked');
-                document.getElementById('inputResolucionDiferencia').value = opt ? opt.value : 'saldo_favor';
+                document.getElementById('inputResolucionDiferencia').value = opt ? opt.value : 'devolucion_efectivo';
             } else if (diff > 0) {
-                // Caso sube: leer método de pago de la diferencia
                 const opt = document.querySelector('input[name="opt_metodo_dif"]:checked');
                 document.getElementById('inputMetodoDiferencia').value = opt ? opt.value : 'Efectivo';
             }
 
             resolucionDiferenciaConfirmada = true;
-            localStorage.removeItem(POS_STORAGE_KEY);
+            cobroEnProceso = true;
+            this.disabled = true;
+            guardarCarritoEnStorage();
             formVenta.submit();
         });
     }
 
+    window.cambiarTipoComprobante = function(tipo, guardar = true) {
+        const badgeInfo   = document.getElementById('badgeTipoDocInfo');
+        const boxDoc      = document.getElementById('contenedorDocumentoFiscal');
+        const boxDir      = document.getElementById('contenedorDireccionFiscalPos');
+        const lblSub      = document.getElementById('lblSubDocFiscal');
+        const selectDoc   = document.getElementById('selectTipoDocIdentidad');
+        const inputNumDoc = document.getElementById('inputNumeroDocumento');
+        const inputCli    = document.getElementById('inputCliente');
+        const badgeAutoN  = document.getElementById('badgeAutoNumeroNota');
+        const serieT = '{{ $seriesComprobantes["T"]->serie ?? "T001" }}';
+        const serieB = '{{ $seriesComprobantes["03"]->serie ?? "B001" }}';
+        const serieF = '{{ $seriesComprobantes["01"]->serie ?? "F001" }}';
+
+        if (tipo === '01') {
+            if (badgeInfo) {
+                badgeInfo.textContent = `Factura Electrónica (${serieF})`;
+                badgeInfo.className = 'badge bg-primary bg-opacity-10 text-primary border border-primary-subtle py-0.5 px-2';
+            }
+            if (badgeAutoN) badgeAutoN.textContent = `Auto SUNAT: ${serieF}-XXXXXXXX`;
+            if (inputNumeroNota) {
+                inputNumeroNota.value = '';
+                inputNumeroNota.disabled = true;
+                inputNumeroNota.placeholder = `Correlativo automático SUNAT (${serieF})`;
+            }
+            if (boxDoc) boxDoc.style.display = 'block';
+            if (boxDir) boxDir.style.display = 'block';
+            if (lblSub) lblSub.textContent = 'RUC 11 dígitos obligatorio';
+            if (selectDoc) selectDoc.value = '6'; // RUC
+            if (inputNumDoc) {
+                inputNumDoc.placeholder = 'RUC (11 dígitos)...';
+                inputNumDoc.maxLength = 11;
+            }
+            if (inputCli && (inputCli.value === 'Cliente Varios' || inputCli.value === 'Cliente Ocasional')) {
+                inputCli.value = '';
+                inputCli.placeholder = 'Razón Social de la Empresa...';
+            }
+        } else if (tipo === '03') {
+            if (badgeInfo) {
+                badgeInfo.textContent = `Boleta Electrónica (${serieB})`;
+                badgeInfo.className = 'badge bg-success bg-opacity-10 text-success border border-success-subtle py-0.5 px-2';
+            }
+            if (badgeAutoN) badgeAutoN.textContent = `Auto SUNAT: ${serieB}-XXXXXXXX`;
+            if (inputNumeroNota) {
+                inputNumeroNota.value = '';
+                inputNumeroNota.disabled = true;
+                inputNumeroNota.placeholder = `Correlativo automático SUNAT (${serieB})`;
+            }
+            if (boxDoc) boxDoc.style.display = 'block';
+            if (boxDir) boxDir.style.display = 'none';
+            if (lblSub) lblSub.textContent = `Obligatorio si > ${monedaSimbolo} 700`;
+            if (selectDoc && selectDoc.value === '6') selectDoc.value = '1'; // DNI
+            if (inputNumDoc) {
+                inputNumDoc.placeholder = 'Nº DNI (opcional si <= 700)...';
+                inputNumDoc.maxLength = 11;
+            }
+            if (inputCli && !inputCli.value.trim()) {
+                inputCli.value = 'Cliente Varios';
+            }
+        } else {
+            if (badgeInfo) {
+                badgeInfo.textContent = `Nota de Venta (${serieT})`;
+                badgeInfo.className = 'badge bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle py-0.5 px-2';
+            }
+            if (badgeAutoN) badgeAutoN.textContent = `Auto: ${serieT}-XXXXXX`;
+            if (inputNumeroNota) {
+                inputNumeroNota.disabled = false;
+                inputNumeroNota.placeholder = 'Ej. 00154 (vacío = correlativo automático)';
+            }
+            if (boxDoc) boxDoc.style.display = 'none';
+            if (boxDir) boxDir.style.display = 'none';
+            if (selectDoc) selectDoc.value = '0';
+            if (inputCli && !inputCli.value.trim()) {
+                inputCli.value = 'Cliente Varios';
+            }
+        }
+
+        const totalNum = parseFloat(inputTotalVenta.value) || 0;
+        const aviso700 = document.getElementById('avisoBoleta700');
+        if (aviso700) {
+            aviso700.style.display = (tipo === '03' && totalNum > 700) ? 'block' : 'none';
+        }
+        if (guardar && !restaurandoStorage) {
+            guardarCarritoEnStorage();
+        }
+    };
+
+    window.ejecutarCobroPos = function() {
+        if (cobroEnProceso) return;
+
+        if (carrito.length === 0) {
+            alert('El carrito está vacío. Agrega al menos un producto antes de cobrar.');
+            return;
+        }
+
+        if (!inputCliente || inputCliente.value.trim() === '') {
+            alert('Debes ingresar el nombre del cliente.');
+            if (inputCliente) inputCliente.focus();
+            return;
+        }
+
+        // Validación Normativa SUNAT (solo cuando modalidad Perú está habilitada)
+        const optTipoDoc = MODALIDAD_PERU_ACTIVA
+            ? (document.querySelector('input[name="tipo_documento"]:checked')?.value || 'T')
+            : 'T';
+        const totalNum = parseFloat(inputTotalVenta.value) || 0;
+        const inputNumDoc = document.getElementById('inputNumeroDocumento');
+        const numDocVal = inputNumDoc ? inputNumDoc.value.trim() : '';
+        const nomCliVal = inputCliente.value.trim();
+
+        if (MODALIDAD_PERU_ACTIVA && optTipoDoc === '03' && totalNum > 700.00) {
+            if (!numDocVal || numDocVal.length < 7 || nomCliVal.toLowerCase() === 'cliente varios' || nomCliVal.toLowerCase() === 'cliente ocasional') {
+                if (typeof window.mostrarAlertaGlobal === 'function') {
+                    window.mostrarAlertaGlobal('warning', `Normativa SUNAT: Las Boletas de Venta mayores a ${monedaSimbolo} 700.00 requieren DNI/C.E. y nombre completo del cliente.`);
+                } else {
+                    alert(`Normativa SUNAT: Las Boletas de Venta que superen los ${monedaSimbolo} 700.00 requieren DNI/CE y nombre del cliente.`);
+                }
+                if (inputNumDoc) inputNumDoc.focus();
+                return;
+            }
+        }
+
+        if (MODALIDAD_PERU_ACTIVA && optTipoDoc === '01') {
+            if (!numDocVal || numDocVal.length !== 11 || !/^\d{11}$/.test(numDocVal)) {
+                if (typeof window.mostrarAlertaGlobal === 'function') {
+                    window.mostrarAlertaGlobal('warning', 'Normativa SUNAT: Para emitir una Factura Electrónica debes ingresar un RUC válido de 11 dígitos numéricos.');
+                } else {
+                    alert('Para emitir Factura Electrónica debe ingresar un RUC de 11 dígitos.');
+                }
+                if (inputNumDoc) inputNumDoc.focus();
+                return;
+            }
+        }
+
+        // Si el método es QR y el modal QR está habilitado en configuración, abrimos el modal para confirmar
+        const radioQR = document.getElementById('pago_qr');
+        if (radioQR && radioQR.checked && MOSTRAR_MODAL_QR && !qrConfirmadoManual) {
+            abrirModalQRManual();
+            return;
+        }
+
+        // Si es venta rehecha y no se ha confirmado la resolución de la diferencia
+        if (VENTA_REHACER && !resolucionDiferenciaConfirmada) {
+            const origPagado = parseFloat(VENTA_REHACER.monto_pagado || 0);
+            const nuevoTotal = parseFloat(inputTotalVenta.value) || 0;
+            const diff = Math.round((nuevoTotal - origPagado) * 100) / 100;
+
+            if (origPagado > 0 && Math.abs(diff) > 0.01) {
+                abrirModalResolucionDiferencia(origPagado, nuevoTotal, diff);
+                return;
+            }
+        }
+
+        // Bloqueo inmediato para evitar ventas duplicadas por doble clic
+        cobroEnProceso = true;
+        if (btnCobrar) {
+            btnCobrar.disabled = true;
+            btnCobrar.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span> PROCESANDO COBRO...`;
+        }
+
+        guardarCarritoEnStorage();
+        formVenta.submit();
+    };
+
     function actualizarSaldoPendiente() {
         const total = parseFloat(inputTotalVenta.value) || 0;
-        let adelanto = parseFloat(inputMontoAdelanto.value) || 0;
-        if (adelanto < 0) adelanto = 0;
-        if (adelanto > total) {
-            adelanto = total;
-            inputMontoAdelanto.value = total.toFixed(2);
-        }
+        let valRaw = inputMontoAdelanto ? inputMontoAdelanto.value.trim() : '0';
+        let adelanto = parseFloat(valRaw) || 0;
+        if (isNaN(adelanto) || adelanto < 0) adelanto = 0;
+
+        // No sobreescribir el valor del input mientras el usuario escribe
+        // Solo calcular el saldo pendiente
         const saldo = Math.max(0, total - adelanto);
         if (txtSaldoPendiente) {
             txtSaldoPendiente.textContent = `${monedaSimbolo} ${saldo.toFixed(2)}`;
@@ -1519,7 +1868,36 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     if (inputMontoAdelanto) {
-        inputMontoAdelanto.addEventListener('input', actualizarSaldoPendiente);
+        inputMontoAdelanto.addEventListener('input', function() {
+            actualizarSaldoPendiente();
+            guardarCarritoEnStorage();
+        });
+
+        // Al hacer click/focus, si es 0 o 0.00, seleccionar todo para que al escribir reemplace directamente
+        inputMontoAdelanto.addEventListener('focus', function() {
+            if (parseFloat(this.value) === 0 || this.value === '0.00' || this.value === '0') {
+                this.select();
+            }
+        });
+
+        // Al salir (blur), validar y formatear
+        inputMontoAdelanto.addEventListener('blur', function() {
+            const total = parseFloat(inputTotalVenta.value) || 0;
+            let val = parseFloat(this.value);
+            if (isNaN(val) || val < 0) val = 0;
+            if (total > 0 && val > total) {
+                val = total;
+            }
+            this.value = val.toFixed(2);
+            actualizarSaldoPendiente();
+            guardarCarritoEnStorage();
+        });
+
+        // Prevenir incremento con la rueda del ratón
+        inputMontoAdelanto.addEventListener('wheel', function(e) {
+            e.preventDefault();
+            this.blur();
+        }, { passive: false });
     }
 
     // Control de Tarifa (Ocasional vs Regular / Ferretería)
@@ -1528,7 +1906,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const badgeTarifa = document.getElementById('badgeTarifaActiva');
     const tablaProductosCont = document.getElementById('tablaProductos');
 
-    window.cambiarTarifa = function(nuevaTarifa, forzarRecalculo = true) {
+    window.cambiarTarifa = function(nuevaTarifa, forzarRecalculo = true, esRestauracion = false) {
         tarifaActiva = nuevaTarifa;
         const radioTarget = document.getElementById(nuevaTarifa === 'Regular' ? 'tarifa_regular' : 'tarifa_ocasional');
         if (radioTarget) radioTarget.checked = true;
@@ -1568,7 +1946,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 inputCliente.value = '';
                 const aviso = document.getElementById('contenedorAvisoCliente');
                 if (aviso) aviso.style.display = 'none';
-                inputCliente.focus();
+                if (!esRestauracion) inputCliente.focus();
             }
         }
 
@@ -1592,7 +1970,9 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         validarBotonCobrar();
-        guardarCarritoEnStorage();
+        if (!esRestauracion && !restaurandoStorage) {
+            guardarCarritoEnStorage();
+        }
     };
 
     radiosTarifa.forEach(r => {
@@ -1657,6 +2037,19 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    function obtenerUnidadesOcupadasPorOtros(idProd, excludeKey) {
+        return carrito
+            .filter(item => String(item.id) === String(idProd) && item.key !== excludeKey)
+            .reduce((sum, it) => sum + ((parseFloat(it.cantidad) || 0) * (parseFloat(it.factorConversion) || 1)), 0);
+    }
+
+    function obtenerMaxPermitidoPos(idProd, excludeKey, stockBase, factor) {
+        const ocupadas = obtenerUnidadesOcupadasPorOtros(idProd, excludeKey);
+        const disponibles = Math.max(0, (parseInt(stockBase) || 0) - ocupadas);
+        const f = Math.max(1, parseFloat(factor) || 1);
+        return Math.max(0, Math.floor(disponibles / f));
+    }
+
     // 3. Agregar productos al carrito y selector de unidad dual (Delegado en tbody para soportar actualizaciones dinámicas AJAX sin recargar)
     if (tbodyProductos) {
         tbodyProductos.addEventListener('click', function(e) {
@@ -1712,34 +2105,27 @@ document.addEventListener('DOMContentLoaded', function() {
                 ? (fila.dataset.tienePrecioClienteSec === '1')
                 : (fila.dataset.tienePrecioClienteBase === '1');
 
-            // Stock máximo vendible en esta unidad específica
-            const stockMaximo = Math.floor(stockBase / factorConversion);
+            const itemKey = `${id}_${tipoUnidad}`;
+            const stockMaximo = obtenerMaxPermitidoPos(id, itemKey, stockBase, factorConversion);
 
             if (stockMaximo < 1) {
-                alert(`¡Stock insuficiente! El stock actual (${stockBase} u.) no alcanza para completar 1 ${unidadMedida} de ${factorConversion} unidades.`);
+                const ocupadas = obtenerUnidadesOcupadasPorOtros(id, itemKey);
+                alert(`¡Stock insuficiente! Stock total: ${stockBase} u. (${ocupadas} u. ya comprometidas en el carrito). No alcanza para 1 ${unidadMedida} de ${factorConversion} u.`);
                 return;
             }
 
             const esCliente = (tarifaActiva === 'Regular');
             const precioAUsar = esCliente ? precioCliente : precioVenta;
 
-            // Clave única para permitir vender piezas y paquetes del mismo producto en la misma nota
-            const itemKey = `${id}_${tipoUnidad}`;
             const existente = carrito.find(item => item.key === itemKey);
 
             if (existente) {
-                // Verificar que no sobrepase el stock base físico total
-                const unidadesOcupadasPorOtros = carrito
-                    .filter(item => item.id === id && item.key !== itemKey)
-                    .reduce((sum, it) => sum + (it.cantidad * (it.factorConversion || 1)), 0);
-                
-                const unidadesDisponibles = stockBase - unidadesOcupadasPorOtros;
-                const maxPermitido = Math.floor(unidadesDisponibles / factorConversion);
-
-                if (existente.cantidad < maxPermitido) {
+                existente.stockBase = stockBase;
+                existente.stockMaximo = stockMaximo;
+                if (existente.cantidad < stockMaximo) {
                     existente.cantidad++;
                 } else {
-                    alert(`¡Atención! Stock máximo alcanzado (${maxPermitido} ${unidadMedida}).`);
+                    alert(`¡Atención! Stock máximo alcanzado (${stockMaximo} ${unidadMedida}).`);
                 }
             } else {
                 carrito.push({
@@ -1795,13 +2181,17 @@ document.addEventListener('DOMContentLoaded', function() {
     @php
         $clientesRegularesJs = $clientes->map(function($c) {
             return [
-                'id' => $c->id,
-                'nombre' => trim($c->nombre),
-                'telefono' => $c->telefono,
-                'ci_nit' => $c->ci_nit,
-                'saldo_pendiente' => floatval($c->saldo_pendiente ?? 0),
-                'tipo' => 'regular',
-                'total_compras' => 0,
+                'id'                       => $c->id,
+                'nombre'                   => trim($c->nombre),
+                'razon_social'             => $c->razon_social,
+                'telefono'                 => $c->telefono,
+                'ci_nit'                   => $c->ci_nit,
+                'numero_documento'         => $c->numero_documento ?: $c->ci_nit,
+                'tipo_documento_identidad' => $c->tipo_documento_identidad ?: '0',
+                'direccion'                => $c->direccion,
+                'saldo_pendiente'          => floatval($c->saldo_pendiente_total ?? 0),
+                'tipo'                     => 'regular',
+                'total_compras'            => 0,
             ];
         })->values();
 
@@ -1830,6 +2220,10 @@ document.addEventListener('DOMContentLoaded', function() {
         if (inputCliente) {
             inputCliente.value = "Cliente Varios";
             if (inputIdCliente) inputIdCliente.value = "";
+            const inpDoc = document.getElementById('inputNumeroDocumento');
+            const inpDir = document.getElementById('inputDireccionClientePos');
+            if (inpDoc) inpDoc.value = "";
+            if (inpDir) inpDir.value = "";
             if (badgeCliente) badgeCliente.style.setProperty('display', 'none', 'important');
             if (cajaSugerencias) cajaSugerencias.style.display = "none";
             if (contenedorAvisoCliente) contenedorAvisoCliente.style.display = "none";
@@ -1846,12 +2240,36 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Seleccionar cliente regular con cuenta / ferretería
+    // Seleccionar cliente regular con cuenta / ferretería (cargando automáticamente su DNI/RUC y dirección)
     window.seleccionarClienteRegular = function(id, nombre, tel) {
         if (inputCliente) inputCliente.value = nombre;
         if (inputIdCliente) inputIdCliente.value = id;
+
+        // Autocompletar datos fiscales del cliente regular si están registrados
+        const cliObj = clientesRegularesCatalogo.find(c => Number(c.id) === Number(id));
+        const selectDocPos = document.getElementById('selectTipoDocIdentidad');
+        const inputDocPos  = document.getElementById('inputNumeroDocumento');
+        const inputDirPos  = document.getElementById('inputDireccionClientePos');
+        const docNum = cliObj ? (cliObj.numero_documento || cliObj.ci_nit || '') : '';
+        if (inputDocPos) inputDocPos.value = docNum;
+        if (selectDocPos && cliObj) {
+            if (cliObj.tipo_documento_identidad && cliObj.tipo_documento_identidad !== '0') {
+                selectDocPos.value = cliObj.tipo_documento_identidad;
+            } else if (docNum.length === 11) {
+                selectDocPos.value = '6';
+            } else if (docNum.length === 8) {
+                selectDocPos.value = '1';
+            }
+        }
+        if (inputDirPos) inputDirPos.value = (cliObj && cliObj.direccion) ? cliObj.direccion : '';
+
         if (txtNomReg) txtNomReg.textContent = nombre;
-        if (txtDetReg) txtDetReg.textContent = tel ? `Cliente Regular · Tel: ${tel}` : 'Cliente Regular Registrado';
+        if (txtDetReg) {
+            let det = 'Cliente Regular';
+            if (docNum) det += ` · Doc: ${docNum}`;
+            else if (tel) det += ` · Tel: ${tel}`;
+            txtDetReg.textContent = det;
+        }
         if (badgeCliente) badgeCliente.style.setProperty('display', 'flex', 'important');
         if (contenedorAvisoCliente) contenedorAvisoCliente.style.display = "none";
         
@@ -1867,7 +2285,9 @@ document.addEventListener('DOMContentLoaded', function() {
         if (cajaSugerencias) cajaSugerencias.style.display = "none";
         
         validarBotonCobrar();
-        guardarCarritoEnStorage();
+        if (!restaurandoStorage) {
+            guardarCarritoEnStorage();
+        }
     };
 
     // Seleccionar cliente existente desde el historial de ventas previas
@@ -1880,11 +2300,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (contenedorAvisoCliente) {
                 contenedorAvisoCliente.innerHTML = `
-                    <div class="d-flex align-items-center justify-content-between p-1.5 px-2.5 rounded-2 bg-light border border-success-subtle" style="font-size: 0.74rem;">
+                    <div class="d-flex align-items-center justify-content-between p-1.5 px-2.5 rounded-2 bg-light border border-success-subtle" style="font-size: 0.78125rem;">
                         <span class="text-success fw-semibold">
                             <i class="bi bi-patch-check-fill text-success me-1"></i>Cliente en historial (${totalCompras} compra(s) previas)
                         </span>
-                        <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle py-0 px-1" style="font-size:0.65rem;">Verificado</span>
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle py-0 px-1" style="font-size:0.78125rem;">Verificado</span>
                     </div>
                 `;
                 contenedorAvisoCliente.style.display = "block";
@@ -1902,7 +2322,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (cajaSugerencias) cajaSugerencias.style.display = "none";
             if (contenedorAvisoCliente) {
                 contenedorAvisoCliente.innerHTML = `
-                    <div class="d-flex align-items-center p-1.5 px-2.5 rounded-2 bg-light border border-success-subtle text-success fw-semibold" style="font-size: 0.74rem;">
+                    <div class="d-flex align-items-center p-1.5 px-2.5 rounded-2 bg-light border border-success-subtle text-success fw-semibold" style="font-size: 0.78125rem;">
                         <i class="bi bi-check-circle-fill me-1"></i>Nombre corregido a: <strong>${nombreCorrecto}</strong>
                     </div>
                 `;
@@ -1918,6 +2338,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
     window.desvincularClienteRegular = function() {
         if (inputIdCliente) inputIdCliente.value = "";
+        const inpDoc = document.getElementById('inputNumeroDocumento');
+        const inpDir = document.getElementById('inputDireccionClientePos');
+        if (inpDoc) inpDoc.value = "";
+        if (inpDir) inpDir.value = "";
         if (badgeCliente) badgeCliente.style.setProperty('display', 'none', 'important');
         if (inputCliente) {
             inputCliente.value = "Cliente Varios";
@@ -1930,7 +2354,9 @@ document.addEventListener('DOMContentLoaded', function() {
         cambiarTarifa('Ocasional', true);
 
         validarBotonCobrar();
-        guardarCarritoEnStorage();
+        if (!restaurandoStorage) {
+            guardarCarritoEnStorage();
+        }
     };
 
     // Control manual para el botón "Clientes Regulares / Ferreterías"
@@ -2004,7 +2430,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                         matchesReg.slice(0, 4).forEach(c => {
                             const badgeDeuda = c.saldo_pendiente > 0 
-                                ? `<span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle ms-1" style="font-size:0.66rem;">Debe ${monedaSimbolo} ${c.saldo_pendiente.toFixed(2)}</span>` 
+                                ? `<span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle ms-1" style="font-size:0.78125rem;">Debe ${monedaSimbolo} ${c.saldo_pendiente.toFixed(2)}</span>` 
                                 : '';
                             const meta = c.telefono ? `<small class="text-muted ms-1.5"><i class="bi bi-telephone text-success"></i> ${c.telefono}</small>` : '';
                             html += `
@@ -2012,10 +2438,10 @@ document.addEventListener('DOMContentLoaded', function() {
                                         onclick="seleccionarClienteRegular(${c.id}, '${c.nombre.replace(/'/g, "\\'")}', '${c.telefono || ''}')">
                                     <div>
                                         <strong class="text-dark small d-block">${c.nombre}</strong>
-                                        <small class="text-muted" style="font-size: 0.72rem;">Cliente Regular ${meta}</small>
+                                        <small class="text-muted" style="font-size: 0.78125rem;">Cliente Regular ${meta}</small>
                                     </div>
                                     <div class="text-end">
-                                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle" style="font-size: 0.65rem;">Regular</span>
+                                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle" style="font-size: 0.78125rem;">Regular</span>
                                         ${badgeDeuda}
                                     </div>
                                 </button>
@@ -2028,11 +2454,11 @@ document.addEventListener('DOMContentLoaded', function() {
                                         onclick="seleccionarClienteHistorial('${h.nombre.replace(/'/g, "\\'")}', ${h.total_compras})">
                                     <div>
                                         <strong class="text-dark small d-block">${h.nombre}</strong>
-                                        <small class="text-muted" style="font-size: 0.72rem;">
+                                        <small class="text-muted" style="font-size: 0.78125rem;">
                                             <i class="bi bi-clock-history text-secondary me-1"></i>${h.total_compras} venta(s) registradas anteriormente
                                         </small>
                                     </div>
-                                    <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle" style="font-size: 0.65rem;">Historial</span>
+                                    <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle" style="font-size: 0.78125rem;">Historial</span>
                                 </button>
                             `;
                         });
@@ -2056,9 +2482,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
                     if (match && rawVal !== match.nombre) {
                         aviso.innerHTML = `
-                            <div class="d-flex align-items-center justify-content-between p-1.5 px-2.5 rounded-2 bg-light border border-info-subtle" style="font-size: 0.74rem;">
+                            <div class="d-flex align-items-center justify-content-between p-1.5 px-2.5 rounded-2 bg-light border border-info-subtle" style="font-size: 0.78125rem;">
                                 <span><i class="bi bi-info-circle text-info me-1"></i>Registrado como: <strong>${match.nombre}</strong></span>
-                                <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2 fw-bold" onclick="aplicarNombreCorrecto('${match.nombre.replace(/'/g, "\\'")}')" style="font-size:0.70rem;">
+                                <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2 fw-bold" onclick="aplicarNombreCorrecto('${match.nombre.replace(/'/g, "\\'")}')" style="font-size:0.78125rem;">
                                     Corregir a "${match.nombre}"
                                 </button>
                             </div>
@@ -2067,7 +2493,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     } else if (match && rawVal === match.nombre) {
                         const compras = match.total_compras ? ` · ${match.total_compras} compras previas` : '';
                         aviso.innerHTML = `
-                            <div class="d-flex align-items-center p-1 px-2.5 rounded-2 text-muted" style="font-size: 0.72rem;">
+                            <div class="d-flex align-items-center p-1 px-2.5 rounded-2 text-muted" style="font-size: 0.78125rem;">
                                 <i class="bi bi-check-circle-fill text-success me-1"></i>Cliente en sistema${compras}
                             </div>
                         `;
@@ -2124,7 +2550,14 @@ document.addEventListener('DOMContentLoaded', function() {
     // GESTIÓN DE ALMACENAMIENTO (CARRITO EN COLA / AUTO-GUARDADO ESTILO PEDIDOSYA)
     // ==========================================
     function guardarCarritoEnStorage() {
+        if (restaurandoStorage) return;
         if (carrito.length > 0) {
+            const radioDoc = document.querySelector('input[name="tipo_documento"]:checked');
+            const radioPago = document.querySelector('input[name="metodo_pago"]:checked');
+            const inpDoc = document.getElementById('inputNumeroDocumento');
+            const selDoc = document.getElementById('selectTipoDocIdentidad');
+            const inpDir = document.getElementById('inputDireccionClientePos');
+            const selMetAdel = document.querySelector('select[name="metodo_adelanto"]');
             const payload = {
                 carrito: carrito,
                 tarifaActiva: tarifaActiva,
@@ -2133,6 +2566,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 nombreClienteRegular: txtNomReg ? txtNomReg.textContent : '',
                 detalleClienteRegular: txtDetReg ? txtDetReg.textContent : '',
                 numeroNota: inputNumeroNota ? inputNumeroNota.value : '',
+                tipoDocumento: radioDoc ? radioDoc.value : 'T',
+                tipoDocIdentidad: selDoc ? selDoc.value : '1',
+                numeroDocumento: inpDoc ? inpDoc.value : '',
+                direccionCliente: inpDir ? inpDir.value : '',
+                metodoPago: radioPago ? radioPago.value : 'Efectivo',
+                montoAdelanto: inputMontoAdelanto ? inputMontoAdelanto.value : '',
+                metodoAdelanto: selMetAdel ? selMetAdel.value : 'Efectivo',
                 timestamp: Date.now()
             };
             try {
@@ -2154,53 +2594,84 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function restaurarCarritoDesdeStorage() {
-        // 1. Si se solicitó rehacer una venta específica, se restaura tal como fue cobrada
-        if (VENTA_REHACER && Array.isArray(CARRITO_REHACER) && CARRITO_REHACER.length > 0) {
-            carrito = CARRITO_REHACER;
-            if (VENTA_REHACER.tipo_tarifa) {
-                cambiarTarifa(VENTA_REHACER.tipo_tarifa, false);
-            }
-            if (inputCliente) {
-                inputCliente.value = VENTA_REHACER.cliente || 'Cliente Varios';
-            }
-            if (VENTA_REHACER.id_cliente && inputIdCliente) {
-                inputIdCliente.value = VENTA_REHACER.id_cliente;
-                if (badgeCliente) {
-                    if (txtNomReg) txtNomReg.textContent = VENTA_REHACER.cliente;
-                    if (txtDetReg) txtDetReg.textContent = 'Cliente Regular Registrado';
-                    badgeCliente.style.setProperty('display', 'flex', 'important');
+        restaurandoStorage = true;
+        try {
+            // 1. Si se solicitó rehacer una venta específica, se restaura tal como fue cobrada
+            if (VENTA_REHACER && Array.isArray(CARRITO_REHACER) && CARRITO_REHACER.length > 0) {
+                carrito = CARRITO_REHACER;
+                if (VENTA_REHACER.tipo_tarifa) {
+                    cambiarTarifa(VENTA_REHACER.tipo_tarifa, false, true);
                 }
-            }
-            if (VENTA_REHACER.metodo_pago) {
-                const radioPago = document.querySelector(`input[name="metodo_pago"][value="${VENTA_REHACER.metodo_pago}"]`);
-                if (radioPago) {
-                    radioPago.checked = true;
-                    if (panelPorPagar) {
-                        panelPorPagar.style.display = (VENTA_REHACER.metodo_pago === 'Por Pagar') ? 'block' : 'none';
+                if (inputCliente) {
+                    inputCliente.value = VENTA_REHACER.cliente || 'Cliente Varios';
+                }
+                if (VENTA_REHACER.id_cliente && inputIdCliente) {
+                    inputIdCliente.value = VENTA_REHACER.id_cliente;
+                    if (badgeCliente) {
+                        if (txtNomReg) txtNomReg.textContent = VENTA_REHACER.cliente;
+                        if (txtDetReg) txtDetReg.textContent = 'Cliente Regular Registrado';
+                        badgeCliente.style.setProperty('display', 'flex', 'important');
                     }
                 }
+                if (VENTA_REHACER.tipo_documento) {
+                    const radDocRehacer = document.querySelector(`input[name="tipo_documento"][value="${VENTA_REHACER.tipo_documento}"]`);
+                    if (radDocRehacer) {
+                        radDocRehacer.checked = true;
+                        cambiarTipoComprobante(VENTA_REHACER.tipo_documento, false);
+                    }
+                } else {
+                    const radioDocInicial = document.querySelector('input[name="tipo_documento"]:checked');
+                    if (radioDocInicial) cambiarTipoComprobante(radioDocInicial.value, false);
+                }
+                if (VENTA_REHACER.cliente_relacionado) {
+                    const cliRel = VENTA_REHACER.cliente_relacionado;
+                    const inpDoc = document.getElementById('inputNumeroDocumento');
+                    const selDoc = document.getElementById('selectTipoDocIdentidad');
+                    const inpDir = document.getElementById('inputDireccionClientePos');
+                    if (inpDoc && (cliRel.numero_documento || cliRel.ci_nit)) {
+                        inpDoc.value = cliRel.numero_documento || cliRel.ci_nit;
+                    }
+                    if (selDoc && cliRel.tipo_documento_identidad && cliRel.tipo_documento_identidad !== '0') {
+                        selDoc.value = cliRel.tipo_documento_identidad;
+                    }
+                    if (inpDir && cliRel.direccion) {
+                        inpDir.value = cliRel.direccion;
+                    }
+                }
+                if (VENTA_REHACER.metodo_pago) {
+                    const radioPago = document.querySelector(`input[name="metodo_pago"][value="${VENTA_REHACER.metodo_pago}"]`);
+                    if (radioPago) {
+                        radioPago.checked = true;
+                        if (panelPorPagar) {
+                            panelPorPagar.style.display = (VENTA_REHACER.metodo_pago === 'Por Pagar') ? 'block' : 'none';
+                        }
+                    }
+                }
+                restaurandoStorage = false;
+                renderizarCarrito();
+                guardarCarritoEnStorage();
+                return;
             }
-            renderizarCarrito();
-            guardarCarritoEnStorage();
-            return;
-        }
 
-        if (VENTA_COMPLETADA_EXITOSA) {
-            try {
-                localStorage.removeItem(POS_STORAGE_KEY);
-            } catch (e) {}
-            if (inputCliente && (!inputCliente.value || inputCliente.value.trim() === '')) {
-                inputCliente.value = 'Cliente Varios';
+            if (VENTA_COMPLETADA_EXITOSA) {
+                try {
+                    localStorage.removeItem(POS_STORAGE_KEY);
+                } catch (e) {}
+                if (inputCliente && (!inputCliente.value || inputCliente.value.trim() === '')) {
+                    inputCliente.value = 'Cliente Varios';
+                }
+                const radioDocInicial = document.querySelector('input[name="tipo_documento"]:checked');
+                if (radioDocInicial) cambiarTipoComprobante(radioDocInicial.value, false);
+                return;
             }
-            return;
-        }
 
-        try {
             const guardadoRaw = localStorage.getItem(POS_STORAGE_KEY);
             if (!guardadoRaw) {
                 if (inputCliente && (!inputCliente.value || inputCliente.value.trim() === '')) {
                     inputCliente.value = 'Cliente Varios';
                 }
+                const radioDocInicial = document.querySelector('input[name="tipo_documento"]:checked');
+                if (radioDocInicial) cambiarTipoComprobante(radioDocInicial.value, false);
                 return;
             }
 
@@ -2209,7 +2680,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 carrito = guardado.carrito;
 
                 if (guardado.tarifaActiva) {
-                    cambiarTarifa(guardado.tarifaActiva, false);
+                    cambiarTarifa(guardado.tarifaActiva, false, true);
                 }
 
                 if (inputCliente) {
@@ -2225,10 +2696,44 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }
 
-                if (guardado.numeroNota && inputNumeroNota) {
+                if (MODALIDAD_PERU_ACTIVA && guardado.tipoDocumento) {
+                    const radioDoc = document.querySelector(`input[name="tipo_documento"][value="${guardado.tipoDocumento}"]`);
+                    if (radioDoc) {
+                        radioDoc.checked = true;
+                        cambiarTipoComprobante(guardado.tipoDocumento, false);
+                    }
+                } else {
+                    const radioDocInicial = document.querySelector('input[name="tipo_documento"]:checked');
+                    if (radioDocInicial) cambiarTipoComprobante(MODALIDAD_PERU_ACTIVA ? radioDocInicial.value : 'T', false);
+                }
+
+                const inpDoc = document.getElementById('inputNumeroDocumento');
+                const selDoc = document.getElementById('selectTipoDocIdentidad');
+                const inpDir = document.getElementById('inputDireccionClientePos');
+                if (selDoc && guardado.tipoDocIdentidad) selDoc.value = guardado.tipoDocIdentidad;
+                if (inpDoc && guardado.numeroDocumento !== undefined) inpDoc.value = guardado.numeroDocumento;
+                if (inpDir && guardado.direccionCliente !== undefined) inpDir.value = guardado.direccionCliente;
+
+                if (guardado.numeroNota && inputNumeroNota && !inputNumeroNota.disabled) {
                     inputNumeroNota.value = guardado.numeroNota;
                 }
 
+                if (guardado.metodoPago) {
+                    const radioPago = document.querySelector(`input[name="metodo_pago"][value="${guardado.metodoPago}"]`);
+                    if (radioPago) {
+                        radioPago.checked = true;
+                        if (panelPorPagar) {
+                            panelPorPagar.style.display = (guardado.metodoPago === 'Por Pagar') ? 'block' : 'none';
+                        }
+                    }
+                }
+                if (inputMontoAdelanto && guardado.montoAdelanto !== undefined && guardado.montoAdelanto !== '') {
+                    inputMontoAdelanto.value = guardado.montoAdelanto;
+                }
+                const selMetAdel = document.querySelector('select[name="metodo_adelanto"]');
+                if (selMetAdel && guardado.metodoAdelanto) selMetAdel.value = guardado.metodoAdelanto;
+
+                restaurandoStorage = false;
                 renderizarCarrito();
 
                 // Mostrar banner visual de "Carrito en cola recuperado"
@@ -2240,9 +2745,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (txtDet) txtDet.textContent = `Restauramos tus ${carrito.length} productos pendientes de tu sesión anterior.`;
                     bannerCola.style.display = 'block';
                 }
+            } else {
+                const radioDocInicial = document.querySelector('input[name="tipo_documento"]:checked');
+                if (radioDocInicial) cambiarTipoComprobante(radioDocInicial.value, false);
             }
         } catch (e) {
             console.error('Error al restaurar carrito en cola desde almacenamiento:', e);
+        } finally {
+            restaurandoStorage = false;
         }
     }
 
@@ -2287,6 +2797,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // 5. Validar botón de cobrar
     function validarBotonCobrar() {
+        if (cobroEnProceso) return;
         const hayProductos = carrito.length > 0;
         const hayCliente = inputCliente && inputCliente.value.trim() !== '';
 
@@ -2310,6 +2821,15 @@ document.addEventListener('DOMContentLoaded', function() {
     if (inputNumeroNota) {
         inputNumeroNota.addEventListener('input', guardarCarritoEnStorage);
     }
+
+    ['selectTipoDocIdentidad', 'selectMetodoAdelanto'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', guardarCarritoEnStorage);
+    });
+    ['inputNumeroDocumento', 'inputDireccionClientePos'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', guardarCarritoEnStorage);
+    });
 
     // 6. Dibujar el carrito en pantalla
     function renderizarCarrito() {
@@ -2344,24 +2864,24 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const esCliente = item.esTarifaCliente;
             const badgeTarifaItem = esCliente
-                ? `<span class="badge" style="font-size: 0.65rem; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; cursor: pointer;" title="Tarifa Cliente Regular aplicada. Haz clic para alternar a Precio Venta"><i class="bi bi-tag-fill me-0.5"></i>P. Cliente</span>`
-                : `<span class="badge bg-light text-secondary border" style="font-size: 0.65rem; cursor: pointer;" title="Tarifa Venta Ocasional aplicada. Haz clic para alternar a Precio Cliente">P. Venta</span>`;
+                ? `<span class="badge" style="font-size: 0.78125rem; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; cursor: pointer;" title="Tarifa Cliente Regular aplicada. Haz clic para alternar a Precio Venta"><i class="bi bi-tag-fill me-0.5"></i>P. Cliente</span>`
+                : `<span class="badge bg-light text-secondary border" style="font-size: 0.78125rem; cursor: pointer;" title="Tarifa Venta Ocasional aplicada. Haz clic para alternar a Precio Cliente">P. Venta</span>`;
 
             const badgeUnidad = item.tieneSecundaria
                 ? `<span class="badge ${item.tipoUnidad === 'secundaria' ? 'bg-primary text-white' : 'bg-light text-dark border'} fw-bold ms-1" 
-                         style="font-size: 0.70rem; cursor: pointer; transition: all 0.2s;" 
+                         style="font-size: 0.78125rem; cursor: pointer; transition: all 0.2s;" 
                          onclick="toggleUnidadItemCarrito(${index})" 
                          title="Haz clic para alternar entre ${item.unidadBase || 'Pieza'} y ${item.unidadSecundaria || 'Paquete'}">
                         ${item.tipoUnidad === 'secundaria' 
                             ? `<i class="bi bi-boxes me-0.5"></i>${item.unidadMedida} (x${Math.round(item.factorConversion)})` 
                             : `<i class="bi bi-tag me-0.5"></i>${item.unidadMedida}`}
-                        <i class="bi bi-arrow-left-right opacity-75 ms-1" style="font-size: 0.65rem;"></i>
+                        <i class="bi bi-arrow-left-right opacity-75 ms-1" style="font-size: 0.78125rem;"></i>
                    </span>`
                 : (item.tipoUnidad === 'secundaria'
-                    ? `<span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle fw-bold ms-1" style="font-size: 0.70rem;">
+                    ? `<span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle fw-bold ms-1" style="font-size: 0.78125rem;">
                             <i class="bi bi-boxes me-0.5"></i>${item.unidadMedida} (x${Math.round(item.factorConversion)})
                        </span>`
-                    : `<span class="badge bg-light text-secondary border fw-normal ms-1" style="font-size: 0.70rem;">
+                    : `<span class="badge bg-light text-secondary border fw-normal ms-1" style="font-size: 0.78125rem;">
                             ${item.unidadMedida}
                        </span>`);
 
@@ -2370,7 +2890,7 @@ document.addEventListener('DOMContentLoaded', function() {
             li.innerHTML = `
                 <div class="d-flex justify-content-between align-items-start mb-2">
                     <div class="me-2" style="flex: 1 1 auto; min-width: 0;">
-                        <span class="badge bg-light text-secondary border font-monospace me-1" style="font-size: 0.72rem; padding: 2px 6px;">${item.codigo}</span>
+                        <span class="badge bg-light text-secondary border font-monospace me-1" style="font-size: 0.78125rem; padding: 2px 6px;">${item.codigo}</span>
                         <span class="fw-bold text-dark d-inline" style="font-size: 0.88rem; line-height: 1.35; word-break: break-word;">${item.nombre}</span>
                         ${badgeUnidad}
                     </div>
@@ -2383,7 +2903,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <button class="btn btn-outline-secondary btn-restar fw-bold px-2 py-0 d-flex align-items-center justify-content-center" type="button" data-index="${index}" title="Restar 1">−</button>
                         <input type="number" 
                                class="form-control text-center input-cantidad-item fw-bold py-0 px-1 bg-white" 
-                               style="font-size: 0.85rem;" 
+                               style="font-size: 0.875rem;" 
                                data-index="${index}" 
                                value="${item.cantidad}" 
                                min="1" 
@@ -2397,7 +2917,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             <span onclick="togglePrecioItem(${index})" style="cursor: pointer;">
                                 ${badgeTarifaItem}
                             </span>
-                            <small class="text-muted" style="font-size: 0.75rem;">U: ${monedaSimbolo} ${item.precio.toFixed(2)}</small>
+                            <small class="text-muted" style="font-size: 0.78125rem;">U: ${monedaSimbolo} ${item.precio.toFixed(2)}</small>
                         </div>
                         <span class="text-success fw-bold" style="font-size: 0.92rem;">${monedaSimbolo} ${subtotalItem.toFixed(2)}</span>
                     </div>
@@ -2419,6 +2939,24 @@ document.addEventListener('DOMContentLoaded', function() {
         txtTotal.textContent = `${monedaSimbolo} ${total.toFixed(2)}`;
         calcularEquivalente(total);
         inputTotalVenta.value = total;
+
+        // Desglose tributario en tiempo real según porcentaje configurado
+        const txtOpGrav = document.getElementById('txtOpGravada');
+        const txtIgv = document.getElementById('txtIgv');
+        if (txtOpGrav && txtIgv) {
+            const tasaIgvDiv = {{ isset($configFiscal) && $configFiscal->aplica_igv ? (1 + (floatval($configFiscal->porcentaje_igv ?? 18) / 100)) : 1 }};
+            const gravado = tasaIgvDiv > 1 ? (total / tasaIgvDiv) : total;
+            const igv = total - gravado;
+            txtOpGrav.textContent = `${monedaSimbolo} ${gravado.toFixed(2)}`;
+            txtIgv.textContent = `${monedaSimbolo} ${igv.toFixed(2)}`;
+        }
+
+        // Validación en vivo de Boleta > 700
+        const aviso700 = document.getElementById('avisoBoleta700');
+        const radioBoleta = document.getElementById('tipo_doc_boleta');
+        if (aviso700) {
+            aviso700.style.display = (radioBoleta && radioBoleta.checked && total > 700) ? 'block' : 'none';
+        }
 
         actualizarSaldoPendiente();
         validarBotonCobrar();
@@ -2446,19 +2984,31 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!item || !item.tieneSecundaria) return;
 
         const nuevoTipo = (item.tipoUnidad === 'secundaria') ? 'base' : 'secundaria';
+        const nuevoKey = `${item.id}_${nuevoTipo}`;
+        if (carrito.some((it, i) => i !== index && it.key === nuevoKey)) {
+            alert('Este producto ya se encuentra agregado con esa unidad en otro renglón del carrito.');
+            return;
+        }
+
         const esSec = (nuevoTipo === 'secundaria');
+        const nuevoFactor = esSec ? (item.factorSecundaria || 1) : 1;
+        const stockBase = item.stockBase || 0;
+        const maxPermitido = obtenerMaxPermitidoPos(item.id, item.key, stockBase, nuevoFactor);
+        if (maxPermitido < 1) {
+            alert(`Stock insuficiente (${stockBase} u.) para convertir a 1 ${esSec ? (item.unidadSecundaria || 'Paquete') : (item.unidadBase || 'Pieza')}.`);
+            return;
+        }
 
         item.tipoUnidad = nuevoTipo;
-        item.key = `${item.id}_${nuevoTipo}`;
+        item.key = nuevoKey;
         item.unidadMedida = esSec ? (item.unidadSecundaria || 'Paquete') : (item.unidadBase || 'Pieza');
-        item.factorConversion = esSec ? (item.factorSecundaria || 1) : 1;
+        item.factorConversion = nuevoFactor;
         item.precioVenta = esSec ? (item.precioVentaSecundario || 0) : (item.precioVentaBase || 0);
         item.precioCliente = esSec ? (item.precioClienteSecundario || item.precioVenta) : (item.precioClienteBase || item.precioVenta);
         item.tienePrecioCliente = esSec ? item.tienePrecioClienteSec : item.tienePrecioClienteBase;
 
         item.precio = item.esTarifaCliente ? item.precioCliente : item.precioVenta;
-        const stockBase = item.stockBase || 0;
-        item.stockMaximo = Math.max(1, Math.floor(stockBase / item.factorConversion));
+        item.stockMaximo = maxPermitido;
         if (item.cantidad > item.stockMaximo) {
             item.cantidad = item.stockMaximo;
         }
@@ -2469,12 +3019,10 @@ document.addEventListener('DOMContentLoaded', function() {
     function asignarEventosCarrito() {
         // Entrada numérica directa
         document.querySelectorAll('.input-cantidad-item').forEach(input => {
-            // Selecciona todo el texto al recibir foco para escribir inmediatamente sin borrar a mano
             input.addEventListener('focus', function() {
                 this.select();
             });
 
-            // Confirmar y aplicar cambio al presionar Enter
             input.addEventListener('keydown', function(e) {
                 if (e.key === 'Enter') {
                     e.preventDefault();
@@ -2482,24 +3030,25 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
 
-            // Procesar cantidad ingresada al cambiar o perder foco
             input.addEventListener('change', function() {
                 const idx = parseInt(this.dataset.index);
                 if (isNaN(idx) || !carrito[idx]) return;
 
                 let nuevaCant = parseInt(this.value, 10);
-                const stockMax = carrito[idx].stockMaximo || 999999;
+                const item = carrito[idx];
+                const stockMax = obtenerMaxPermitidoPos(item.id, item.key, item.stockBase, item.factorConversion);
+                item.stockMaximo = stockMax;
 
                 if (isNaN(nuevaCant) || nuevaCant < 1) {
                     nuevaCant = 1;
                 }
 
                 if (nuevaCant > stockMax) {
-                    alert(`¡Atención! Stock máximo disponible: ${stockMax} ${carrito[idx].unidadMedida || 'unidad(es)'}.`);
-                    nuevaCant = stockMax;
+                    alert(`¡Atención! Stock máximo disponible: ${stockMax} ${item.unidadMedida || 'unidad(es)'}.`);
+                    nuevaCant = Math.max(1, stockMax);
                 }
 
-                carrito[idx].cantidad = nuevaCant;
+                item.cantidad = nuevaCant;
                 renderizarCarrito();
             });
         });
@@ -2508,11 +3057,15 @@ document.addEventListener('DOMContentLoaded', function() {
         document.querySelectorAll('.btn-sumar').forEach(btn => {
             btn.addEventListener('click', function() {
                 const idx = parseInt(this.dataset.index);
-                if (carrito[idx].cantidad < carrito[idx].stockMaximo) {
-                    carrito[idx].cantidad++;
+                const item = carrito[idx];
+                if (!item) return;
+                const stockMax = obtenerMaxPermitidoPos(item.id, item.key, item.stockBase, item.factorConversion);
+                item.stockMaximo = stockMax;
+                if (item.cantidad < stockMax) {
+                    item.cantidad++;
                     renderizarCarrito();
                 } else {
-                    alert(`Stock máximo disponible: ${carrito[idx].stockMaximo} ${carrito[idx].unidadMedida || 'unidad(es)'}`);
+                    alert(`Stock máximo disponible: ${stockMax} ${item.unidadMedida || 'unidad(es)'}`);
                 }
             });
         });
@@ -2602,18 +3155,18 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const selectorUnidadesHtml = tieneSec
                 ? `<div class="mt-1.5 d-flex align-items-center gap-1.5 selector-unidades-row">
-                        <span class="text-muted" style="font-size: 0.70rem; font-weight: 600;">Vender por:</span>
+                        <span class="text-muted" style="font-size: 0.78125rem; font-weight: 600;">Vender por:</span>
                         <div class="btn-group btn-group-sm rounded-pill p-0.5 grupo-unidades-pos" role="group">
-                            <button type="button" class="btn btn-xs py-0.5 px-2 rounded-pill fw-bold btn-toggle-unidad active" data-tipo="base" style="font-size: 0.72rem;">
+                            <button type="button" class="btn btn-xs py-0.5 px-2 rounded-pill fw-bold btn-toggle-unidad active" data-tipo="base" style="font-size: 0.78125rem;">
                                 <i class="bi bi-tag me-0.5"></i>${unidadBase}
                             </button>
-                            <button type="button" class="btn btn-xs py-0.5 px-2 rounded-pill fw-bold btn-toggle-unidad" data-tipo="secundaria" style="font-size: 0.72rem;">
+                            <button type="button" class="btn btn-xs py-0.5 px-2 rounded-pill fw-bold btn-toggle-unidad" data-tipo="secundaria" style="font-size: 0.78125rem;">
                                 <i class="bi bi-boxes me-0.5"></i>${unidadSec} (x${Math.round(factorSec)})
                             </button>
                         </div>
                     </div>`
                 : `<div class="mt-0.5">
-                        <span class="badge bg-light text-secondary border py-0 px-1.5" style="font-size: 0.68rem;">
+                        <span class="badge bg-light text-secondary border py-0 px-1.5" style="font-size: 0.78125rem;">
                             <i class="bi bi-rulers me-1"></i>${unidadBase}
                         </span>
                     </div>`;
@@ -2655,7 +3208,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     </td>
                     <td class="text-center">
                         ${stockBadge}
-                        <div class="text-muted small mt-0.5 txt-unidad-stock" style="font-size: 0.68rem;">
+                        <div class="text-muted small mt-0.5 txt-unidad-stock" style="font-size: 0.78125rem;">
                             ${unidadBase}
                         </div>
                     </td>
@@ -2665,14 +3218,14 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <span class="fw-bold text-dark val-precio-venta" style="font-size: 0.94rem;">
                                     ${monedaSimbolo} ${pVentaBase.toFixed(2)}
                                 </span>
-                                <span class="badge bg-light text-secondary border py-0 px-1" style="font-size: 0.64rem;">Venta</span>
+                                <span class="badge bg-light text-secondary border py-0 px-1" style="font-size: 0.78125rem;">Venta</span>
                             </div>
                             <div class="linea-precio-cliente box-pcliente-wrap d-flex align-items-center justify-content-end gap-1 mt-0.5" style="color: #0284c7; ${tienePCBase ? '' : 'display:none !important;'}">
-                                <i class="bi bi-tag-fill" style="font-size: 0.65rem;"></i>
+                                <i class="bi bi-tag-fill" style="font-size: 0.78125rem;"></i>
                                 <span class="fw-bold val-precio-cliente" style="font-size: 0.88rem;">${monedaSimbolo} ${pClienteBase.toFixed(2)}</span>
-                                <span class="badge py-0 px-1" style="font-size: 0.64rem; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;">Cliente</span>
+                                <span class="badge py-0 px-1" style="font-size: 0.78125rem; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;">Cliente</span>
                             </div>
-                            <div class="linea-precio-cliente-mismo text-muted mt-0.5" style="font-size: 0.68rem; ${tienePCBase ? 'display:none !important;' : ''}" title="Sin precio especial: aplica el mismo precio de venta">
+                            <div class="linea-precio-cliente-mismo text-muted mt-0.5" style="font-size: 0.78125rem; ${tienePCBase ? 'display:none !important;' : ''}" title="Sin precio especial: aplica el mismo precio de venta">
                                 <span>Cliente: <em>Mismo</em></span>
                             </div>
                         </div>
@@ -2704,23 +3257,32 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (data && data.success && Array.isArray(data.productos)) {
                     actualizarTablaProductosDOM(data.productos);
 
-                    // Sincronización inteligente de precios con productos ya existentes en el carrito
+                    // Sincronización inteligente de precios y stock con productos ya existentes en el carrito
                     let preciosSincronizados = 0;
                     carrito.forEach(cartItem => {
                         const pDb = data.productos.find(p => String(p.id) === String(cartItem.id));
                         if (pDb) {
                             const esSec = (cartItem.tipoUnidad === 'secundaria');
                             const factor = esSec ? (parseFloat(pDb.factor_conversion) || 1) : 1;
-                            const nuevoPV = esSec ? (parseFloat(pDb.precio_venta_secundario) || 0) : (parseFloat(pDb.precio_venta) || 0);
+                            const pVentaSecRaw = parseFloat(pDb.precio_venta_secundario) || 0;
+                            const pClienteSecRaw = parseFloat(pDb.precio_cliente_secundario) || 0;
+                            const nuevoPV = esSec ? (pVentaSecRaw > 0 ? pVentaSecRaw : pClienteSecRaw) : (parseFloat(pDb.precio_venta) || 0);
                             const tienePC = esSec
-                                ? (pDb.precio_cliente_secundario !== null && parseFloat(pDb.precio_cliente_secundario) > 0)
+                                ? (pDb.precio_cliente_secundario !== null && pClienteSecRaw > 0)
                                 : (pDb.precio_cliente !== null && parseFloat(pDb.precio_cliente) > 0);
                             const nuevoPC = tienePC
-                                ? (esSec ? parseFloat(pDb.precio_cliente_secundario) : parseFloat(pDb.precio_cliente))
+                                ? (esSec ? pClienteSecRaw : parseFloat(pDb.precio_cliente))
                                 : nuevoPV;
 
                             const nuevoStockBase = parseInt(pDb.stock) || 0;
-                            cartItem.stockMaximo = Math.floor(nuevoStockBase / factor);
+                            cartItem.stockBase = nuevoStockBase;
+                            cartItem.factorConversion = factor;
+                            const maxReal = obtenerMaxPermitidoPos(cartItem.id, cartItem.key, nuevoStockBase, factor);
+                            cartItem.stockMaximo = maxReal;
+                            if (cartItem.cantidad > maxReal && maxReal >= 1) {
+                                cartItem.cantidad = maxReal;
+                                preciosSincronizados++;
+                            }
 
                             if (cartItem.precioVenta !== nuevoPV || cartItem.precioCliente !== nuevoPC) {
                                 cartItem.precioVenta = nuevoPV;

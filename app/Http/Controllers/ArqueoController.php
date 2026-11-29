@@ -109,11 +109,6 @@ class ArqueoController extends Controller
      */
     public function abrirCaja(Request $request)
     {
-        $sesionActiva = ArqueoCaja::where('estado', 'abierto')->first();
-        if ($sesionActiva) {
-            return back()->with('error', 'Ya existe un turno de caja abierto actualmente (Turno #' . $sesionActiva->id . '). Debes cerrarlo antes de abrir uno nuevo.');
-        }
-
         $request->validate([
             'monto_inicial' => 'required|numeric|min:0',
         ], [
@@ -121,18 +116,29 @@ class ArqueoController extends Controller
             'monto_inicial.numeric'  => 'El monto inicial debe ser un número válido.',
         ]);
 
-        $montoInicial = floatval($request->monto_inicial ?? 0);
+        $montoInicial = round(floatval($request->monto_inicial ?? 0), 2);
 
-        $sesion = ArqueoCaja::create([
-            'id_usuario'     => Auth::id() ?? 1,
-            'fecha_apertura' => now(),
-            'monto_inicial'  => $montoInicial,
-            'estado'         => 'abierto',
-            'observaciones'  => $request->observaciones ? trim($request->observaciones) : null,
-        ]);
+        try {
+            $sesion = DB::transaction(function () use ($request, $montoInicial) {
+                $sesionActiva = ArqueoCaja::where('estado', 'abierto')->lockForUpdate()->first();
+                if ($sesionActiva) {
+                    throw new \Exception('Ya existe un turno de caja abierto actualmente (Turno #' . $sesionActiva->id . '). Debes cerrarlo antes de abrir uno nuevo.');
+                }
 
-        $sim = Configuracion::monedaSimbolo();
-        return redirect('/arqueos/sesion')->with('success', '¡Turno de caja #' . $sesion->id . ' iniciado exitosamente con ' . $sim . ' ' . number_format($montoInicial, 2) . ' en gaveta!');
+                return ArqueoCaja::create([
+                    'id_usuario'     => Auth::id() ?? 1,
+                    'fecha_apertura' => now(),
+                    'monto_inicial'  => $montoInicial,
+                    'estado'         => 'abierto',
+                    'observaciones'  => $request->observaciones ? trim($request->observaciones) : null,
+                ]);
+            });
+
+            $sim = Configuracion::monedaSimbolo();
+            return redirect('/arqueos/sesion')->with('success', '¡Turno de caja #' . $sesion->id . ' iniciado exitosamente con ' . $sim . ' ' . number_format($montoInicial, 2) . ' en gaveta!');
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage());
+        }
     }
 
     /**
@@ -140,11 +146,6 @@ class ArqueoController extends Controller
      */
     public function cerrarCaja(Request $request)
     {
-        $sesion = ArqueoCaja::where('estado', 'abierto')->latest('fecha_apertura')->first();
-        if (!$sesion) {
-            return back()->with('error', 'No existe ningún turno de caja abierto para cerrar.');
-        }
-
         $request->validate([
             'monto_fisico_declarado' => 'required|numeric|min:0',
         ], [
@@ -152,29 +153,44 @@ class ArqueoController extends Controller
             'monto_fisico_declarado.numeric'  => 'El monto físico debe ser un valor numérico válido.',
         ]);
 
-        $declarado = floatval($request->monto_fisico_declarado);
-        $esperado  = $sesion->efectivo_esperado;
-        $diferencia = round($declarado - $esperado, 2);
+        $declarado = round(floatval($request->monto_fisico_declarado), 2);
 
-        $sesion->fecha_cierre = now();
-        $sesion->id_usuario_cierre = Auth::id() ?? $sesion->id_usuario;
-        $sesion->monto_fisico_declarado = $declarado;
-        $sesion->diferencia = $diferencia;
-        $sesion->estado = 'cerrado';
+        try {
+            $resultado = DB::transaction(function () use ($request, $declarado) {
+                $sesion = ArqueoCaja::sesionActivaLocked();
+                if (!$sesion) {
+                    throw new \Exception('No existe ningún turno de caja abierto para cerrar.');
+                }
 
-        if ($request->filled('observaciones')) {
-            $notaCierre = trim($request->observaciones);
-            $sesion->observaciones = ($sesion->observaciones ? $sesion->observaciones . ' | Cierre: ' : 'Cierre: ') . $notaCierre;
+                $esperado  = $sesion->efectivo_esperado;
+                $diferencia = round($declarado - $esperado, 2);
+
+                $sesion->fecha_cierre = now();
+                $sesion->id_usuario_cierre = Auth::id() ?? $sesion->id_usuario;
+                $sesion->monto_fisico_declarado = $declarado;
+                $sesion->diferencia = $diferencia;
+                $sesion->estado = 'cerrado';
+
+                if ($request->filled('observaciones')) {
+                    $notaCierre = trim($request->observaciones);
+                    $sesion->observaciones = ($sesion->observaciones ? $sesion->observaciones . ' | Cierre: ' : 'Cierre: ') . $notaCierre;
+                }
+
+                $sesion->save();
+
+                return [$sesion, $esperado, $diferencia];
+            });
+
+            [$sesion, $esperado, $diferencia] = $resultado;
+            $sim = Configuracion::monedaSimbolo();
+            $estadoDif = ($diferencia == 0)
+                ? '¡Caja cuadra exactamente al centavo!'
+                : ($diferencia > 0 ? "Sobrante en caja de +{$sim} " . number_format($diferencia, 2) : "Faltante en caja de -{$sim} " . number_format(abs($diferencia), 2));
+
+            return redirect('/arqueos/sesion')->with('success', "¡Turno de caja #{$sesion->id} cerrado con éxito! Efectivo esperado: {$sim} " . number_format($esperado, 2) . " | Declarado: {$sim} " . number_format($declarado, 2) . " ({$estadoDif})");
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage());
         }
-
-        $sesion->save();
-
-        $sim = Configuracion::monedaSimbolo();
-        $estadoDif = ($diferencia == 0)
-            ? '¡Caja cuadra exactamente al centavo!'
-            : ($diferencia > 0 ? "Sobrante en caja de +{$sim} " . number_format($diferencia, 2) : "Faltante en caja de -{$sim} " . number_format(abs($diferencia), 2));
-
-        return redirect('/arqueos/sesion')->with('success', "¡Turno de caja #{$sesion->id} cerrado con éxito! Efectivo esperado: {$sim} " . number_format($esperado, 2) . " | Declarado: {$sim} " . number_format($declarado, 2) . " ({$estadoDif})");
     }
 
     /**
@@ -205,7 +221,9 @@ class ArqueoController extends Controller
             ? round(floatval($turno->monto_fisico_declarado) - floatval($turno->diferencia), 2)
             : round(floatval($turno->monto_inicial) + floatval($turno->total_efectivo_sistema) + $ingresosExtraEfectivo - $egresosEfectivo, 2);
 
-        $pagos = $turno->pagos->sortByDesc('id')->values()->map(function ($p) {
+        $pagos = $turno->pagos
+            ->filter(fn ($p) => !$p->venta || $p->venta->estado !== 'Anulada')
+            ->sortByDesc('id')->values()->map(function ($p) {
             return [
                 'hora'        => $p->fecha ? Carbon::parse($p->fecha)->format('d/m H:i') : $p->created_at->format('d/m H:i'),
                 'nota'        => optional($p->venta)->numero_nota ?? ('Nota #' . $p->id_venta),
@@ -288,11 +306,28 @@ class ArqueoController extends Controller
             'motivo.required'             => 'Describe el motivo u observación del movimiento.',
         ]);
 
-        $monto = floatval($request->monto);
+        $monto = round(floatval($request->monto), 2);
         $tipo = $request->tipo;
 
+        if ($tipo === 'egreso_gasto') {
+            $mesActual = Carbon::now()->format('Y-m');
+            if (\App\Models\CierreMes::where('mes', $mesActual)->where('estado', 'Cerrado')->exists()) {
+                return back()->with('error', "No se pueden registrar gastos operativos en {$mesActual} porque cuenta con un Cierre de Mes Oficial congelado.")->withInput();
+            }
+        }
+
         try {
-            DB::transaction(function () use ($request, $sesion, $monto, $tipo, &$msg) {
+            DB::transaction(function () use ($request, $monto, $tipo, &$msg) {
+                $sesion = ArqueoCaja::sesionActivaLocked();
+                if (!$sesion) {
+                    throw new \Exception('No hay turno de caja abierto en este momento.');
+                }
+
+                if (in_array($tipo, ['egreso_gasto', 'egreso_retiro']) && $request->metodo_pago === 'Efectivo' && $sesion->efectivo_esperado < $monto) {
+                    $sim = Configuracion::monedaSimbolo();
+                    throw new \Exception("Efectivo insuficiente en Gaveta ({$sim} " . number_format($sesion->efectivo_esperado, 2) . ") para retirar {$sim} " . number_format($monto, 2) . '.');
+                }
+
                 $now = now();
 
                 $mov = MovimientoCaja::create([
@@ -325,7 +360,7 @@ class ArqueoController extends Controller
                         $sesion->increment('total_egresos', $monto);
                         $msg = "Gasto Operativo de {$sim} " . number_format($monto, 2) . " registrado y descontado de la gaveta de efectivo.";
                     } else {
-                        $msg = "Gasto Operativo de {$sim} " . number_format($monto, 2) . " registrado vía QR / Banco.";
+                        $msg = "Gasto Operativo de {$sim} " . number_format($monto, 2) . " registrado vía {$request->metodo_pago}.";
                     }
                 } elseif ($tipo === 'egreso_retiro') {
                     // Descuenta de la gaveta física pero NO es gasto operativo (no afecta Utilidad Neta)
@@ -333,10 +368,13 @@ class ArqueoController extends Controller
                         $sesion->increment('total_egresos', $monto);
                     }
                     $sim = Configuracion::monedaSimbolo();
-                    $msg = "Retiro / Traslado de {$sim} " . number_format($monto, 2) . " registrado como egreso de efectivo.";
+                    $msg = "Retiro / Traslado de {$sim} " . number_format($monto, 2) . " registrado como egreso de {$request->metodo_pago}.";
                 } else {
+                    if ($request->metodo_pago !== 'Efectivo') {
+                        $sesion->increment('total_qr_sistema', $monto);
+                    }
                     $sim = Configuracion::monedaSimbolo();
-                    $msg = "Ingreso extra de {$sim} " . number_format($monto, 2) . " registrado en caja.";
+                    $msg = "Ingreso extra de {$sim} " . number_format($monto, 2) . " registrado en caja ({$request->metodo_pago}).";
                 }
             });
 
@@ -357,13 +395,17 @@ class ArqueoController extends Controller
         $arqueosEsteMes = Arqueo::whereBetween('created_at', [$inicioMes, $finMes])->count();
         $totalArqueadoMes = Arqueo::whereBetween('created_at', [$inicioMes, $finMes])->sum('total_general');
 
-        // Ventas no arqueadas y no anuladas
+        // Ventas no arqueadas y no anuladas (sin duplicar notas absorbidas ni re-arquear comprobantes consolidados)
         $ventasSinArquear = Venta::whereNull('arqueo_id')
+            ->whereNull('comprobante_consolidado_id')
+            ->whereDoesntHave('notasConsolidadas')
             ->where('estado', '!=', 'Anulada')
             ->count();
 
         // El monto sin arquear es el dinero real cobrado (monto_pagado)
         $montoSinArquear = Venta::whereNull('arqueo_id')
+            ->whereNull('comprobante_consolidado_id')
+            ->whereDoesntHave('notasConsolidadas')
             ->where('estado', '!=', 'Anulada')
             ->sum(DB::raw('COALESCE(monto_pagado, total)'));
 
@@ -403,6 +445,8 @@ class ArqueoController extends Controller
     {
         $query = Venta::with(['usuario', 'detalles.producto', 'pagos'])
             ->whereNull('arqueo_id')
+            ->whereNull('comprobante_consolidado_id')
+            ->whereDoesntHave('notasConsolidadas')
             ->where('estado', '!=', 'Anulada');
 
         $periodo = $request->input('periodo', 'hoy');
@@ -488,10 +532,13 @@ class ArqueoController extends Controller
             $ventas = Venta::with(['pagos'])
                 ->whereIn('id', $ids)
                 ->whereNull('arqueo_id')
+                ->whereNull('comprobante_consolidado_id')
+                ->whereDoesntHave('notasConsolidadas')
                 ->where('estado', '!=', 'Anulada')
                 ->get();
 
             if ($ventas->isEmpty()) {
+                DB::rollBack();
                 return back()->with('error', 'Las ventas seleccionadas no son válidas o ya fueron arqueadas.');
             }
 

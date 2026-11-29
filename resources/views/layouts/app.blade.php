@@ -9,10 +9,10 @@
     <link rel="shortcut icon" type="image/png" href="{{ asset('img/logo.png') }}?v={{ \App\Models\Configuracion::get('logo_version', 1) }}">
     <link rel="apple-touch-icon" href="{{ asset('img/logo.png') }}?v={{ \App\Models\Configuracion::get('logo_version', 1) }}">
     
-    <!-- FUENTES EJECUTIVAS SAAS (PLUS JAKARTA SANS) -->
+    <!-- FUENTE OFICIAL: INTER (400, 500, 600, 700) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- LIBRERÍAS DE DISEÑO (CDN) -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -20,6 +20,9 @@
     
     <!-- Compilador Vite local -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <!-- Variables y Reglas Globales del Design System -->
+    <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ file_exists(public_path('css/theme.css')) ? filemtime(public_path('css/theme.css')) : '1' }}">
 
     <style>
         :root {
@@ -39,7 +42,8 @@
         }
 
         html {
-            font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-family: var(--font-sans);
+            font-size: 14px;
             background-color: var(--sidebar-bg);
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
@@ -49,7 +53,8 @@
             margin: 0;
             padding: 0;
             background-color: var(--bg-body);
-            font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-family: var(--font-sans);
+            font-size: 0.875rem;
             color: #0f172a;
         }
 
@@ -365,7 +370,7 @@
         .tab-content-container .nav-pills .nav-link:hover {
             color: #0284c7 !important;
             background-color: #f0f9ff;
-            border-color: #93c5fd;
+            border-color: #bae6fd;
         }
         .main-content .nav-tabs .nav-link.active,
         .main-content .nav-pills .nav-link.active,
@@ -379,16 +384,16 @@
         }
 
         .nav-title {
-            font-size: 0.88rem;
+            font-size: 0.90rem;
             font-weight: 700;
-            line-height: 1.2;
-            color: #f1f5f9;
+            line-height: 1.25;
+            color: #f8fafc;
         }
         .nav-subtitle {
-            font-size: 0.68rem;
+            font-size: 0.78125rem;
             font-weight: 500;
-            color: rgba(255, 255, 255, 0.45);
-            line-height: 1.1;
+            color: #cbd5e1;
+            line-height: 1.2;
             margin-top: 2px;
         }
 
@@ -405,7 +410,7 @@
         /* Botón Cerrar Sesión Sutil, Elegante y Sobrio */
         .btn-logout-sidebar {
             background-color: rgba(255, 255, 255, 0.05);
-            color: #94a3b8;
+            color: #cbd5e1;
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 10px;
             font-size: 0.82rem;
@@ -451,8 +456,8 @@
         }
         .nav-accordion-arrow {
             margin-left: auto;
-            font-size: 0.75rem;
-            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.8125rem;
+            color: #cbd5e1;
             transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
             flex-shrink: 0;
         }
@@ -554,17 +559,17 @@
             min-width: 0;
         }
         .subnav-title {
-            font-size: 0.82rem;
+            font-size: 0.875rem;
             font-weight: 700;
-            color: #f1f5f9;
+            color: #f8fafc;
         }
         .sidebar-submenu .subnav-link.active .subnav-title {
             color: #38bdf8 !important;
         }
         .subnav-subtitle {
-            font-size: 0.66rem;
-            color: rgba(255, 255, 255, 0.5);
-            margin-top: 1px;
+            font-size: 0.78125rem;
+            color: #cbd5e1;
+            margin-top: 2px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -747,7 +752,7 @@
         </div>
 
         <div class="d-flex align-items-center gap-2">
-            <span class="badge px-2 py-1 rounded-pill" style="font-size: 0.70rem; background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3);">
+            <span class="badge px-2.5 py-1 rounded-pill" style="font-size: 0.78125rem; background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);">
                 {{ optional(auth()->user())->rol === 'admin' ? 'Admin' : 'Cajero' }}
             </span>
         </div>
@@ -768,8 +773,8 @@
                     <img src="{{ asset('img/logo.png') }}?v={{ \App\Models\Configuracion::get('logo_version', 1) }}" alt="Distribuidora Guadalupe" style="max-width: 100%; max-height: 100%; object-fit: contain;">
                 </div>
                 <div class="sidebar-brand-text text-truncate">
-                    <h5 class="m-0 fw-extrabold text-white tracking-wide" style="letter-spacing: 0.5px; font-size: 0.98rem; font-weight: 800;">Sistema DG</h5>
-                    <small class="text-white-50" style="font-size: 0.70rem; font-weight: 500;">Distribuidora Guadalupe</small>
+                    <h5 class="m-0 fw-extrabold text-white tracking-wide" style="letter-spacing: 0.4px; font-size: 1rem; font-weight: 700;">Sistema DG</h5>
+                    <small style="font-size: 0.78125rem; font-weight: 500; color: #cbd5e1;">Distribuidora Guadalupe</small>
                 </div>
             </div>
 
@@ -779,7 +784,7 @@
             </button>
 
             <!-- Botón de Cerrar en Móviles -->
-            <button type="button" class="btn btn-sm btn-link text-white-50 p-1 d-lg-none text-decoration-none" id="btnSidebarClose" aria-label="Cerrar Menú">
+            <button type="button" class="btn btn-sm btn-link p-1 d-lg-none text-decoration-none" style="color: #cbd5e1;" id="btnSidebarClose" aria-label="Cerrar Menú">
                 <i class="bi bi-x-lg fs-5"></i>
             </button>
         </div>
@@ -788,15 +793,15 @@
         <div class="sidebar-menu-scroll py-2.5">
             <ul class="nav flex-column w-100">
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->is('inicio') || request()->is('/') ? 'active' : '' }}" href="/inicio" title="Inicio">
+                    <a class="nav-link {{ request()->is('inicio') || request()->is('dashboard') || request()->is('/') ? 'active' : '' }}" href="/inicio" title="Dashboard">
                         <div class="nav-icon-box">
                             <i class="bi bi-grid-1x2-fill"></i>
                         </div>
                         <div class="nav-text-container">
-                            <div class="nav-title">Inicio</div>
-                            <div class="nav-subtitle">Métricas del sistema</div>
+                            <div class="nav-title">Dashboard</div>
+                            <div class="nav-subtitle">Métricas y analíticas</div>
                         </div>
-                        @if(request()->is('inicio') || request()->is('/'))
+                        @if(request()->is('inicio') || request()->is('dashboard') || request()->is('/'))
                             <span class="active-indicator-dot"></span>
                         @endif
                     </a>
@@ -887,6 +892,7 @@
                 </li>
                 @endif
 
+                <!-- Caja y Finanzas (Despliegue / Acordeón) -->
                 @if(auth()->check() && auth()->user()->tienePermiso('arqueos'))
                 @php
                     $isFinanzasActive = request()->is('arqueos*') || request()->is('finanzas*');
@@ -895,7 +901,7 @@
                     <a class="nav-link nav-link-accordion {{ $isFinanzasActive ? 'active open' : '' }}" 
                        id="btnFinanzasAccordion"
                        href="javascript:void(0);" 
-                       onclick="toggleFinanzasAccordion(event)"
+                       onclick="toggleSidebarAccordion('btnFinanzasAccordion', 'collapseFinanzas', event)"
                        role="button" 
                        aria-expanded="{{ $isFinanzasActive ? 'true' : 'false' }}" 
                        title="Caja y Finanzas">
@@ -926,13 +932,13 @@
                                     </a>
                                 </li>
                                 <li class="subnav-item">
-                                    <a class="subnav-link {{ request()->is('finanzas/gastos*') ? 'active' : '' }}" href="/finanzas/gastos" title="Fletes, insumos y facturas">
+                                    <a class="subnav-link {{ request()->is('finanzas/gastos*') ? 'active' : '' }}" href="/finanzas/gastos" title="Servicios, envíos e insumos">
                                         <div class="subnav-icon-box">
                                             <i class="bi bi-receipt"></i>
                                         </div>
                                         <div class="subnav-text-container">
                                             <div class="subnav-title">Gastos Operativos</div>
-                                            <div class="subnav-subtitle">Fletes, insumos y facturas</div>
+                                            <div class="subnav-subtitle">Servicios, envíos e insumos</div>
                                         </div>
                                         @if(request()->is('finanzas/gastos*'))
                                             <span class="subnav-dot"></span>
@@ -992,13 +998,87 @@
                     </a>
                 </li>
                 @endif
-                
+
                 <!-- BLOQUE PROTEGIDO: ADMINISTRACIÓN -->
-                @if(auth()->check() && (auth()->user()->tienePermiso('usuarios') || auth()->user()->tienePermiso('configuracion')))
+                @if(auth()->check() && (auth()->user()->tienePermiso('rrhh') || auth()->user()->tienePermiso('usuarios') || auth()->user()->tienePermiso('configuracion')))
                 <li class="nav-item mt-3 mb-2 sidebar-section-title">
-                    <span class="text-white-50 px-4 fw-bold" style="font-size: 0.68rem; letter-spacing: 1.5px;">ADMINISTRACIÓN</span>
+                    <span class="px-4 fw-bold" style="font-size: 0.78125rem; letter-spacing: 1.4px; color: #cbd5e1;">ADMINISTRACIÓN</span>
                 </li>
 
+                <!-- Recursos Humanos (Con despliegue / acordeón) -->
+                @if(auth()->user()->tienePermiso('rrhh'))
+                @php
+                    $isRrhhActive = request()->is('rrhh*');
+                @endphp
+                <li class="nav-item">
+                    <a class="nav-link nav-link-accordion {{ $isRrhhActive ? 'active open' : '' }}" 
+                       id="btnRrhhAccordion"
+                       href="javascript:void(0);" 
+                       onclick="toggleSidebarAccordion('btnRrhhAccordion', 'collapseRrhh', event)"
+                       role="button" 
+                       aria-expanded="{{ $isRrhhActive ? 'true' : 'false' }}" 
+                       title="Recursos Humanos">
+                        <div class="nav-icon-box">
+                            <i class="bi bi-person-badge-fill"></i>
+                        </div>
+                        <div class="nav-text-container">
+                            <div class="nav-title">Recursos Humanos</div>
+                            <div class="nav-subtitle">Personal, novedades y nómina</div>
+                        </div>
+                        <i class="bi bi-chevron-down nav-accordion-arrow"></i>
+                    </a>
+                    <div class="sidebar-accordion-body {{ $isRrhhActive ? 'show' : '' }}" id="collapseRrhh">
+                        <div class="sidebar-accordion-inner">
+                            <ul class="sidebar-submenu">
+                                <li class="subnav-item">
+                                    <a class="subnav-link {{ request()->is('rrhh/empleados*') ? 'active' : '' }}" href="{{ route('rrhh.empleados.index') }}" title="Directorio de colaboradores">
+                                        <div class="subnav-icon-box">
+                                            <i class="bi bi-people-fill"></i>
+                                        </div>
+                                        <div class="subnav-text-container">
+                                            <div class="subnav-title">Personal</div>
+                                            <div class="subnav-subtitle">Directorio y sueldos base</div>
+                                        </div>
+                                        @if(request()->is('rrhh/empleados*'))
+                                            <span class="subnav-dot"></span>
+                                        @endif
+                                    </a>
+                                </li>
+                                <li class="subnav-item">
+                                    <a class="subnav-link {{ request()->is('rrhh/movimientos*') ? 'active' : '' }}" href="{{ route('rrhh.movimientos.index') }}" title="Adelantos, bonos y descuentos">
+                                        <div class="subnav-icon-box">
+                                            <i class="bi bi-clock-history"></i>
+                                        </div>
+                                        <div class="subnav-text-container">
+                                            <div class="subnav-title">Adelantos y Novedades</div>
+                                            <div class="subnav-subtitle">Anticipos y bonos del mes</div>
+                                        </div>
+                                        @if(request()->is('rrhh/movimientos*'))
+                                            <span class="subnav-dot"></span>
+                                        @endif
+                                    </a>
+                                </li>
+                                <li class="subnav-item">
+                                    <a class="subnav-link {{ request()->is('rrhh/planillas*') ? 'active' : '' }}" href="{{ route('rrhh.planillas.index') }}" title="Liquidación salarial mensual">
+                                        <div class="subnav-icon-box">
+                                            <i class="bi bi-file-earmark-spreadsheet"></i>
+                                        </div>
+                                        <div class="subnav-text-container">
+                                            <div class="subnav-title">Planilla de Sueldos</div>
+                                            <div class="subnav-subtitle">Liquidación y boletas</div>
+                                        </div>
+                                        @if(request()->is('rrhh/planillas*'))
+                                            <span class="subnav-dot"></span>
+                                        @endif
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </li>
+                @endif
+
+                <!-- Usuarios -->
                 @if(auth()->user()->tienePermiso('usuarios'))
                 <li class="nav-item">
                     <a class="nav-link {{ request()->is('usuarios*') ? 'active' : '' }}" href="/usuarios" title="Usuarios">
@@ -1016,6 +1096,7 @@
                 </li>
                 @endif
 
+                <!-- Configuración -->
                 @if(auth()->user()->tienePermiso('configuracion'))
                 <li class="nav-item">
                     <a class="nav-link {{ request()->is('configuracion*') ? 'active' : '' }}" href="/configuracion" title="Configuración">
@@ -1032,7 +1113,28 @@
                     </a>
                 </li>
                 @endif
+
                 @endif
+
+                <!-- BLOQUE AYUDA Y MANUAL DEL SISTEMA (VISIBLE PARA TODOS LOS USUARIOS) -->
+                <li class="nav-item mt-3 mb-2 sidebar-section-title">
+                    <span class="px-4 fw-bold" style="font-size: 0.78125rem; letter-spacing: 1.4px; color: #cbd5e1;">SOPORTE</span>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->is('guia*') ? 'active' : '' }}" href="/guia" title="Guía y Ayuda">
+                        <div class="nav-icon-box">
+                            <i class="bi bi-book-half"></i>
+                        </div>
+                        <div class="nav-text-container">
+                            <div class="nav-title">Guía y Ayuda</div>
+                            <div class="nav-subtitle">Manual y solución de fallos</div>
+                        </div>
+                        @if(request()->is('guia*'))
+                            <span class="active-indicator-dot"></span>
+                        @endif
+                    </a>
+                </li>
+
             </ul>
         </div>
 
@@ -1044,10 +1146,10 @@
                     {{ strtoupper(substr(optional(auth()->user())->name ?? 'U', 0, 2)) }}
                 </div>
                 <div class="user-info-text flex-grow-1 overflow-hidden" style="line-height: 1.25;">
-                    <div class="fw-bold text-truncate text-white" style="font-size: 0.86rem;" title="{{ optional(auth()->user())->name ?? 'Invitado' }}">
+                    <div class="fw-bold text-truncate text-white" style="font-size: 0.875rem;" title="{{ optional(auth()->user())->name ?? 'Invitado' }}">
                         {{ optional(auth()->user())->name ?? 'Invitado' }}
                     </div>
-                    <span class="badge px-2 py-0.5 rounded-pill fw-semibold" style="font-size: 0.65rem; background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3);">
+                    <span class="badge px-2 py-0.5 rounded-pill fw-semibold" style="font-size: 0.78125rem; background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);">
                         <i class="bi {{ (optional(auth()->user())->rol === 'admin') ? 'bi-shield-lock-fill' : 'bi-person-badge' }} me-1"></i>
                         {{ (optional(auth()->user())->rol === 'admin') ? 'Administrador' : 'Cajero' }}
                     </span>
@@ -1102,9 +1204,12 @@
                         <div class="flex-grow-1 text-dark" style="font-size: 0.92rem; line-height: 1.35;">
                             <strong>{{ session('success') }}</strong>
                             @if(session('success_venta_id'))
-                                <div class="mt-2">
+                                <div class="mt-2 d-flex flex-wrap gap-2">
                                     <a href="/ventas/{{ session('success_venta_id') }}/pdf" target="_blank" class="btn btn-sm btn-success fw-bold text-white shadow-sm rounded-pill px-3 py-1" style="font-size: 0.8rem;">
-                                        <i class="bi bi-printer-fill me-1"></i> Imprimir Nota #{{ session('success_venta_id') }}
+                                        <i class="bi bi-file-earmark-pdf-fill me-1"></i> Imprimir {{ session('success_venta_doc') ?: 'Comprobante #' . session('success_venta_id') }}
+                                    </a>
+                                    <a href="{{ route('ventas.show', session('success_venta_id')) }}" class="btn btn-sm btn-outline-primary fw-bold rounded-pill px-3 py-1" style="font-size: 0.8rem;">
+                                        <i class="bi bi-eye-fill me-1"></i> Ver Detalle / Ticket 80mm
                                     </a>
                                 </div>
                             @endif
@@ -1163,8 +1268,8 @@
                 <i class="bi bi-hourglass-split fs-3 text-warning"></i>
             </div>
             <div class="flex-grow-1">
-                <h6 class="fw-bold mb-1 text-dark" style="font-size: 0.9rem;">Sesión a punto de expirar</h6>
-                <p class="text-muted small mb-2" style="font-size: 0.78rem;">
+                <h6 class="fw-bold mb-1 text-dark" style="font-size: 0.95rem;">Sesión a punto de expirar</h6>
+                <p class="small mb-2" style="font-size: 0.875rem; color: #475569;">
                     Por inactividad, tu sesión se cerrará en <strong class="text-danger" id="inactivityCountdownSec">60</strong> segundos.
                 </p>
                 <div class="d-flex gap-2">
@@ -1186,13 +1291,13 @@
     <!-- SCRIPTS RESPONSIVE, COLLAPSE & SEGURIDAD   -->
     <!-- ========================================== -->
     <script>
-    function toggleFinanzasAccordion(event) {
+    function toggleSidebarAccordion(btnId, menuId, event) {
         if (event) {
             event.preventDefault();
             event.stopPropagation();
         }
-        const btn = document.getElementById("btnFinanzasAccordion");
-        const menu = document.getElementById("collapseFinanzas");
+        const btn = document.getElementById(btnId);
+        const menu = document.getElementById(menuId);
         if (!menu) return;
 
         // Si en escritorio estaba colapsado en íconos, expandir primero para ver el submenú
@@ -1226,6 +1331,10 @@
                 btn.classList.add("open");
             }
         }
+    }
+
+    function toggleFinanzasAccordion(event) {
+        toggleSidebarAccordion("btnFinanzasAccordion", "collapseFinanzas", event);
     }
 
     document.addEventListener("DOMContentLoaded", function() {
@@ -1340,13 +1449,21 @@
             }
         }
 
-        // Detectar interacción humana en pantalla
+        // Detectar interacción humana en pantalla y renovar sesión en servidor periódicamente
         const eventosUsuario = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'];
         let throttleTimer = null;
+        let ultimoPingServidor = Date.now();
+        const INTERVALO_PING_MS = 240000; // 4 minutos
+
         eventosUsuario.forEach(function(evento) {
             window.addEventListener(evento, function() {
                 if (!throttleTimer) {
                     reiniciarContadorActividad();
+                    const ahora = Date.now();
+                    if (ahora - ultimoPingServidor >= INTERVALO_PING_MS) {
+                        ultimoPingServidor = ahora;
+                        fetch('/ping-session', { credentials: 'same-origin' }).catch(function() {});
+                    }
                     throttleTimer = setTimeout(function() {
                         throttleTimer = null;
                     }, 1000);
@@ -1489,8 +1606,78 @@
             window.configurarAutoCierreAlerta(alertDiv, duracionMs);
             return alertDiv;
         };
+
+        // Alias unificado y modal de confirmación global Bootstrap 5 (sin depender de SweetAlert2)
+        window.mostrarAlertaGlobal = function(tipo, mensaje, duracionMs = 5000) {
+            const mapaTipo = { error: 'danger', success: 'success', warning: 'warning', info: 'info', danger: 'danger' };
+            return window.mostrarAlertaFlotante(mensaje, mapaTipo[tipo] || 'info', duracionMs);
+        };
+
+        window.mostrarModalConfirmacion = function(opts = {}) {
+            const modalEl = document.getElementById('modalConfirmacionGlobal');
+            if (!modalEl || typeof bootstrap === 'undefined') {
+                return Promise.resolve(window.confirm((opts.title || 'Confirmar') + '\n' + (opts.text || '')));
+            }
+            const titleEl = document.getElementById('modalConfirmacionGlobalTitulo');
+            const bodyEl  = document.getElementById('modalConfirmacionGlobalCuerpo');
+            const btnOk   = document.getElementById('btnModalConfirmacionGlobalOk');
+            const btnNo   = document.getElementById('btnModalConfirmacionGlobalCancelar');
+
+            if (titleEl) {
+                const icono = opts.icon === 'warning' ? 'bi-exclamation-triangle-fill text-warning'
+                    : (opts.icon === 'danger' ? 'bi-trash3-fill text-danger' : 'bi-question-circle-fill text-info');
+                titleEl.innerHTML = `<i class="bi ${icono} me-2"></i><span>${opts.title || 'Confirmar acción'}</span>`;
+            }
+            if (bodyEl) {
+                bodyEl.innerHTML = opts.html || `<p class="mb-0 text-dark">${opts.text || '¿Deseas continuar?'}</p>`;
+            }
+            if (btnOk) {
+                btnOk.textContent = opts.confirmText || 'Sí, confirmar';
+                btnOk.className = 'btn fw-bold px-4 ' + (opts.danger ? 'btn-danger' : 'btn-primary');
+            }
+            if (btnNo) {
+                btnNo.textContent = opts.cancelText || 'Cancelar';
+            }
+
+            return new Promise((resolve) => {
+                let resuelto = false;
+                const bsModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+
+                const onOk = () => {
+                    resuelto = true;
+                    bsModal.hide();
+                    resolve(true);
+                };
+                const onHidden = () => {
+                    btnOk?.removeEventListener('click', onOk);
+                    modalEl.removeEventListener('hidden.bs.modal', onHidden);
+                    if (!resuelto) resolve(false);
+                };
+
+                btnOk?.addEventListener('click', onOk, { once: true });
+                modalEl.addEventListener('hidden.bs.modal', onHidden, { once: true });
+                bsModal.show();
+            });
+        };
     });
     </script>
+
+    <!-- Modal Global Reutilizable de Confirmación (Estándar DESIGN_SYSTEM.md) -->
+    <div class="modal fade" id="modalConfirmacionGlobal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title d-flex align-items-center" id="modalConfirmacionGlobalTitulo">Confirmar</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body" id="modalConfirmacionGlobalCuerpo"></div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-modal-cancel" id="btnModalConfirmacionGlobalCancelar" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary fw-bold px-4" id="btnModalConfirmacionGlobalOk">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     @yield('scripts')
     @stack('scripts')

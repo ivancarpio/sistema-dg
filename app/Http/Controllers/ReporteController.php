@@ -14,6 +14,7 @@ use App\Models\Gasto;
 use App\Models\MovimientoCaja;
 use App\Models\ArqueoCaja;
 use App\Models\CajaChicaMovimiento;
+use App\Models\PagoVenta;
 use App\Exports\VentasExport;
 use App\Exports\CierreMesExport;
 use App\Exports\ProductosExport;
@@ -35,10 +36,12 @@ class ReporteController extends Controller
         $finMes    = Carbon::now()->endOfMonth();
 
         $ventasMes = Venta::where('estado', '!=', 'Anulada')
+            ->whereNull('comprobante_consolidado_id')
             ->whereBetween('fecha', [$inicioMes, $finMes])
             ->count();
 
         $totalRecaudadoMes = Venta::where('estado', '!=', 'Anulada')
+            ->whereNull('comprobante_consolidado_id')
             ->whereBetween('fecha', [$inicioMes, $finMes])
             ->sum(DB::raw('COALESCE(monto_pagado, total)'));
 
@@ -81,6 +84,7 @@ class ReporteController extends Controller
 
         $query = Venta::with(['usuario', 'detalles.producto', 'pagos'])
             ->where('estado', '!=', 'Anulada')
+            ->whereNull('comprobante_consolidado_id')
             ->whereBetween('fecha', [$fechaDesde->startOfDay(), $fechaHasta->copy()->endOfDay()]);
 
         if ($request->filled('metodo_pago')) {
@@ -124,6 +128,7 @@ class ReporteController extends Controller
 
         $query = Venta::with(['usuario', 'detalles.producto', 'pagos'])
             ->where('estado', '!=', 'Anulada')
+            ->whereNull('comprobante_consolidado_id')
             ->whereBetween('fecha', [$fechaDesde->startOfDay(), $fechaHasta->copy()->endOfDay()]);
 
         if ($request->filled('metodo_pago')) {
@@ -307,6 +312,10 @@ class ReporteController extends Controller
         ]);
 
         $mes = $request->mes;
+        if (CierreMes::where('mes', $mes)->where('estado', 'Cerrado')->exists()) {
+            return redirect('/reportes/cierre-mes?mes=' . $mes)
+                ->with('error', 'Este mes ya se encuentra Cerrado. Un Administrador debe reabrirlo primero si se requiere modificar.');
+        }
         $datos = $this->obtenerDatosCierreMes($mes);
 
         $snapshot = array_map(function($f) {
@@ -376,6 +385,13 @@ class ReporteController extends Controller
             'mes'         => 'required|string',
         ]);
 
+        if (CierreMes::where('mes', $request->mes)->where('estado', 'Cerrado')->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Este mes se encuentra cerrado. No se puede modificar la verificación física.'
+            ], 422);
+        }
+
         $check = CierreMesCheck::firstOrNew([
             'id_producto' => $request->id_producto,
             'mes'         => $request->mes,
@@ -408,6 +424,12 @@ class ReporteController extends Controller
         ]);
 
         $mes    = $request->mes;
+        if (CierreMes::where('mes', $mes)->where('estado', 'Cerrado')->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Este mes se encuentra cerrado. No se puede modificar la verificación física.'
+            ], 422);
+        }
         $marcar = $request->accion === 'marcar';
         $userId = Auth::id();
         $now    = now();
@@ -516,16 +538,7 @@ class ReporteController extends Controller
         $fechaFin    = Carbon::createFromFormat('Y-m', $mes)->endOfMonth();
 
         $productos = Producto::with(['categoria', 'marca', 'unidad'])->orderBy('nombre', 'asc')->get();
-
-        $ventasPorProducto = DB::table('detalle_ventas')
-            ->join('ventas', 'detalle_ventas.id_venta', '=', 'ventas.id')
-            ->where('ventas.estado', '!=', 'Anulada')
-            ->whereBetween('ventas.fecha', [$fechaInicio, $fechaFin])
-            ->groupBy('detalle_ventas.id_producto')
-            ->select('detalle_ventas.id_producto', DB::raw('SUM(detalle_ventas.cantidad) as total_vendido'))
-            ->pluck('total_vendido', 'detalle_ventas.id_producto');
-
-        $checks = CierreMesCheck::where('mes', $mes)->pluck('verificado', 'id_producto');
+        $cierreOficial = CierreMes::where('mes', $mes)->where('estado', 'Cerrado')->first();
 
         $filas = [];
         $totalCantidadAnterior = 0;
@@ -533,39 +546,80 @@ class ReporteController extends Controller
         $totalEnTienda = 0;
         $verificadosCount = 0;
 
-        foreach ($productos as $p) {
-            $ventasMes = (int) ($ventasPorProducto[$p->id] ?? 0);
-            $totalTienda = (int) $p->stock;
-            $cantidadAnterior = $totalTienda + $ventasMes;
+        if ($cierreOficial && is_array($cierreOficial->snapshot_items) && count($cierreOficial->snapshot_items) > 0) {
+            $productosPorId = $productos->keyBy('id');
+            foreach ($cierreOficial->snapshot_items as $snap) {
+                $idProd = intval($snap['id'] ?? 0);
+                $prodObj = $productosPorId[$idProd] ?? null;
+                $cantAnt = intval($snap['cantidad_anterior'] ?? 0);
+                $vMes    = intval($snap['ventas'] ?? 0);
+                $totTnd  = intval($snap['total_tienda'] ?? 0);
+                $verif   = (bool) ($snap['verificado'] ?? false);
+                if ($verif) $verificadosCount++;
 
-            $verificado = (bool) ($checks[$p->id] ?? false);
-            if ($verificado) $verificadosCount++;
+                $totalCantidadAnterior += $cantAnt;
+                $totalVentas += $vMes;
+                $totalEnTienda += $totTnd;
 
-            $totalCantidadAnterior += $cantidadAnterior;
-            $totalVentas += $ventasMes;
-            $totalEnTienda += $totalTienda;
+                $filas[] = [
+                    'producto'          => $prodObj,
+                    'id'                => $idProd,
+                    'codigo'            => $snap['codigo'] ?? ($prodObj->codigo ?? ''),
+                    'nombre'            => $snap['nombre'] ?? ($prodObj->nombre ?? 'Producto'),
+                    'cantidad_anterior' => $cantAnt,
+                    'ventas'            => $vMes,
+                    'venta'             => $vMes,
+                    'total_tienda'      => $totTnd,
+                    'verificado'        => $verif,
+                ];
+            }
+            $totalProductos = count($filas);
+            $porcentaje = $totalProductos > 0 ? round(($verificadosCount / $totalProductos) * 100) : 0;
+            $pendientesCount = max(0, $totalProductos - $verificadosCount);
+        } else {
+            $ventasPorProducto = DB::table('detalle_ventas')
+                ->join('ventas', 'detalle_ventas.id_venta', '=', 'ventas.id')
+                ->where('ventas.estado', '!=', 'Anulada')
+                ->whereNull('ventas.comprobante_consolidado_id')
+                ->whereBetween('ventas.fecha', [$fechaInicio, $fechaFin])
+                ->groupBy('detalle_ventas.id_producto')
+                ->select('detalle_ventas.id_producto', DB::raw('SUM(detalle_ventas.cantidad * COALESCE(detalle_ventas.factor_conversion, 1)) as total_vendido'))
+                ->pluck('total_vendido', 'detalle_ventas.id_producto');
 
-            $filas[] = [
-                'producto'          => $p,
-                'id'                => $p->id,
-                'codigo'            => $p->codigo,
-                'nombre'            => $p->nombre,
-                'cantidad_anterior' => $cantidadAnterior,
-                'ventas'            => $ventasMes,
-                'venta'             => $ventasMes,
-                'total_tienda'      => $totalTienda,
-                'verificado'        => $verificado,
-            ];
+            $checks = CierreMesCheck::where('mes', $mes)->pluck('verificado', 'id_producto');
+
+            foreach ($productos as $p) {
+                $ventasMes = intval(round(floatval($ventasPorProducto[$p->id] ?? 0)));
+                $totalTienda = (int) $p->stock;
+                $cantidadAnterior = $totalTienda + $ventasMes;
+
+                $verificado = (bool) ($checks[$p->id] ?? false);
+                if ($verificado) $verificadosCount++;
+
+                $totalCantidadAnterior += $cantidadAnterior;
+                $totalVentas += $ventasMes;
+                $totalEnTienda += $totalTienda;
+
+                $filas[] = [
+                    'producto'          => $p,
+                    'id'                => $p->id,
+                    'codigo'            => $p->codigo,
+                    'nombre'            => $p->nombre,
+                    'cantidad_anterior' => $cantidadAnterior,
+                    'ventas'            => $ventasMes,
+                    'venta'             => $ventasMes,
+                    'total_tienda'      => $totalTienda,
+                    'verificado'        => $verificado,
+                ];
+            }
+
+            $totalProductos = count($productos);
+            $porcentaje = $totalProductos > 0 ? round(($verificadosCount / $totalProductos) * 100) : 0;
+            $pendientesCount = max(0, $totalProductos - $verificadosCount);
         }
 
-        $totalProductos = count($productos);
-        $porcentaje = $totalProductos > 0 ? round(($verificadosCount / $totalProductos) * 100) : 0;
-        $pendientesCount = max(0, $totalProductos - $verificadosCount);
-
         // Métricas financieras del período (Estado de Resultados)
-        $cierreOficial = CierreMes::where('mes', $mes)->where('estado', 'Cerrado')->first();
-
-        if ($cierreOficial && floatval($cierreOficial->total_ingresos_ventas) > 0) {
+        if ($cierreOficial) {
             $ingresosVentas   = floatval($cierreOficial->total_ingresos_ventas);
             $costoVentas      = floatval($cierreOficial->total_costo_ventas);
             $gastosOperativos = floatval($cierreOficial->total_gastos_operativos);
@@ -573,6 +627,7 @@ class ReporteController extends Controller
             $utilidadNeta     = floatval($cierreOficial->utilidad_neta);
         } else {
             $ingresosVentas = (float) Venta::where('estado', '!=', 'Anulada')
+                ->whereNull('comprobante_consolidado_id')
                 ->whereBetween('fecha', [$fechaInicio, $fechaFin])
                 ->sum('total');
 
@@ -580,10 +635,11 @@ class ReporteController extends Controller
                 ->join('ventas', 'detalle_ventas.id_venta', '=', 'ventas.id')
                 ->join('productos', 'detalle_ventas.id_producto', '=', 'productos.id')
                 ->where('ventas.estado', '!=', 'Anulada')
+                ->whereNull('ventas.comprobante_consolidado_id')
                 ->whereBetween('ventas.fecha', [$fechaInicio, $fechaFin])
-                ->sum(DB::raw('detalle_ventas.cantidad * COALESCE(productos.costo, 0)'));
+                ->sum(DB::raw('detalle_ventas.cantidad * COALESCE(detalle_ventas.factor_conversion, 1) * COALESCE(productos.costo, 0)'));
 
-            $costoVentas = ($costoReal > 0 && $costoReal != $ingresosVentas)
+            $costoVentas = ($costoReal > 0)
                 ? round($costoReal, 2)
                 : round($ingresosVentas * 0.65, 2);
 
@@ -780,19 +836,49 @@ class ReporteController extends Controller
         $inicio = $fechaDesde->copy()->startOfDay();
         $fin    = $fechaHasta->copy()->endOfDay();
 
-        // 1. Ingresos Reales del Período (sin costos CMV ficticios mientras los productos tengan costo 0)
+        // 1. Ventas facturadas en el período + Cobros reales recibidos en el período (por fecha real de pago)
         $ventasPeriodo = Venta::with(['pagos'])
             ->where('estado', '!=', 'Anulada')
+            ->whereNull('comprobante_consolidado_id')
             ->whereBetween('fecha', [$inicio, $fin])
             ->get();
 
-        $totalesVentas    = $this->calcularTotalesVentas($ventasPeriodo);
-        $ventasBrutas     = round((float) $totalesVentas['general'], 2);
-        $conteoVentas     = (int) $totalesVentas['cantidad'];
-        $ingresosEfectivo = round((float) $totalesVentas['efectivo'], 2);
-        $ingresosQr       = round((float) $totalesVentas['qr'], 2);
-        $ingresosCobrados = round((float) $totalesVentas['recaudado'], 2);
-        $saldoPorCobrar   = round((float) $totalesVentas['por_pagar'], 2);
+        $totalesVentas  = $this->calcularTotalesVentas($ventasPeriodo);
+        $ventasBrutas   = round((float) $totalesVentas['general'], 2);
+        $conteoVentas   = (int) $totalesVentas['cantidad'];
+        $saldoPorCobrar = round((float) $totalesVentas['por_pagar'], 2);
+
+        // Sumar cobros reales de caja/QR registrados en pagos_ventas dentro del rango [inicio, fin]
+        $pagosPeriodo = PagoVenta::whereHas('venta', function ($q) {
+                $q->where('estado', '!=', 'Anulada')
+                  ->whereNull('comprobante_consolidado_id');
+            })
+            ->whereBetween('fecha', [$inicio, $fin])
+            ->get();
+
+        $ingresosEfectivo = (float) $pagosPeriodo->filter(fn($p) => strtolower($p->metodo_pago ?? '') !== 'qr')->sum('monto');
+        $ingresosQr       = (float) $pagosPeriodo->filter(fn($p) => strtolower($p->metodo_pago ?? '') === 'qr')->sum('monto');
+
+        // Respaldo para ventas históricas sin filas en pagos_ventas
+        $ventasSinPagos = Venta::where('estado', '!=', 'Anulada')
+            ->whereNull('comprobante_consolidado_id')
+            ->whereBetween('fecha', [$inicio, $fin])
+            ->whereDoesntHave('pagos')
+            ->get();
+        foreach ($ventasSinPagos as $vsp) {
+            $pag = $vsp->monto_pagado !== null ? floatval($vsp->monto_pagado) : floatval($vsp->total);
+            if ($pag <= 0) continue;
+            $met = $vsp->metodo_pago === 'Por Pagar' ? ($vsp->metodo_adelanto ?? 'Efectivo') : $vsp->metodo_pago;
+            if (strtolower($met) === 'qr') {
+                $ingresosQr += $pag;
+            } else {
+                $ingresosEfectivo += $pag;
+            }
+        }
+
+        $ingresosEfectivo = round($ingresosEfectivo, 2);
+        $ingresosQr       = round($ingresosQr, 2);
+        $ingresosCobrados = round($ingresosEfectivo + $ingresosQr, 2);
 
         // 2. Gastos Operativos del Período + Agrupación por Categoría (Top / Torta)
         $gastos = Gasto::with(['categoria', 'usuario', 'turnoCaja'])

@@ -41,6 +41,13 @@ class TipoCambioController extends Controller
      */
     public function actualizarAjax(Request $request): JsonResponse
     {
+        if (!Configuracion::modalidadPeruActiva()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'La modalidad de Perú / Tipo de cambio está deshabilitada en Configuración.',
+            ], 403);
+        }
+
         try {
             $registro = $this->tipoCambioService->actualizarDesdeApi(auth()->id());
 
@@ -74,6 +81,13 @@ class TipoCambioController extends Controller
      */
     public function convertirAjax(Request $request): JsonResponse
     {
+        if (!Configuracion::modalidadPeruActiva()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'La modalidad de Perú / Tipo de cambio está deshabilitada en Configuración.',
+            ], 403);
+        }
+
         $request->validate([
             'monto' => 'required|numeric|min:0',
             'direccion' => 'required|in:pen_a_bob,bob_a_pen',

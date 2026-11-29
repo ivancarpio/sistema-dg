@@ -35,7 +35,7 @@
         color: #0369a1;
         border: 1px solid #bae6fd;
         border-radius: 9999px;
-        font-size: 0.74rem;
+        font-size: 0.8125rem;
         font-weight: 700;
         letter-spacing: 0.3px;
     }
@@ -66,7 +66,7 @@
     .badge-status-subtle {
         padding: 4px 10px;
         border-radius: 9999px;
-        font-size: 0.72rem;
+        font-size: 0.8125rem;
         font-weight: 700;
         display: inline-flex;
         align-items: center;
@@ -78,7 +78,7 @@
     }
     .status-archived {
         background: #f8fafc;
-        color: #64748b;
+        color: #475569;
         border: 1px solid #e2e8f0;
     }
 
@@ -115,15 +115,15 @@
         flex-shrink: 0;
     }
     .periodo-toolbar-sub {
-        font-size: 0.66rem;
+        font-size: 0.78125rem;
         text-transform: uppercase;
-        color: #64748b;
-        font-weight: 800;
-        letter-spacing: 0.6px;
-        line-height: 1.1;
+        color: #475569;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        line-height: 1.15;
     }
     .periodo-toolbar-title {
-        font-size: 0.92rem;
+        font-size: 0.9375rem;
         font-weight: 800;
         color: #0f172a;
         line-height: 1.2;
@@ -180,54 +180,54 @@
     .widget-tc-toolbar {
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 4px 12px;
+        border-radius: 12px;
+        padding: 6px 12px;
         display: inline-flex;
         align-items: center;
         gap: 10px;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
         transition: all 0.2s ease;
-        height: 48px;
+        min-height: 46px;
+        flex-shrink: 0;
     }
     .widget-tc-toolbar:hover {
         border-color: #cbd5e1;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
     }
     .tc-flag-tag {
-        background: #f1f5f9;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        padding: 3px 7px;
-        font-size: 0.72rem;
-        font-weight: 800;
-        color: #1e293b;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        border-radius: 50%;
+        width: 26px;
+        height: 26px;
         display: flex;
         align-items: center;
-        gap: 4px;
-        white-space: nowrap;
+        justify-content: center;
+        flex-shrink: 0;
     }
     .tc-rate-col {
         display: flex;
         flex-direction: column;
-        line-height: 1.15;
+        line-height: 1.2;
     }
     .tc-rate-col .tc-label {
-        font-size: 0.60rem;
-        font-weight: 800;
-        color: #64748b;
+        font-size: 0.78125rem;
+        font-weight: 700;
+        color: #475569;
         text-transform: uppercase;
-        letter-spacing: 0.4px;
+        letter-spacing: 0.3px;
     }
     .tc-rate-col .tc-val {
-        font-size: 0.85rem;
-        font-weight: 800;
+        font-size: 0.875rem;
+        font-weight: 700;
         color: #0f172a;
         white-space: nowrap;
+        font-variant-numeric: tabular-nums;
     }
     .tc-rate-col .tc-val span {
         color: #0284c7;
         font-weight: 700;
-        font-size: 0.70rem;
+        font-size: 0.78125rem;
     }
     .btn-tc-action {
         width: 30px;
@@ -239,7 +239,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.82rem;
+        font-size: 0.875rem;
         cursor: pointer;
         transition: all 0.18s ease;
     }
@@ -300,37 +300,38 @@
     }
     .kpi-ems-code {
         color: #38bdf8;
-        font-size: 0.72rem;
-        font-weight: 800;
-        letter-spacing: 0.8px;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        letter-spacing: 0.6px;
         text-transform: uppercase;
         white-space: nowrap;
     }
     .kpi-ems-badge {
-        background: rgba(56, 189, 248, 0.12);
+        background: rgba(56, 189, 248, 0.14);
         color: #7dd3fc;
-        border: 1px solid rgba(56, 189, 248, 0.25);
+        border: 1px solid rgba(56, 189, 248, 0.28);
         border-radius: 20px;
-        font-size: 0.70rem;
+        font-size: 0.78125rem;
         font-weight: 700;
-        padding: 2px 9px;
+        padding: 2px 10px;
         display: inline-flex;
         align-items: center;
         white-space: nowrap;
         flex-shrink: 0;
     }
     .kpi-ems-amount {
-        font-size: clamp(1.25rem, 2.2vw, 1.82rem);
-        font-weight: 800;
+        font-size: clamp(1.3rem, 2.2vw, 1.82rem);
+        font-weight: 700;
         color: #ffffff;
         letter-spacing: -0.5px;
         line-height: 1.15;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        font-variant-numeric: tabular-nums;
     }
     .kpi-ems-footer {
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        border-top: 1px solid rgba(255, 255, 255, 0.10);
         padding-top: 8px;
         margin-top: 4px;
         display: flex;
@@ -339,22 +340,23 @@
         gap: 6px;
     }
     .kpi-ems-sub {
-        color: #94a3b8;
-        font-size: 0.74rem;
+        color: #cbd5e1;
+        font-size: 0.8125rem;
         font-weight: 500;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
     .kpi-ems-trend {
-        color: #e2e8f0;
-        font-size: 0.74rem;
+        color: #f8fafc;
+        font-size: 0.8125rem;
         font-weight: 700;
         display: inline-flex;
         align-items: center;
         gap: 3px;
         white-space: nowrap;
         flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
     }
     .text-cyan-accent {
         color: #38bdf8 !important;
@@ -379,14 +381,14 @@
             margin-bottom: 4px;
         }
         .kpi-ems-code {
-            font-size: 0.67rem;
-            letter-spacing: 0.5px;
-            line-height: 1.1;
+            font-size: 0.78125rem;
+            letter-spacing: 0.4px;
+            line-height: 1.15;
         }
         .kpi-ems-badge {
-            font-size: 0.65rem;
-            padding: 2px 7px;
-            line-height: 1.1;
+            font-size: 0.78125rem;
+            padding: 2px 8px;
+            line-height: 1.15;
         }
         .kpi-ems-amount {
             font-size: 1.25rem !important;
@@ -398,10 +400,10 @@
             gap: 4px;
         }
         .kpi-ems-sub {
-            font-size: 0.67rem;
+            font-size: 0.78125rem;
         }
         .kpi-ems-trend {
-            font-size: 0.67rem;
+            font-size: 0.78125rem;
         }
     }
 
@@ -426,11 +428,11 @@
 
     /* Botones de Filtro Activos (Pills) */
     .btn-pill-filter {
-        font-size: 0.76rem;
+        font-size: 0.8125rem;
         font-weight: 700;
         border-radius: 8px;
-        padding: 4px 11px;
-        color: #64748b;
+        padding: 5px 12px;
+        color: #475569;
         background-color: #f8fafc;
         border: 1px solid #e2e8f0;
         transition: all 0.18s ease;
@@ -489,11 +491,11 @@
         transform: scale(0.99);
     }
     .funnel-rank-badge {
-        width: 20px;
-        height: 20px;
+        width: 22px;
+        height: 22px;
         border-radius: 50%;
-        font-weight: 800;
-        font-size: 0.68rem;
+        font-weight: 700;
+        font-size: 0.78125rem;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -533,20 +535,20 @@
             Hola, {{ optional(auth()->user())->name ? explode(' ', auth()->user()->name)[0] : 'Usuario' }}! 👋
         </h2>
         <p class="text-muted m-0 small" style="font-weight: 500;">
-            ¿Qué deseas gestionar hoy? &bull; Resumen ejecutivo comercial &bull; Período: <strong class="text-dark">{{ ucfirst($nombreMesActual) }} {{ $anio }}</strong>
+            &bull; Resumen ejecutivo comercial &bull; Período: <strong class="text-dark">{{ ucfirst($nombreMesActual) }} {{ $anio }}</strong>
         </p>
     </div>
 
     <!-- TOOLBAR SELECTOR DE PERÍODO Y TIPO DE CAMBIO (ESTILO FIGMA) -->
-    <div class="d-flex align-items-center flex-wrap gap-2">
+    <div class="d-flex align-items-center gap-2 flex-nowrap">
+        @if($modalidadPeruActiva)
         <!-- Widget Cotización en Tiempo Real Ragnar Capital (Perú / Bolivia) -->
         <div class="widget-tc-toolbar" id="widgetTipoCambio" title="Tipo de cambio oficial Ragnar Capital">
-            <div class="tc-flag-tag">
-                <span class="ems-pulse-dot" style="width: 6px; height: 6px; background-color: #10b981;"></span>
-                <span>🇵🇪 S/ &harr; 🇧🇴 Bs.</span>
+            <div class="tc-flag-tag" title="En vivo: Ragnar Capital">
+                <span class="ems-pulse-dot" style="width: 7px; height: 7px; background-color: #10b981;"></span>
             </div>
             <div class="tc-rate-col" title="Tasa Venta: 1 Sol = {{ number_format($tipoCambio->tasa_venta ?? 3.6, 2) }} Bs.">
-                <span class="tc-label">Venta (Bolivia)</span>
+                <span class="tc-label">Venta</span>
                 <span class="tc-val" id="tcTxtVenta"><span>Bs.</span> {{ number_format($tipoCambio->tasa_venta ?? 3.6, 2) }}</span>
             </div>
             <div class="border-start h-50 mx-0.5" style="border-color: #e2e8f0 !important;"></div>
@@ -555,16 +557,6 @@
                 <span class="tc-val" id="tcTxtCompra"><span>Bs.</span> {{ number_format($tipoCambio->tasa_compra ?? 3.37, 2) }}</span>
             </div>
             <div class="d-flex align-items-center gap-1 ms-1">
-                @if(auth()->check() && auth()->user()->tienePermiso('configuracion'))
-                    <button type="button"
-                            class="btn btn-sm fw-bold px-2 py-1 rounded-2 border {{ ($paisOperacion ?? 'BO') === 'PE' ? 'bg-primary text-white border-primary' : 'bg-light text-dark' }}"
-                            style="font-size: 0.72rem; height: 30px;"
-                            id="btnAlternarMonedaInicio"
-                            onclick="alternarMonedaSistemaInicio('{{ ($paisOperacion ?? 'BO') === 'PE' ? 'BO' : 'PE' }}')"
-                            title="Cambiar moneda global del sistema a {{ ($paisOperacion ?? 'BO') === 'PE' ? 'Bolivianos (Bs.)' : 'Soles (S/)' }}">
-                        {{ ($paisOperacion ?? 'BO') === 'PE' ? '🇵🇪 S/' : '🇧🇴 Bs.' }} <i class="bi bi-arrow-left-right ms-0.5" style="font-size: 0.65rem;"></i>
-                    </button>
-                @endif
                 <button type="button" class="btn-tc-action" id="btnSyncTc" onclick="sincronizarTipoCambio()" title="Sincronizar en vivo con Ragnar Capital">
                     <i class="bi bi-arrow-repeat"></i>
                 </button>
@@ -573,8 +565,9 @@
                 </button>
             </div>
         </div>
+        @endif
 
-        <div class="dropdown position-relative" id="dropdownPeriodoContainer">
+        <div class="dropdown position-relative flex-shrink-0" id="dropdownPeriodoContainer">
             <button type="button" class="btn-periodo-toolbar" id="btnDropdownPeriodo" 
                     data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
                 <div class="periodo-toolbar-icon">
@@ -586,7 +579,7 @@
                         {{ ucfirst($nombreMesActual) }} {{ $anio }}
                     </div>
                 </div>
-                <i class="bi bi-chevron-down text-muted" style="font-size: 0.78rem;"></i>
+                <i class="bi bi-chevron-down text-muted" style="font-size: 0.875rem;"></i>
             </button>
 
             <!-- Menú Desplegable con Selector de Año y Cuadrícula de 12 Meses -->
@@ -641,7 +634,7 @@
                     <a href="/inicio?mes={{ $mesAnterior }}" class="btn btn-sm btn-link text-decoration-none text-muted small p-0 fw-semibold">
                         &larr; Mes Anterior
                     </a>
-                    <a href="/inicio" class="btn btn-sm btn-primary fw-bold px-2.5 py-1 rounded-3 shadow-sm" style="font-size: 0.78rem;">
+                    <a href="/inicio" class="btn btn-sm btn-primary fw-bold px-2.5 py-1 rounded-3 shadow-sm" style="font-size: 0.8125rem;">
                         <i class="bi bi-clock-history me-1"></i> Mes Actual
                     </a>
                 </div>
@@ -773,7 +766,7 @@
                         <small class="text-muted">Ingresos reales acumulados en cada mes del sistema</small>
                     </div>
                 </div>
-                <span class="badge px-2.5 py-1 rounded-pill fw-bold" style="font-size: 0.72rem; background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd;">
+                <span class="badge px-2.5 py-1 rounded-pill fw-bold" style="font-size: 0.8125rem; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;">
                     Gestión {{ $anio }}
                 </span>
             </div>
@@ -788,32 +781,47 @@
     <!-- Gráfico 2: Top Ventas por Producto (PASTEL / DOUGHNUT CON ARCOÍRIS PRESERVADO) -->
     <div class="col-lg-5">
         <div class="card card-chart-ems h-100">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div class="d-flex align-items-center gap-2.5">
-                    <div class="header-icon-box">
-                        <i class="bi bi-pie-chart-fill"></i>
-                    </div>
-                    <div>
-                        <h6 class="fw-bold m-0 text-dark" style="font-size: 0.95rem;">
-                            Top Productos Más Vendidos
-                        </h6>
-                        <small class="text-muted">Distribución de unidades vendidas</small>
+            <div class="card-header pb-2.5">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="d-flex align-items-center gap-2.5">
+                        <div class="header-icon-box">
+                            <i class="bi bi-pie-chart-fill"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold m-0 text-dark" style="font-size: 0.95rem;">
+                                Top Productos Más Vendidos
+                            </h6>
+                            <small class="text-muted">Distribución de unidades vendidas</small>
+                        </div>
                     </div>
                 </div>
-                <!-- Selector Top 5 / Top 10 -->
-                <div class="d-flex gap-1">
-                    <button type="button" class="btn btn-pill-filter active" id="btnTop5" onclick="cambiarTop(5, this)">
-                        Top 5
-                    </button>
-                    <button type="button" class="btn btn-pill-filter" id="btnTop10" onclick="cambiarTop(10, this)">
-                        Top 10
-                    </button>
+                <!-- Selector Top 5 / Top 10 y Enlace a Rentabilidad CENTRADOS -->
+                <div class="d-flex align-items-center justify-content-center gap-2 pt-1 border-top" style="border-color: #f1f5f9 !important;">
+                    <div class="d-flex gap-1 p-0.5 rounded-pill bg-light border">
+                        <button type="button" class="btn btn-pill-filter active" id="btnTop5" onclick="cambiarTop(5, this)">
+                            Top 5
+                        </button>
+                        <button type="button" class="btn btn-pill-filter" id="btnTop10" onclick="cambiarTop(10, this)">
+                            Top 10
+                        </button>
+                    </div>
+                    <a href="{{ route('productos.index') }}?modal=rentabilidad" 
+                       class="btn btn-sm btn-pill-filter d-flex align-items-center gap-1.5 text-decoration-none shadow-xs" 
+                       style="color: #0284c7; background: #e0f2fe; border: 1.5px solid #bae6fd; font-weight: 700; font-size: 0.8rem; padding: 5px 12px; border-radius: 9999px;"
+                       title="Abrir estudio completo de Análisis de Rentabilidad, Rotación y Clientes">
+                        <i class="bi bi-graph-up-arrow"></i> Rentabilidad &rarr;
+                    </a>
                 </div>
             </div>
             <div class="card-body p-3.5 pt-2 d-flex flex-column justify-content-center">
                 @if(count($top5Labels) > 0)
-                <div class="chart-donut-wrapper">
+                <div class="chart-donut-wrapper" style="cursor: pointer;" title="Haz clic en cualquier segmento para abrir el Análisis de Rentabilidad">
                     <canvas id="chartProductos"></canvas>
+                </div>
+                <div class="text-center mt-2 pt-1 border-top" style="border-color: #f1f5f9 !important;">
+                    <a href="{{ route('productos.index') }}?modal=rentabilidad" class="text-decoration-none small fw-bold text-primary d-inline-flex align-items-center gap-1" style="font-size: 0.8125rem;">
+                        <i class="bi bi-pie-chart-fill me-0.5"></i> Haz clic en la gráfica para abrir el Análisis de Rentabilidad &rarr;
+                    </a>
                 </div>
                 @else
                 <div class="text-center py-5 my-auto text-muted">
@@ -821,7 +829,7 @@
                         <i class="bi bi-pie-chart fs-4 text-secondary opacity-50"></i>
                     </div>
                     <p class="mb-0 fw-bold text-dark small">Sin ventas registradas en el período</p>
-                    <small class="text-muted" style="font-size: 0.75rem;">La gráfica se generará automáticamente al registrar ventas</small>
+                    <small class="text-muted" style="font-size: 0.8125rem;">La gráfica se generará automáticamente al registrar ventas</small>
                 </div>
                 @endif
             </div>
@@ -868,7 +876,7 @@
                 <div class="w-100 flex-grow-1 mb-2" style="position: relative; min-height: 335px;">
                     <canvas id="chartDiario"></canvas>
                 </div>
-                <div class="pt-2 border-top d-flex justify-content-between align-items-center text-muted small" style="font-size: 0.76rem;">
+                <div class="pt-2 border-top d-flex justify-content-between align-items-center text-muted small" style="font-size: 0.8125rem;">
                     <span><i class="bi bi-calendar2-check me-1 text-primary"></i> Rango activo: <strong class="text-dark fw-bold" id="labelResumenPeriodo">Últimos 15 días</strong></span>
                     <span><i class="bi bi-graph-up me-1 text-primary"></i> Tendencia de recaudación diaria</span>
                 </div>
@@ -898,18 +906,18 @@
             <div class="card-body p-3.5 pt-2 d-flex flex-column justify-content-between">
                 <div class="funnel-container my-0">
                     @php
-                        // Paleta Degradada Suave y Armónica: Tonalidad Azul y Celeste (Aprobada por el Usuario)
+                        // Paleta Degradada Unificada del Dashboard: Tonalidad Azul y Celeste Oficial (#0369a1 -> #e0f2fe)
                         $gradientesAzul = [
-                            1  => ['fondo' => 'linear-gradient(135deg, #2563eb 0%, #2a7aee 100%)', 'texto' => '#ffffff', 'badge' => 'rgba(255,255,255,0.28)', 'pill' => 'rgba(255,255,255,0.20)', 'border' => 'rgba(255,255,255,0.35)'],
-                            2  => ['fondo' => 'linear-gradient(135deg, #2a7aee 0%, #2e90f2 100%)', 'texto' => '#ffffff', 'badge' => 'rgba(255,255,255,0.28)', 'pill' => 'rgba(255,255,255,0.20)', 'border' => 'rgba(255,255,255,0.35)'],
-                            3  => ['fondo' => 'linear-gradient(135deg, #2e90f2 0%, #33a6f5 100%)', 'texto' => '#ffffff', 'badge' => 'rgba(255,255,255,0.28)', 'pill' => 'rgba(255,255,255,0.20)', 'border' => 'rgba(255,255,255,0.35)'],
-                            4  => ['fondo' => 'linear-gradient(135deg, #33a6f5 0%, #38bdf8 100%)', 'texto' => '#ffffff', 'badge' => 'rgba(255,255,255,0.28)', 'pill' => 'rgba(255,255,255,0.20)', 'border' => 'rgba(255,255,255,0.35)'],
-                            5  => ['fondo' => 'linear-gradient(135deg, #38bdf8 0%, #5ac8f9 100%)', 'texto' => '#034a75', 'badge' => 'rgba(3,74,117,0.14)', 'pill' => 'rgba(3,74,117,0.09)', 'border' => 'rgba(3,74,117,0.20)'],
-                            6  => ['fondo' => 'linear-gradient(135deg, #5ac8f9 0%, #7cd3fa 100%)', 'texto' => '#034a75', 'badge' => 'rgba(3,74,117,0.14)', 'pill' => 'rgba(3,74,117,0.09)', 'border' => 'rgba(3,74,117,0.20)'],
-                            7  => ['fondo' => 'linear-gradient(135deg, #7cd3fa 0%, #9edefc 100%)', 'texto' => '#034a75', 'badge' => 'rgba(3,74,117,0.14)', 'pill' => 'rgba(3,74,117,0.09)', 'border' => 'rgba(3,74,117,0.20)'],
-                            8  => ['fondo' => 'linear-gradient(135deg, #9edefc 0%, #c0e9fd 100%)', 'texto' => '#034a75', 'badge' => 'rgba(3,74,117,0.14)', 'pill' => 'rgba(3,74,117,0.09)', 'border' => 'rgba(3,74,117,0.20)'],
-                            9  => ['fondo' => 'linear-gradient(135deg, #c0e9fd 0%, #e2f4fe 100%)', 'texto' => '#034a75', 'badge' => 'rgba(3,74,117,0.14)', 'pill' => 'rgba(3,74,117,0.09)', 'border' => 'rgba(3,74,117,0.20)'],
-                            10 => ['fondo' => 'linear-gradient(135deg, #e2f4fe 0%, #f0faff 100%)', 'texto' => '#034a75', 'badge' => 'rgba(3,74,117,0.14)', 'pill' => 'rgba(3,74,117,0.09)', 'border' => 'rgba(3,74,117,0.20)'],
+                            1  => ['fondo' => 'linear-gradient(135deg, #0369a1 0%, #0284c7 100%)', 'texto' => '#ffffff', 'badge' => 'rgba(255,255,255,0.28)', 'pill' => 'rgba(255,255,255,0.20)', 'border' => 'rgba(255,255,255,0.35)'],
+                            2  => ['fondo' => 'linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%)', 'texto' => '#ffffff', 'badge' => 'rgba(255,255,255,0.28)', 'pill' => 'rgba(255,255,255,0.20)', 'border' => 'rgba(255,255,255,0.35)'],
+                            3  => ['fondo' => 'linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%)', 'texto' => '#ffffff', 'badge' => 'rgba(255,255,255,0.28)', 'pill' => 'rgba(255,255,255,0.20)', 'border' => 'rgba(255,255,255,0.35)'],
+                            4  => ['fondo' => 'linear-gradient(135deg, #38bdf8 0%, #7dd3fc 100%)', 'texto' => '#034a75', 'badge' => 'rgba(3,74,117,0.14)', 'pill' => 'rgba(3,74,117,0.09)', 'border' => 'rgba(3,74,117,0.20)'],
+                            5  => ['fondo' => 'linear-gradient(135deg, #38bdf8 0%, #5cc8f9 100%)', 'texto' => '#034a75', 'badge' => 'rgba(3,74,117,0.14)', 'pill' => 'rgba(3,74,117,0.09)', 'border' => 'rgba(3,74,117,0.20)'],
+                            6  => ['fondo' => 'linear-gradient(135deg, #5cc8f9 0%, #7dd3fc 100%)', 'texto' => '#034a75', 'badge' => 'rgba(3,74,117,0.14)', 'pill' => 'rgba(3,74,117,0.09)', 'border' => 'rgba(3,74,117,0.20)'],
+                            7  => ['fondo' => 'linear-gradient(135deg, #7dd3fc 0%, #9edeff 100%)', 'texto' => '#034a75', 'badge' => 'rgba(3,74,117,0.14)', 'pill' => 'rgba(3,74,117,0.09)', 'border' => 'rgba(3,74,117,0.20)'],
+                            8  => ['fondo' => 'linear-gradient(135deg, #9edeff 0%, #bae6fd 100%)', 'texto' => '#034a75', 'badge' => 'rgba(3,74,117,0.14)', 'pill' => 'rgba(3,74,117,0.09)', 'border' => 'rgba(3,74,117,0.20)'],
+                            9  => ['fondo' => 'linear-gradient(135deg, #bae6fd 0%, #d4effe 100%)', 'texto' => '#034a75', 'badge' => 'rgba(3,74,117,0.14)', 'pill' => 'rgba(3,74,117,0.09)', 'border' => 'rgba(3,74,117,0.20)'],
+                            10 => ['fondo' => 'linear-gradient(135deg, #d4effe 0%, #e0f2fe 100%)', 'texto' => '#034a75', 'badge' => 'rgba(3,74,117,0.14)', 'pill' => 'rgba(3,74,117,0.09)', 'border' => 'rgba(3,74,117,0.20)'],
                         ];
                         $anchosFunnel = [
                             1 => 100, 2 => 97, 3 => 94, 4 => 91, 5 => 88,
@@ -934,18 +942,18 @@
                                 <span class="funnel-rank-badge me-2" style="background: {{ $estilo['badge'] }}; color: {{ $estilo['texto'] }};">
                                     #{{ $rank }}
                                 </span>
-                                <span class="fw-bold text-truncate" style="font-size: 0.81rem;">
+                                <span class="fw-bold text-truncate" style="font-size: 0.875rem;">
                                     {{ $nombreMostrar }}
                                 </span>
                                 @if($tieneCliente)
                                     <span class="ms-2 px-2 py-0.5 rounded-pill fw-semibold flex-shrink-0 d-none d-sm-inline-block" 
-                                          style="font-size: 0.65rem; background: {{ $estilo['pill'] }}; color: {{ $estilo['texto'] }}; border: 1px solid {{ $estilo['border'] }};">
+                                          style="font-size: 0.78125rem; background: {{ $estilo['pill'] }}; color: {{ $estilo['texto'] }}; border: 1px solid {{ $estilo['border'] }};">
                                         {{ $cl->total_compras }} venta(s)
                                     </span>
                                 @endif
                             </div>
                             <div class="text-end flex-shrink-0 ms-1">
-                                <span class="fw-bold" style="font-size: 0.83rem; color: {{ $estilo['texto'] }};">
+                                <span class="fw-bold tabular-nums" style="font-size: 0.875rem; color: {{ $estilo['texto'] }};">
                                     {{ $monedaSimbolo }} {{ $tieneCliente ? number_format($cl->total_monto, 2) : '0.00' }}
                                 </span>
                             </div>
@@ -954,9 +962,9 @@
                     @endfor
                 </div>
 
-                <div class="pt-2 border-top d-flex flex-wrap justify-content-between align-items-center text-muted small" style="font-size: 0.74rem;">
+                <div class="pt-2 border-top d-flex flex-wrap justify-content-between align-items-center text-muted small" style="font-size: 0.8125rem;">
                     <span><i class="bi bi-cursor-fill me-1 text-primary"></i>Haz clic en cualquier puesto para ver detalles</span>
-                    <strong class="text-dark" title="Suma de compras de estos 10 clientes principales en el mes">Subtotal Top 10: {{ $monedaSimbolo }} {{ number_format($totalMontoTopClientes, 2) }} <span class="text-muted fw-normal">({{ round(($totalMontoTopClientes / ($ventasMes > 0 ? $ventasMes : 1)) * 100, 1) }}%)</span></strong>
+                    <strong class="text-dark" title="Suma de compras de estos 10 clientes principales en el mes">Subtotal Top 10: {{ $monedaSimbolo }} {{ number_format($totalMontoTopClientes, 2) }} <span class="text-muted fw-normal">({{ $ventasMes > 0 ? round(($totalMontoTopClientes / $ventasMes) * 100, 1) : 0 }}%)</span></strong>
                 </div>
             </div>
         </div>
@@ -978,7 +986,7 @@
                     <div>
                         <h6 class="fw-bold m-0 text-dark" style="font-size: 0.95rem;">
                             Alertas de Stock Crítico
-                            <span class="badge rounded-pill ms-1 px-2 py-0.5 fw-bold" style="font-size: 0.72rem; background: #fef3c7; color: #b45309; border: 1px solid #fde68a;">
+                            <span class="badge rounded-pill ms-1 px-2 py-0.5 fw-bold" style="font-size: 0.8125rem; background: #fef3c7; color: #b45309; border: 1px solid #fde68a;">
                                 {{ $conteoBajoStock }} productos
                             </span>
                         </h6>
@@ -994,13 +1002,13 @@
                     @forelse($productosBajoStock as $prod)
                     <div class="list-group-item px-3.5 py-2.5 border-bottom d-flex justify-content-between align-items-center" style="transition: background-color 0.15s ease;">
                         <div class="me-3 text-truncate">
-                            <div class="fw-bold text-dark small text-truncate">{{ $prod->nombre }}</div>
-                            <small class="text-muted font-monospace" style="font-size: 0.72rem;">
+                            <div class="fw-bold text-dark text-truncate" style="font-size: 0.875rem;">{{ $prod->nombre }}</div>
+                            <small class="text-muted font-monospace" style="font-size: 0.8125rem;">
                                 Cód: {{ $prod->codigo }} &bull; Mínimo: <strong>{{ $prod->stock_minimo }}</strong>
                             </small>
                         </div>
                         <div class="text-end flex-shrink-0">
-                            <span class="badge px-2.5 py-1 rounded-pill fw-bold" style="font-size: 0.72rem; background: {{ $prod->stock <= 0 ? '#fee2e2' : '#fef3c7' }}; color: {{ $prod->stock <= 0 ? '#b91c1c' : '#b45309' }}; border: 1px solid {{ $prod->stock <= 0 ? '#fecaca' : '#fde68a' }};">
+                            <span class="badge px-2.5 py-1 rounded-pill fw-bold" style="font-size: 0.8125rem; background: {{ $prod->stock <= 0 ? '#fee2e2' : '#fef3c7' }}; color: {{ $prod->stock <= 0 ? '#b91c1c' : '#b45309' }}; border: 1px solid {{ $prod->stock <= 0 ? '#fecaca' : '#fde68a' }};">
                                 {{ $prod->stock }} disp.
                             </span>
                         </div>
@@ -1040,18 +1048,18 @@
                     @forelse($ultimasVentas as $v)
                     <div class="list-group-item px-3.5 py-2.5 border-bottom d-flex justify-content-between align-items-center" style="transition: background-color 0.15s ease;">
                         <div class="me-2 text-truncate">
-                            <div class="fw-bold text-dark small">
+                            <div class="fw-bold text-dark" style="font-size: 0.875rem;">
                                 <span class="badge bg-light text-secondary border font-monospace me-1">{{ $v->numero_nota }}</span>
                                 <span class="text-truncate">{{ $v->cliente }}</span>
                             </div>
-                            <small class="text-muted" style="font-size: 0.72rem;">
+                            <small class="text-muted" style="font-size: 0.8125rem;">
                                 <i class="bi bi-clock me-0.5"></i> {{ \Carbon\Carbon::parse($v->fecha)->format('d/m/Y H:i') }} &bull; 
-                                <span class="badge px-1.5 py-0.5 rounded-pill" style="background: #e0f2fe; color: #0284c7;">{{ $v->metodo_pago }}</span>
+                                <span class="badge px-1.5 py-0.5 rounded-pill" style="background: #e0f2fe; color: #0369a1;">{{ $v->metodo_pago }}</span>
                             </small>
                         </div>
                         <div class="text-end flex-shrink-0">
-                            <div class="fw-bold text-dark small" style="font-size: 0.88rem;">{{ $monedaSimbolo }} {{ number_format($v->total, 2) }}</div>
-                            <a href="/ventas/{{ $v->id }}/pdf" target="_blank" class="text-decoration-none text-muted small" style="font-size: 0.72rem;">
+                            <div class="fw-bold text-dark tabular-nums" style="font-size: 0.90rem;">{{ $monedaSimbolo }} {{ number_format($v->total, 2) }}</div>
+                            <a href="/ventas/{{ $v->id }}/pdf" target="_blank" class="text-decoration-none text-muted small" style="font-size: 0.8125rem;">
                                 <i class="bi bi-file-pdf text-danger me-0.5"></i> PDF
                             </a>
                         </div>
@@ -1072,30 +1080,26 @@
 {{-- 6. MODAL INTERACTIVO: DETALLE DE CLIENTE TOP (EMBUDO)    --}}
 {{-- ======================================================== --}}
 <div class="modal fade" id="modalDetalleClienteTop" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
-            <div class="modal-header border-0 pb-0 pt-3.5 px-4 d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #0b1a2d 0%, #0f2847 100%); color: #ffffff;">
-                <div class="d-flex align-items-center gap-2.5">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background: rgba(56, 189, 248, 0.2); color: #38bdf8;">
-                        <i class="bi bi-trophy-fill fs-5"></i>
-                    </div>
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 480px;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-trophy-fill fs-5"></i>
                     <div>
-                        <span class="badge rounded-pill px-2.5 py-0.5 fw-bold" id="topModalRankBadge" style="font-size: 0.72rem; background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35);">
-                            Top #1 del Mes
-                        </span>
-                        <h6 class="m-0 fw-bold text-white small">Cliente Regular Destacado</h6>
+                        <h5 class="modal-title">Cliente Regular Destacado</h5>
+                        <small id="topModalRankBadge">Top #1 del Mes</small>
                     </div>
                 </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             
-            <div class="modal-body p-4 pt-3" style="background: #ffffff;">
+            <div class="modal-body">
                 <!-- Nombre completo grande y sin truncar -->
                 <div class="p-3 rounded-3 mb-3 border" style="background: #f8fafc; border-color: #e2e8f0 !important;">
-                    <div class="text-muted small fw-bold mb-1" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                    <div class="fw-bold mb-1" style="font-size: 0.8125rem; color: #475569; text-transform: uppercase; letter-spacing: 0.5px;">
                         <i class="bi bi-person-badge me-1 text-primary"></i> Nombre del Cliente
                     </div>
-                    <h5 class="fw-extrabold text-dark m-0" id="topModalClienteNombre" style="word-break: break-word; line-height: 1.3;">
+                    <h5 class="fw-bold text-dark m-0" id="topModalClienteNombre" style="word-break: break-word; line-height: 1.3;">
                         -
                     </h5>
                 </div>
@@ -1104,32 +1108,30 @@
                 <div class="row g-2 mb-3" id="topModalMetricasRow">
                     <div class="col-6">
                         <div class="p-3 rounded-3 h-100 border text-center" style="background: #f0f9ff; border-color: #bae6fd !important;">
-                            <div class="text-muted small fw-bold" style="font-size: 0.70rem; text-transform: uppercase;">Total Comprado</div>
-                            <div class="fw-extrabold text-primary fs-5 mt-1" id="topModalTotalMonto">{{ $monedaSimbolo }} 0.00</div>
-                            <small class="text-muted" style="font-size: 0.68rem;">Acumulado del mes</small>
+                            <div class="fw-bold" style="font-size: 0.8125rem; color: #475569; text-transform: uppercase;">Total Comprado</div>
+                            <div class="fw-bold text-primary fs-5 mt-1 tabular-nums" id="topModalTotalMonto">{{ $monedaSimbolo }} 0.00</div>
+                            <small class="text-muted" style="font-size: 0.8125rem;">Acumulado del mes</small>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="p-3 rounded-3 h-100 border text-center" style="background: #f0fdf4; border-color: #bbf7d0 !important;">
-                            <div class="text-muted small fw-bold" style="font-size: 0.70rem; text-transform: uppercase;">Compras / Notas</div>
-                            <div class="fw-extrabold text-success fs-5 mt-1" id="topModalTotalCompras">0</div>
-                            <small class="text-muted" style="font-size: 0.68rem;">Transacciones</small>
+                            <div class="fw-bold" style="font-size: 0.8125rem; color: #475569; text-transform: uppercase;">Compras / Notas</div>
+                            <div class="fw-bold text-success fs-5 mt-1 tabular-nums" id="topModalTotalCompras">0</div>
+                            <small class="text-muted" style="font-size: 0.8125rem;">Transacciones</small>
                         </div>
                     </div>
                 </div>
 
-                <div id="topModalMensajeVacio" class="alert alert-info py-2 px-3 small mb-3" style="display: none; border-radius: 10px;">
+                <div id="topModalMensajeVacio" class="alert alert-info py-2 px-3 small mb-0" style="display: none; border-radius: 10px;">
                     <i class="bi bi-info-circle-fill me-1"></i> Esta posición aún no tiene compras registradas en <strong>{{ ucfirst($nombreMesActual) }} {{ $anio }}</strong>.
                 </div>
+            </div>
 
-                <div class="d-flex gap-2">
-                    <a href="#" id="topModalBtnVerCliente" class="btn btn-primary fw-bold flex-grow-1" style="border-radius: 10px;">
-                        <i class="bi bi-person-lines-fill me-1"></i> Ver Ficha en Clientes
-                    </a>
-                    <button type="button" class="btn btn-light border px-3" data-bs-dismiss="modal" style="border-radius: 10px;">
-                        Cerrar
-                    </button>
-                </div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cerrar</button>
+                <a href="#" id="topModalBtnVerCliente" class="btn btn-primary fw-bold">
+                    <i class="bi bi-person-lines-fill me-1"></i> Ver Ficha en Clientes
+                </a>
             </div>
         </div>
     </div>
@@ -1143,8 +1145,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const simboloMonedaGlobal = '{{ $monedaSimbolo ?? "Bs." }}';
     
     // Configuración tipográfica ejecutiva
-    Chart.defaults.font.family = "'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif";
-    Chart.defaults.color = '#64748b';
+    Chart.defaults.font.family = "'Inter', system-ui, -apple-system, sans-serif";
+    Chart.defaults.font.size = 13;
+    Chart.defaults.color = '#475569';
     const gridOptions = { color: '#f1f5f9', drawBorder: false };
 
     // ============================================================
@@ -1251,6 +1254,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 responsive: true,
                 maintainAspectRatio: false,
                 cutout: '62%',
+                onClick: function(evt, elements) {
+                    if (elements && elements.length > 0) {
+                        const index = elements[0].index;
+                        const label = chartProductosInstance.data.labels[index];
+                        window.location.href = `{{ route('productos.index') }}?modal=rentabilidad&buscar=${encodeURIComponent(label)}`;
+                    } else {
+                        window.location.href = `{{ route('productos.index') }}?modal=rentabilidad`;
+                    }
+                },
+                onHover: function(evt, elements) {
+                    if (evt && evt.native && evt.native.target) {
+                        evt.native.target.style.cursor = elements && elements.length ? 'pointer' : 'default';
+                    }
+                },
                 layout: {
                     padding: {
                         top: 4,
@@ -1264,13 +1281,13 @@ document.addEventListener('DOMContentLoaded', function() {
                         position: window.innerWidth < 768 ? 'bottom' : 'right',
                         align: 'center',
                         labels: {
-                            boxWidth: 9,
-                            boxHeight: 9,
-                            padding: 5,
+                            boxWidth: 10,
+                            boxHeight: 10,
+                            padding: 6,
                             font: {
-                                size: 10,
+                                size: 12.5,
                                 weight: '600',
-                                family: "'Plus Jakarta Sans', system-ui, sans-serif"
+                                family: "'Inter', system-ui, sans-serif"
                             },
                             generateLabels: function(chart) {
                                 const data = chart.data;
@@ -1618,22 +1635,21 @@ function sincronizarTipoCambio() {
             if (elHora) elHora.textContent = data.consultado_en;
 
             // Toast feedback
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    toast: true,
-                    position: 'top-end',
-                    icon: 'success',
-                    title: 'Cotización actualizada',
-                    text: `Venta: Bs. ${tcVentaActual.toFixed(2)} | Compra: Bs. ${tcCompraActual.toFixed(2)}`,
-                    showConfirmButton: false,
-                    timer: 3000
-                });
+            if (typeof window.mostrarAlertaFlotante === 'function') {
+                window.mostrarAlertaFlotante(`TC actualizado — Venta: Bs. ${tcVentaActual.toFixed(2)} | Compra: Bs. ${tcCompraActual.toFixed(2)}`, 'success', 3500);
+            }
+        } else {
+            if (typeof window.mostrarAlertaFlotante === 'function') {
+                window.mostrarAlertaFlotante(data.message || 'No se pudo obtener una nueva tasa desde Ragnar Capital.', 'warning', 4500);
             }
         }
     })
     .catch(err => {
         if (btn) btn.classList.remove('spinning');
         console.error('Error al sincronizar tipo de cambio:', err);
+        if (typeof window.mostrarAlertaFlotante === 'function') {
+            window.mostrarAlertaFlotante('Error de conexión al actualizar el tipo de cambio.', 'danger', 4500);
+        }
     });
 }
 
@@ -1654,30 +1670,39 @@ function alternarMonedaSistemaInicio(nuevoPais) {
     .then(data => {
         if (data.success) {
             window.location.reload();
+        } else {
+            if (btn) btn.disabled = false;
+            if (typeof window.mostrarAlertaFlotante === 'function') {
+                window.mostrarAlertaFlotante(data.message || 'No se pudo cambiar la moneda del sistema.', 'danger', 4000);
+            }
         }
     })
     .catch(() => {
         if (btn) btn.disabled = false;
+        if (typeof window.mostrarAlertaFlotante === 'function') {
+            window.mostrarAlertaFlotante('Error de red al cambiar la moneda.', 'danger', 4000);
+        }
     });
 }
 </script>
 
+@if($modalidadPeruActiva)
 <!-- MODAL CALCULADORA DE DIVISAS (SOLES <-> BOLIVIANOS) -->
 <div class="modal fade" id="modalCalculadoraTc" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
-        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-            <div class="modal-header border-0 bg-light p-3 px-4 pb-2">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 460px;">
+        <div class="modal-content">
+            <div class="modal-header">
                 <div>
-                    <h6 class="modal-title fw-bold text-dark d-flex align-items-center gap-2 m-0">
-                        <i class="bi bi-calculator-fill text-primary"></i> Calculadora de Cotización
-                    </h6>
-                    <small class="text-muted" style="font-size: 0.72rem;">Sincronizado con Ragnar Capital</small>
+                    <h5 class="modal-title d-flex align-items-center gap-2">
+                        <i class="bi bi-calculator-fill"></i> Calculadora de Cotización
+                    </h5>
+                    <small>Sincronizado con Ragnar Capital</small>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
-            <div class="modal-body p-4 pt-2">
+            <div class="modal-body">
                 <!-- Selector Modo Venta / Compra -->
-                <div class="d-flex gap-2 mb-3 mt-1">
+                <div class="d-flex gap-2 mb-3">
                     <button type="button" class="btn btn-sm btn-primary active w-50 fw-bold rounded-3" id="btnModoCalcVenta" onclick="cambiarModoCalculadora('venta')">
                         <i class="bi bi-arrow-up-right me-1"></i> Venta (A Bolivia)
                     </button>
@@ -1686,53 +1711,59 @@ function alternarMonedaSistemaInicio(nuevoPais) {
                     </button>
                 </div>
 
-                <div class="text-center mb-3 py-1 px-2 rounded-3 bg-light border">
-                    <span class="fw-bold text-dark small" id="calcTxtTasaActiva">
+                <div class="text-center mb-3 py-2 px-3 rounded-3 bg-light border">
+                    <span class="fw-bold text-dark tabular-nums" id="calcTxtTasaActiva" style="font-size: 0.875rem;">
                         Tasa Venta: 1 Sol = Bs. {{ number_format($tipoCambio->tasa_venta ?? 3.6, 2) }}
                     </span>
                 </div>
 
                 <!-- Input Soles -->
                 <div class="mb-3">
-                    <label class="form-label text-dark fw-bold small mb-1">
+                    <label class="form-label mb-1">
                         🇵🇪 Monto en Soles (PEN - S/)
                     </label>
                     <div class="input-group">
                         <span class="input-group-text bg-white fw-bold text-primary border-end-0">S/</span>
-                        <input type="number" step="any" class="form-control fw-extrabold fs-5 border-start-0 text-primary" 
+                        <input type="number" step="any" class="form-control fw-bold fs-5 border-start-0 text-primary" 
                                id="calcInputSoles" placeholder="0.00" oninput="calcularDesdeSoles()">
                     </div>
                     <!-- Presets rápidos -->
-                    <div class="d-flex gap-1.5 mt-1.5 flex-wrap">
-                        <button type="button" class="btn btn-xs btn-light border py-0 px-2 rounded-pill small" onclick="setPresetSoles(10)">S/ 10</button>
-                        <button type="button" class="btn btn-xs btn-light border py-0 px-2 rounded-pill small" onclick="setPresetSoles(50)">S/ 50</button>
-                        <button type="button" class="btn btn-xs btn-light border py-0 px-2 rounded-pill small" onclick="setPresetSoles(100)">S/ 100</button>
-                        <button type="button" class="btn btn-xs btn-light border py-0 px-2 rounded-pill small" onclick="setPresetSoles(250)">S/ 250</button>
-                        <button type="button" class="btn btn-xs btn-light border py-0 px-2 rounded-pill small" onclick="setPresetSoles(500)">S/ 500</button>
+                    <div class="d-flex gap-1.5 mt-2 flex-wrap">
+                        <button type="button" class="btn btn-sm btn-light border py-1 px-2.5 rounded-pill" onclick="setPresetSoles(10)">S/ 10</button>
+                        <button type="button" class="btn btn-sm btn-light border py-1 px-2.5 rounded-pill" onclick="setPresetSoles(50)">S/ 50</button>
+                        <button type="button" class="btn btn-sm btn-light border py-1 px-2.5 rounded-pill" onclick="setPresetSoles(100)">S/ 100</button>
+                        <button type="button" class="btn btn-sm btn-light border py-1 px-2.5 rounded-pill" onclick="setPresetSoles(250)">S/ 250</button>
+                        <button type="button" class="btn btn-sm btn-light border py-1 px-2.5 rounded-pill" onclick="setPresetSoles(500)">S/ 500</button>
                     </div>
                 </div>
 
                 <!-- Icono de equivalencia -->
                 <div class="text-center my-2 text-muted">
-                    <i class="bi bi-arrow-down-up fs-6"></i>
+                    <i class="bi bi-arrow-down-up fs-5"></i>
                 </div>
 
                 <!-- Input Bolivianos -->
-                <div class="mb-3">
-                    <label class="form-label text-dark fw-bold small mb-1">
+                <div class="mb-0">
+                    <label class="form-label mb-1">
                         🇧🇴 Equivalente en Bolivianos (BOB - Bs.)
                     </label>
                     <div class="input-group">
                         <span class="input-group-text bg-white fw-bold text-success border-end-0">Bs.</span>
-                        <input type="number" step="any" class="form-control fw-extrabold fs-5 border-start-0 text-success" 
+                        <input type="number" step="any" class="form-control fw-bold fs-5 border-start-0 text-success" 
                                id="calcInputBs" placeholder="0.00" oninput="calcularDesdeBs()">
                     </div>
                 </div>
+            </div>
 
-                <!-- Footer del modal -->
-                <div class="d-flex justify-content-between align-items-center pt-2 border-top text-muted" style="font-size: 0.72rem;">
-                    <span><i class="bi bi-clock-history me-1"></i> <span id="calcTxtHoraSync">{{ isset($tipoCambio) ? $tipoCambio->consultado_en->format('d/m/Y H:i') : '' }}</span></span>
-                    <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none fw-bold" onclick="sincronizarTipoCambio()">
+            <!-- Footer del modal -->
+            <div class="modal-footer d-flex justify-content-between align-items-center">
+                <span class="text-muted" style="font-size: 0.8125rem;">
+                    <i class="bi bi-clock-history me-1"></i>
+                    <span id="calcTxtHoraSync">{{ isset($tipoCambio) ? $tipoCambio->consultado_en->format('d/m/Y H:i') : '' }}</span>
+                </span>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary fw-bold" onclick="sincronizarTipoCambio()">
                         <i class="bi bi-arrow-repeat me-1"></i> Actualizar tasa
                     </button>
                 </div>
@@ -1740,5 +1771,6 @@ function alternarMonedaSistemaInicio(nuevoPais) {
         </div>
     </div>
 </div>
+@endif
 
 @endsection

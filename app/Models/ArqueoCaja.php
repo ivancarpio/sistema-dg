@@ -133,4 +133,12 @@ class ArqueoCaja extends Model
     {
         return static::where('estado', 'abierto')->latest('fecha_apertura')->first();
     }
+
+    /**
+     * Retorna la sesión de caja abierta bloqueada para escritura segura dentro de una transacción.
+     */
+    public static function sesionActivaLocked()
+    {
+        return static::where('estado', 'abierto')->latest('fecha_apertura')->lockForUpdate()->first();
+    }
 }

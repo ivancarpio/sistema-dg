@@ -43,12 +43,14 @@ class HomeController extends Controller
         // ============================================================
         // 2. MÉTRICAS CLAVE (KPIs REALES)
         // ============================================================
-        // Ventas del mes seleccionado (solo ventas activas no anuladas)
+        // Ventas del mes seleccionado (solo ventas activas no anuladas y no absorbidas por consolidación)
         $ventasMes = Venta::where('estado', '!=', 'Anulada')
+            ->whereNull('comprobante_consolidado_id')
             ->whereBetween('fecha', [$inicioMes, $finMes])
             ->sum('total');
 
         $conteoVentasMes = Venta::where('estado', '!=', 'Anulada')
+            ->whereNull('comprobante_consolidado_id')
             ->whereBetween('fecha', [$inicioMes, $finMes])
             ->count();
 
@@ -56,6 +58,7 @@ class HomeController extends Controller
         $inicioMesAnt = $fechaMes->copy()->subMonth()->startOfMonth();
         $finMesAnt    = $fechaMes->copy()->subMonth()->endOfMonth();
         $ventasMesAnt = Venta::where('estado', '!=', 'Anulada')
+            ->whereNull('comprobante_consolidado_id')
             ->whereBetween('fecha', [$inicioMesAnt, $finMesAnt])
             ->sum('total');
 
@@ -64,21 +67,29 @@ class HomeController extends Controller
             $variacionVentas = round((($ventasMes - $ventasMesAnt) / $ventasMesAnt) * 100, 1);
         }
 
-        // Margen Estimado del mes:
-        $gananciaReal = DB::table('detalle_ventas')
+        // Margen Estimado del mes (considerando factor_conversion para paquetes y evitando falso 35% si el costo sí existe):
+        $resCostoMargen = DB::table('detalle_ventas')
             ->join('ventas', 'detalle_ventas.id_venta', '=', 'ventas.id')
             ->join('productos', 'detalle_ventas.id_producto', '=', 'productos.id')
             ->where('ventas.estado', '!=', 'Anulada')
+            ->whereNull('ventas.comprobante_consolidado_id')
             ->whereBetween('ventas.fecha', [$inicioMes, $finMes])
-            ->sum(DB::raw('detalle_ventas.subtotal - (detalle_ventas.cantidad * COALESCE(productos.costo, 0))'));
+            ->selectRaw('
+                COALESCE(SUM(detalle_ventas.subtotal - (detalle_ventas.cantidad * COALESCE(detalle_ventas.factor_conversion, 1) * COALESCE(productos.costo, 0))), 0) as ganancia_real,
+                COALESCE(SUM(detalle_ventas.cantidad * COALESCE(detalle_ventas.factor_conversion, 1) * COALESCE(productos.costo, 0)), 0) as costo_total
+            ')
+            ->first();
 
-        // Si los costos están en 0 en catálogo, aplicamos margen comercial estimado 35%
-        $margenEstimado = ($gananciaReal > 0 && floatval($gananciaReal) != floatval($ventasMes)) 
-            ? $gananciaReal 
+        $gananciaReal = floatval($resCostoMargen->ganancia_real ?? 0);
+        $costoTotalMes = floatval($resCostoMargen->costo_total ?? 0);
+
+        $margenEstimado = ($costoTotalMes > 0)
+            ? $gananciaReal
             : ($ventasMes * 0.35);
 
         // Ventas de hoy (si es mes actual) o promedio diario del mes seleccionado
         $ventasHoy = Venta::where('estado', '!=', 'Anulada')
+            ->whereNull('comprobante_consolidado_id')
             ->whereDate('fecha', Carbon::today())
             ->sum('total');
 
@@ -91,9 +102,11 @@ class HomeController extends Controller
 
         // Cuentas por cobrar / Créditos pendientes
         $totalPorCobrar = Venta::where('estado', '!=', 'Anulada')
+            ->whereNull('comprobante_consolidado_id')
             ->where('saldo_pendiente', '>', 0)
             ->sum('saldo_pendiente');
         $conteoPorCobrar = Venta::where('estado', '!=', 'Anulada')
+            ->whereNull('comprobante_consolidado_id')
             ->where('saldo_pendiente', '>', 0)
             ->count();
 
@@ -104,6 +117,7 @@ class HomeController extends Controller
         $ventasPorMesAnio = [];
         for ($m = 1; $m <= 12; $m++) {
             $totalM = Venta::where('estado', '!=', 'Anulada')
+                ->whereNull('comprobante_consolidado_id')
                 ->whereYear('fecha', $anio)
                 ->whereMonth('fecha', $m)
                 ->sum('total');
@@ -117,37 +131,19 @@ class HomeController extends Controller
             ->join('ventas', 'detalle_ventas.id_venta', '=', 'ventas.id')
             ->join('productos', 'detalle_ventas.id_producto', '=', 'productos.id')
             ->where('ventas.estado', '!=', 'Anulada')
+            ->whereNull('ventas.comprobante_consolidado_id')
             ->whereBetween('ventas.fecha', [$inicioMes, $finMes])
             ->select(
                 'productos.id',
                 'productos.nombre',
                 'productos.codigo',
-                DB::raw('SUM(detalle_ventas.cantidad) as total_cantidad'),
+                DB::raw('SUM(detalle_ventas.cantidad * COALESCE(detalle_ventas.factor_conversion, 1)) as total_cantidad'),
                 DB::raw('SUM(detalle_ventas.subtotal) as total_monto')
             )
             ->groupBy('productos.id', 'productos.nombre', 'productos.codigo')
             ->orderBy('total_cantidad', 'desc')
             ->limit(10)
             ->get();
-
-        // Si en el mes filtrado no hay ventas registradas todavía, tomamos el catálogo general de ventas
-        if ($topProductos->isEmpty()) {
-            $topProductos = DB::table('detalle_ventas')
-                ->join('ventas', 'detalle_ventas.id_venta', '=', 'ventas.id')
-                ->join('productos', 'detalle_ventas.id_producto', '=', 'productos.id')
-                ->where('ventas.estado', '!=', 'Anulada')
-                ->select(
-                    'productos.id',
-                    'productos.nombre',
-                    'productos.codigo',
-                    DB::raw('SUM(detalle_ventas.cantidad) as total_cantidad'),
-                    DB::raw('SUM(detalle_ventas.subtotal) as total_monto')
-                )
-                ->groupBy('productos.id', 'productos.nombre', 'productos.codigo')
-                ->orderBy('total_cantidad', 'desc')
-                ->limit(10)
-                ->get();
-        }
 
         $top5Labels  = $topProductos->take(5)->pluck('nombre')->toArray();
         $top5Cant    = $topProductos->take(5)->pluck('total_cantidad')->map(fn($v) => floatval($v))->toArray();
@@ -168,11 +164,12 @@ class HomeController extends Controller
         ];
 
         // ============================================================
-        // 5. TOP 10 CLIENTES MÁS REGULARES (EMBUDO DE VENTAS)
+        // 5. TOP 10 CLIENTES MÁS REGULARES DEL MES (EMBUDO DE VENTAS)
         // ============================================================
         $topClientes = DB::table('ventas')
             ->leftJoin('clientes', 'ventas.id_cliente', '=', 'clientes.id')
             ->where('ventas.estado', '!=', 'Anulada')
+            ->whereNull('ventas.comprobante_consolidado_id')
             ->whereBetween('ventas.fecha', [$inicioMes, $finMes])
             ->whereNotNull('ventas.cliente')
             ->where('ventas.cliente', '!=', '')
@@ -183,25 +180,14 @@ class HomeController extends Controller
             )
             ->groupBy('nombre_cliente')
             ->orderBy('total_monto', 'desc')
-            ->limit(10)
-            ->get();
-
-        if ($topClientes->isEmpty()) {
-            $topClientes = DB::table('ventas')
-                ->leftJoin('clientes', 'ventas.id_cliente', '=', 'clientes.id')
-                ->where('ventas.estado', '!=', 'Anulada')
-                ->whereNotNull('ventas.cliente')
-                ->where('ventas.cliente', '!=', '')
-                ->select(
-                    DB::raw('COALESCE(clientes.nombre, ventas.cliente) as nombre_cliente'),
-                    DB::raw('COUNT(ventas.id) as total_compras'),
-                    DB::raw('SUM(ventas.total) as total_monto')
-                )
-                ->groupBy('nombre_cliente')
-                ->orderBy('total_monto', 'desc')
-                ->limit(10)
-                ->get();
-        }
+            ->limit(20)
+            ->get()
+            ->reject(function ($c) {
+                $nom = mb_strtolower(trim((string) ($c->nombre_cliente ?? '')), 'UTF-8');
+                return in_array($nom, ['cliente varios', 'cliente ocasional', '']);
+            })
+            ->take(10)
+            ->values();
 
         $maxMontoCliente = $topClientes->max('total_monto') ? floatval($topClientes->max('total_monto')) : 1.0;
         if ($maxMontoCliente <= 0) $maxMontoCliente = 1.0;
@@ -210,23 +196,21 @@ class HomeController extends Controller
         // ============================================================
         // 6. MÉTRICAS COMPLEMENTARIAS DE VALOR (ALERTAS & OPERACIONES)
         // ============================================================
-        // A) Alertas de stock bajo / agotándose
-        $productosBajoStock = Producto::where(function($q) {
-                $q->whereColumn('stock', '<=', 'stock_minimo')
-                  ->orWhere('stock', '<=', 5);
-            })
+        // A) Alertas de stock bajo / agotándose (alineado con stock_minimo o 5 si no tiene)
+        $productosBajoStock = Producto::whereRaw('COALESCE(stock, 0) <= CASE WHEN COALESCE(stock_minimo, 0) > 0 THEN stock_minimo ELSE 5 END')
             ->orderBy('stock', 'asc')
             ->limit(6)
             ->get();
 
-        $conteoBajoStock = Producto::where(function($q) {
-                $q->whereColumn('stock', '<=', 'stock_minimo')
-                  ->orWhere('stock', '<=', 5);
-            })->count();
+        $conteoBajoStock = Producto::whereRaw('COALESCE(stock, 0) <= CASE WHEN COALESCE(stock_minimo, 0) > 0 THEN stock_minimo ELSE 5 END')
+            ->count();
 
-        // B) Últimas 6 transacciones registradas en el sistema
+        // B) Últimas 6 transacciones válidas registradas en el sistema
         $ultimasVentas = Venta::with(['usuario'])
+            ->where('estado', '!=', 'Anulada')
+            ->whereNull('comprobante_consolidado_id')
             ->orderBy('fecha', 'desc')
+            ->orderBy('id', 'desc')
             ->limit(6)
             ->get();
 
@@ -285,6 +269,7 @@ class HomeController extends Controller
             $labels[] = $dia->format('d/m');
 
             $totalDia = Venta::where('estado', '!=', 'Anulada')
+                ->whereNull('comprobante_consolidado_id')
                 ->whereDate('fecha', $fechaStr)
                 ->sum('total');
 
@@ -309,6 +294,7 @@ class HomeController extends Controller
             $labels[] = str_pad((string)$d, 2, '0', STR_PAD_LEFT);
 
             $totalDia = Venta::where('estado', '!=', 'Anulada')
+                ->whereNull('comprobante_consolidado_id')
                 ->whereDate('fecha', $fechaStr)
                 ->sum('total');
 

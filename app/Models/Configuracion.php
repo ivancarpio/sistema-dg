@@ -63,20 +63,34 @@ class Configuracion extends Model
         static::$todosCargados = false;
     }
 
+    public static function modalidadPeruActiva(): bool
+    {
+        return static::get('modalidad_peru_activa', '1') === '1';
+    }
+
     public static function paisOperacion(): string
     {
+        if (!static::modalidadPeruActiva()) {
+            return 'BO';
+        }
         return static::get('pais_operacion', 'BO') ?: 'BO';
     }
 
     public static function monedaSimbolo(): string
     {
         $pais = static::paisOperacion();
+        if (!static::modalidadPeruActiva()) {
+            return 'Bs.';
+        }
         return static::get('moneda_simbolo', $pais === 'PE' ? 'S/' : 'Bs.') ?: ($pais === 'PE' ? 'S/' : 'Bs.');
     }
 
     public static function monedaPrincipal(): string
     {
         $pais = static::paisOperacion();
+        if (!static::modalidadPeruActiva()) {
+            return 'BOB';
+        }
         return static::get('moneda_principal', $pais === 'PE' ? 'PEN' : 'BOB') ?: ($pais === 'PE' ? 'PEN' : 'BOB');
     }
 

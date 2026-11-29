@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Cache;
 
 #[Fillable(['name', 'email', 'password', 'rol', 'ci', 'celular', 'fecha_nacimiento', 'fecha_ingreso', 'permisos'])]
 #[Hidden(['password', 'remember_token'])]
@@ -30,7 +31,16 @@ class User extends Authenticatable
             'fecha_nacimiento'  => 'date',
             'fecha_ingreso'     => 'date',
             'permisos'          => 'array',
+            'ultima_conexion'   => 'datetime',
         ];
+    }
+
+    /**
+     * Indica si el usuario mantiene actividad reciente en los últimos 5 minutos.
+     */
+    public function estaEnLinea(): bool
+    {
+        return Cache::has('user_online_' . $this->id);
     }
 
     /**
@@ -115,6 +125,12 @@ class User extends Authenticatable
                 'icono' => 'bi-file-earmark-text',
                 'color' => 'primary',
             ],
+            'rrhh' => [
+                'nombre' => 'Recursos Humanos',
+                'descripcion' => 'Gestión de empleados, adelantos/novedades y planillas de sueldos.',
+                'icono' => 'bi-people',
+                'color' => 'success',
+            ],
             'usuarios' => [
                 'nombre' => 'Gestión de Usuarios',
                 'descripcion' => 'Crear personal, asignar roles y configurar permisos.',
@@ -138,5 +154,10 @@ class User extends Authenticatable
     public function movimientosCaja()
     {
         return $this->hasMany(MovimientoCaja::class, 'id_usuario');
+    }
+
+    public function empleado()
+    {
+        return $this->hasOne(Empleado::class, 'user_id');
     }
 }

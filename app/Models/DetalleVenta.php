@@ -12,6 +12,7 @@ class DetalleVenta extends Model
     protected $table = 'detalle_ventas';
     protected $primaryKey = 'id';
     public $timestamps = false;
+    protected $guarded = [];
 
     protected $casts = [
         'cantidad'          => 'float',

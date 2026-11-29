@@ -2,11 +2,11 @@
 <table>
     {{-- FILA 1: Título --}}
     <tr>
-        <td colspan="9"><strong>Sistema DG — Ferretería | Reporte de Ventas</strong></td>
+        <td colspan="11"><strong>Sistema DG — Ferretería | Reporte de Ventas</strong></td>
     </tr>
     {{-- FILA 2: Info del reporte --}}
     <tr>
-        <td colspan="9">
+        <td colspan="11">
             Generado el: {{ now()->format('d/m/Y H:i') }}
             @if(!empty($filtros['periodo_label']))
                 | Período: {{ $filtros['periodo_label'] }}
@@ -44,7 +44,7 @@
                     <td></td><td></td><td></td><td></td>
                 @endif
                 <td>{{ optional($detalle->producto)->nombre ?? 'Producto eliminado' }}</td>
-                <td>{{ number_format($detalle->cantidad, 0) }}</td>
+                <td>{{ rtrim(rtrim(number_format(floatval($detalle->cantidad), 2, '.', ''), '0'), '.') }}</td>
                 <td>{{ number_format($detalle->precio_unitario, 2) }}</td>
                 @if($i === 0)
                     @php

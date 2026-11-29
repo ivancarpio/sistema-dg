@@ -20,6 +20,7 @@ class TipoCambioService
         $ultimo = TipoCambio::where('moneda_origen', $origen)
             ->where('moneda_destino', $destino)
             ->orderBy('consultado_en', 'desc')
+            ->orderBy('id', 'desc')
             ->first();
 
         if ($ultimo) {
@@ -131,9 +132,19 @@ class TipoCambioService
                 Log::warning("TipoCambioService: Advertencia al obtener tasa compra: " . $eCompra->getMessage());
             }
 
+            if ($factorCompra === null) {
+                $prevCompra = TipoCambio::where('moneda_origen', $origen)
+                    ->where('moneda_destino', $destino)
+                    ->whereNotNull('tasa_compra')
+                    ->orderBy('consultado_en', 'desc')
+                    ->orderBy('id', 'desc')
+                    ->value('tasa_compra');
+                $factorCompra = ($prevCompra && floatval($prevCompra) > 0) ? floatval($prevCompra) : $factorVenta;
+            }
+
             return [
                 'tasa_venta' => $factorVenta,
-                'tasa_compra' => $factorCompra ?? $factorVenta,
+                'tasa_compra' => $factorCompra,
             ];
         } catch (\Throwable $e) {
             Log::error("TipoCambioService: Excepción consultando API Ragnar: " . $e->getMessage());
@@ -154,6 +165,7 @@ class TipoCambioService
             return TipoCambio::where('moneda_origen', $origen)
                 ->where('moneda_destino', $destino)
                 ->orderBy('consultado_en', 'desc')
+                ->orderBy('id', 'desc')
                 ->first();
         }
 
@@ -161,6 +173,7 @@ class TipoCambioService
         $ultimoRegistro = TipoCambio::where('moneda_origen', $origen)
             ->where('moneda_destino', $destino)
             ->orderBy('consultado_en', 'desc')
+            ->orderBy('id', 'desc')
             ->first();
 
         // Si ya hay un registro de hoy y las tasas son idénticas, actualizamos consultado_en

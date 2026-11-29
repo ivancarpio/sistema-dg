@@ -31,7 +31,9 @@ class ClienteController extends Controller
                 foreach ($palabras as $p) {
                     $q->where(function($sub) use ($p) {
                         $sub->where('nombre', 'LIKE', "%{$p}%")
+                            ->orWhere('razon_social', 'LIKE', "%{$p}%")
                             ->orWhere('telefono', 'LIKE', "%{$p}%")
+                            ->orWhere('numero_documento', 'LIKE', "%{$p}%")
                             ->orWhere('ci_nit', 'LIKE', "%{$p}%")
                             ->orWhere('direccion', 'LIKE', "%{$p}%");
                     });
@@ -56,11 +58,69 @@ class ClienteController extends Controller
             }
         }
 
-        // Historial global de cobros para auditoría
+        // Historial global de cobros para auditoría (excluye pagos de notas anuladas)
         $ultimosCobrosGlobales = \App\Models\PagoVenta::with(['cliente', 'usuario', 'venta'])
+            ->whereHas('venta', function ($q) {
+                $q->where('estado', '!=', 'Anulada');
+            })
             ->orderBy('fecha', 'desc')
             ->take(500)
             ->get();
+
+        // Auditoría de Créditos (ventas al crédito otorgadas: quién debe, desde qué fecha, cuánto adelantó y cuándo liquidó)
+        $ventasCredito = Venta::with(['clienteModel', 'usuario', 'pagos.usuario'])
+            ->where('estado', '!=', 'Anulada')
+            ->whereNull('comprobante_consolidado_id')
+            ->where(function ($q) {
+                $q->where('metodo_pago', 'Por Pagar')
+                  ->orWhere('condicion_pago', 'CREDITO')
+                  ->orWhere('saldo_pendiente', '>', 0);
+            })
+            ->orderByRaw('CASE WHEN saldo_pendiente > 0 THEN 0 ELSE 1 END')
+            ->orderBy('fecha', 'desc')
+            ->take(500)
+            ->get();
+
+        $auditoriaCreditos = $ventasCredito->map(function ($v) {
+            $total = round(floatval($v->total ?? 0), 2);
+            $saldo = max(0, round(floatval($v->saldo_pendiente ?? 0), 2));
+            $pagado = max(0, round(floatval($v->monto_pagado ?? max(0, $total - $saldo)), 2));
+
+            $fechaInicio = \Carbon\Carbon::parse($v->fecha);
+            $pagosOrdenados = $v->pagos->sortBy('fecha')->values();
+            $ultimoPago = $pagosOrdenados->last();
+            $fechaUltimoPago = $ultimoPago ? \Carbon\Carbon::parse($ultimoPago->fecha) : null;
+
+            if ($saldo > 0) {
+                $estadoCredito = $pagado > 0 ? 'parcial' : 'pendiente';
+                $diasTranscurridos = (int) $fechaInicio->copy()->startOfDay()->diffInDays(now()->startOfDay());
+            } else {
+                $estadoCredito = 'pagado';
+                $fechaRef = $fechaUltimoPago ?? $fechaInicio;
+                $diasTranscurridos = (int) $fechaInicio->copy()->startOfDay()->diffInDays($fechaRef->copy()->startOfDay());
+            }
+
+            return (object) [
+                'venta_id'          => $v->id,
+                'id_cliente'        => $v->id_cliente,
+                'cliente_nombre'    => $v->clienteModel->nombre ?? ($v->cliente ?: 'Cliente'),
+                'cliente_telefono'  => $v->clienteModel->telefono ?? null,
+                'numero_nota'       => $v->numero_identificador,
+                'fecha_credito'     => $fechaInicio,
+                'fecha_ultimo_pago' => $fechaUltimoPago,
+                'dias'              => max(0, $diasTranscurridos),
+                'monto_credito'     => $total,
+                'monto_pagado'      => $pagado,
+                'saldo_pendiente'   => $saldo,
+                'estado_credito'    => $estadoCredito,
+                'cajero_otorgo'     => $v->usuario->name ?? 'Sistema',
+                'ultimo_cobrador'   => $ultimoPago?->usuario?->name,
+                'pagos'             => $pagosOrdenados,
+                'puede_cobrar'      => ($saldo > 0 && !empty($v->id_cliente)),
+            ];
+        });
+
+        $creditosPendientesCount = $auditoriaCreditos->whereIn('estado_credito', ['pendiente', 'parcial'])->count();
 
         return view('clientes.index', compact(
             'clientes',
@@ -68,30 +128,51 @@ class ClienteController extends Controller
             'clientesConDeuda',
             'totalDeudaPorCobrar',
             'totalCompradoHistorico',
-            'ultimosCobrosGlobales'
+            'ultimosCobrosGlobales',
+            'auditoriaCreditos',
+            'creditosPendientesCount'
         ));
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'nombre'   => 'required|string|max:255',
-            'telefono' => 'nullable|string|max:50',
-            'ci_nit'   => 'nullable|string|max:50',
-            'direccion'=> 'nullable|string|max:255',
-            'email'    => 'nullable|email|max:100',
-            'notas'    => 'nullable|string',
+            'nombre'                   => 'required|string|max:255',
+            'tipo_documento_identidad' => 'nullable|in:0,1,4,6',
+            'numero_documento'         => 'nullable|string|max:50',
+            'razon_social'             => 'nullable|string|max:255',
+            'telefono'                 => 'nullable|string|max:50',
+            'ci_nit'                   => 'nullable|string|max:50',
+            'direccion'                => 'nullable|string|max:255',
+            'email'                    => 'nullable|email|max:100',
+            'notas'                    => 'nullable|string',
         ], [
             'nombre.required' => 'El nombre del cliente es obligatorio.',
         ]);
 
+        $numDoc = trim((string) ($request->numero_documento ?: $request->ci_nit));
+        $ciNit  = trim((string) ($request->ci_nit ?: $request->numero_documento));
+        $tipoDoc = $request->input('tipo_documento_identidad');
+        if (empty($tipoDoc) && $numDoc !== '') {
+            if (strlen($numDoc) === 11 && ctype_digit($numDoc)) {
+                $tipoDoc = '6';
+            } elseif (strlen($numDoc) === 8 && ctype_digit($numDoc)) {
+                $tipoDoc = '1';
+            } else {
+                $tipoDoc = '0';
+            }
+        }
+
         $cliente = Cliente::create([
-            'nombre'    => trim($request->nombre),
-            'telefono'  => $request->telefono ? trim($request->telefono) : null,
-            'ci_nit'    => $request->ci_nit ? trim($request->ci_nit) : null,
-            'direccion' => $request->direccion ? trim($request->direccion) : null,
-            'email'     => $request->email ? trim($request->email) : null,
-            'notas'     => $request->notas ? trim($request->notas) : null,
+            'nombre'                   => trim($request->nombre),
+            'tipo_documento_identidad' => $tipoDoc ?: '0',
+            'numero_documento'         => $numDoc !== '' ? $numDoc : null,
+            'razon_social'             => $request->razon_social ? trim($request->razon_social) : null,
+            'telefono'                 => $request->telefono ? trim($request->telefono) : null,
+            'ci_nit'                   => $ciNit !== '' ? $ciNit : null,
+            'direccion'                => $request->direccion ? trim($request->direccion) : null,
+            'email'                    => $request->email ? trim($request->email) : null,
+            'notas'                    => $request->notas ? trim($request->notas) : null,
         ]);
 
         // Si la petición viene vía AJAX (desde el POS)
@@ -126,17 +207,42 @@ class ClienteController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'nombre'   => 'required|string|max:255',
-            'telefono' => 'nullable|string|max:50',
-            'ci_nit'   => 'nullable|string|max:50',
-            'direccion'=> 'nullable|string|max:255',
-            'email'    => 'nullable|email|max:100',
+            'nombre'                   => 'required|string|max:255',
+            'tipo_documento_identidad' => 'nullable|in:0,1,4,6',
+            'numero_documento'         => 'nullable|string|max:50',
+            'razon_social'             => 'nullable|string|max:255',
+            'telefono'                 => 'nullable|string|max:50',
+            'ci_nit'                   => 'nullable|string|max:50',
+            'direccion'                => 'nullable|string|max:255',
+            'email'                    => 'nullable|email|max:100',
         ]);
 
         $cliente = Cliente::findOrFail($id);
-        $cliente->update($request->only([
-            'nombre', 'telefono', 'ci_nit', 'direccion', 'email', 'notas'
-        ]));
+
+        $numDoc = trim((string) ($request->numero_documento ?: $request->ci_nit));
+        $ciNit  = trim((string) ($request->ci_nit ?: $request->numero_documento));
+        $tipoDoc = $request->input('tipo_documento_identidad');
+        if (empty($tipoDoc) && $numDoc !== '') {
+            if (strlen($numDoc) === 11 && ctype_digit($numDoc)) {
+                $tipoDoc = '6';
+            } elseif (strlen($numDoc) === 8 && ctype_digit($numDoc)) {
+                $tipoDoc = '1';
+            } else {
+                $tipoDoc = $cliente->tipo_documento_identidad ?: '0';
+            }
+        }
+
+        $cliente->update([
+            'nombre'                   => trim($request->nombre),
+            'tipo_documento_identidad' => $tipoDoc ?: '0',
+            'numero_documento'         => $numDoc !== '' ? $numDoc : null,
+            'razon_social'             => $request->razon_social ? trim($request->razon_social) : null,
+            'telefono'                 => $request->telefono ? trim($request->telefono) : null,
+            'ci_nit'                   => $ciNit !== '' ? $ciNit : null,
+            'direccion'                => $request->direccion ? trim($request->direccion) : null,
+            'email'                    => $request->email ? trim($request->email) : null,
+            'notas'                    => $request->notas ? trim($request->notas) : null,
+        ]);
 
         return back()->with('success', '¡Datos del cliente actualizados correctamente!');
     }
@@ -178,37 +284,45 @@ class ClienteController extends Controller
             'metodo_pago.required' => 'Debes seleccionar el método de pago del cobro.',
         ]);
 
-        $cliente = Cliente::findOrFail($id);
-        $saldoPendienteTotal = floatval($cliente->saldo_pendiente_total);
-
-        if ($saldoPendienteTotal <= 0) {
-            return back()->with('error', "El cliente '{$cliente->nombre}' no tiene deudas pendientes (Saldo: {$sim} 0.00).");
-        }
-
-        $abonoTotal = floatval($request->monto_abono);
-        if ($abonoTotal > $saldoPendienteTotal) {
-            $abonoTotal = $saldoPendienteTotal;
-        }
-
-        $montoRestante = $abonoTotal;
-
         DB::beginTransaction();
         try {
-            // Si el usuario especificó una nota concreta
-            if ($request->filled('id_venta') && $request->id_venta !== 'todas') {
+            $cliente = Cliente::lockForUpdate()->findOrFail($id);
+            $saldoPendienteTotal = floatval($cliente->saldo_pendiente_total);
+
+            if ($saldoPendienteTotal <= 0) {
+                DB::rollBack();
+                return back()->with('error', "El cliente '{$cliente->nombre}' no tiene deudas pendientes (Saldo: {$sim} 0.00).");
+            }
+
+            $esNotaEspecifica = $request->filled('id_venta') && $request->id_venta !== 'todas';
+            if ($esNotaEspecifica) {
                 $ventas = $cliente->ventas()
                     ->where('id', $request->id_venta)
+                    ->whereNull('comprobante_consolidado_id')
                     ->where('estado', '!=', 'Anulada')
                     ->where('saldo_pendiente', '>', 0)
+                    ->lockForUpdate()
                     ->get();
+                if ($ventas->isEmpty()) {
+                    DB::rollBack();
+                    return back()->with('error', 'La nota seleccionada ya está pagada, anulada o consolidada.');
+                }
+                $topeCobro = round(floatval($ventas->first()->saldo_pendiente ?? 0), 2);
             } else {
-                // Cobrar a las notas más antiguas primero (FIFO)
                 $ventas = $cliente->ventas()
+                    ->whereNull('comprobante_consolidado_id')
                     ->where('estado', '!=', 'Anulada')
                     ->where('saldo_pendiente', '>', 0)
                     ->orderBy('fecha', 'asc')
+                    ->lockForUpdate()
                     ->get();
+                $topeCobro = round(floatval($ventas->sum('saldo_pendiente')), 2);
             }
+
+            $abonoTotal = round(min($topeCobro, floatval($request->monto_abono)), 2);
+            $montoRestante = $abonoTotal;
+
+            $arqueoActivo = \App\Models\ArqueoCaja::sesionActivaLocked();
 
             foreach ($ventas as $v) {
                 if ($montoRestante <= 0) break;
@@ -226,7 +340,6 @@ class ClienteController extends Controller
                 }
                 $v->save();
 
-                $arqueoActivo = \App\Models\ArqueoCaja::sesionActiva();
                 \App\Models\PagoVenta::create([
                     'id_venta'       => $v->id,
                     'arqueo_caja_id' => $arqueoActivo?->id,
@@ -251,10 +364,15 @@ class ClienteController extends Controller
 
             DB::commit();
 
-            $saldoRestanteCliente = max(0, round($saldoPendienteTotal - $abonoTotal, 2));
+            $saldoRestanteCliente = max(0, round(floatval($cliente->fresh()->saldo_pendiente_total), 2));
             $msg = "¡Cobro registrado! Se cobraron {$sim} " . number_format($abonoTotal, 2) . " a {$cliente->nombre} por {$request->metodo_pago}.";
             if ($saldoRestanteCliente == 0) {
-                $msg .= " ¡La deuda quedó 100% SALDADA (Al día)!";
+                $msg .= " ¡La deuda total quedó 100% SALDADA (Al día)!";
+            } elseif ($esNotaEspecifica) {
+                $saldoNotaAct = max(0, round($topeCobro - $abonoTotal, 2));
+                $msg .= $saldoNotaAct == 0
+                    ? " Nota liquidada al 100%. Saldo global pendiente del cliente: {$sim} " . number_format($saldoRestanteCliente, 2) . "."
+                    : " Saldo restante de la nota: {$sim} " . number_format($saldoNotaAct, 2) . ".";
             } else {
                 $msg .= " Saldo pendiente restante: {$sim} " . number_format($saldoRestanteCliente, 2) . ".";
             }
@@ -278,7 +396,9 @@ class ClienteController extends Controller
             foreach ($palabras as $p) {
                 $query->where(function($sub) use ($p) {
                     $sub->where('nombre', 'LIKE', "%{$p}%")
+                        ->orWhere('razon_social', 'LIKE', "%{$p}%")
                         ->orWhere('telefono', 'LIKE', "%{$p}%")
+                        ->orWhere('numero_documento', 'LIKE', "%{$p}%")
                         ->orWhere('ci_nit', 'LIKE', "%{$p}%");
                 });
             }

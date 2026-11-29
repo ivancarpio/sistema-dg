@@ -21,25 +21,25 @@
     display: flex; align-items: center; justify-content: center;
     font-size: 1.4rem; flex-shrink: 0;
 }
-.metric-label-prod { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #64748b; }
+.metric-label-prod { font-size: 0.78125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #475569; }
 .metric-value-prod { font-size: 1.6rem; font-weight: 800; line-height: 1.1; margin-top: 4px; color: #0f172a; }
-.metric-sub-prod   { font-size: 0.75rem; margin-top: 4px; color: #94a3b8; }
+.metric-sub-prod   { font-size: 0.8125rem; margin-top: 4px; color: #475569; }
 
 /* Tabla */
 .table-custom-header th {
     background-color: #f8fafc !important;
-    font-size: 0.72rem; font-weight: 800; color: #64748b;
+    font-size: 0.78125rem; font-weight: 800; color: #475569;
     text-transform: uppercase; letter-spacing: 0.5px;
     padding: 12px 10px; border-bottom: 1px solid #e2e8f0 !important;
 }
 .table-custom-header th.sortable { cursor: pointer; user-select: none; }
 .table-custom-header th.sortable:hover { background-color: #f1f5f9 !important; color: #0f172a; }
 .table-custom tbody tr { border-bottom: 1px solid #f1f5f9; transition: background-color 0.15s; }
-.table-custom tbody tr:hover { background-color: #f8faff; }
-.table-custom td { vertical-align: middle; padding: 11px 10px; font-size: 0.88rem; }
+.table-custom tbody tr:hover { background-color: #f0f9ff; }
+.table-custom td { vertical-align: middle; padding: 11px 10px; font-size: 0.875rem; }
 
 .code-pill {
-    font-family: monospace; font-size: 0.78rem; font-weight: 700;
+    font-family: monospace; font-size: 0.78125rem; font-weight: 700;
     background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 6px;
     border: 1px solid #e2e8f0;
 }
@@ -61,7 +61,7 @@
         white-space: nowrap !important;
         justify-content: center !important;
         padding: 8px 8px !important;
-        font-size: 0.78rem !important;
+        font-size: 0.78125rem !important;
     }
 
     /* Tarjetas métricas superiores en móvil */
@@ -78,13 +78,13 @@
     .metric-icon-box {
         width: 26px !important;
         height: 26px !important;
-        font-size: 0.85rem !important;
+        font-size: 0.875rem !important;
         border-radius: 7px !important;
         margin-bottom: 2px !important;
         flex-shrink: 0;
     }
     .metric-label-prod {
-        font-size: 0.65rem !important;
+        font-size: 0.78125rem !important;
         font-weight: 800 !important;
         letter-spacing: 0.3px !important;
         line-height: 1.2 !important;
@@ -103,7 +103,7 @@
         text-overflow: ellipsis !important;
     }
     .metric-sub-prod {
-        font-size: 0.65rem !important;
+        font-size: 0.78125rem !important;
         margin-top: 1px !important;
         line-height: 1.2 !important;
         width: 100% !important;
@@ -115,23 +115,23 @@
     /* Tabla */
     .table-custom-header th {
         padding: 7px 6px !important;
-        font-size: 0.65rem !important;
+        font-size: 0.78125rem !important;
         letter-spacing: 0.3px !important;
     }
     .table-custom td {
         padding: 6px 6px !important;
-        font-size: 0.78rem !important;
+        font-size: 0.875rem !important;
     }
     .table-custom td .fw-bold.text-dark {
-        font-size: 0.80rem !important;
+        font-size: 0.875rem !important;
         line-height: 1.25 !important;
         font-weight: 700 !important;
     }
     .table-custom td small {
-        font-size: 0.68rem !important;
+        font-size: 0.78125rem !important;
     }
     .table-custom td .badge {
-        font-size: 0.70rem !important;
+        font-size: 0.78125rem !important;
         padding: 2px 6px !important;
     }
 
@@ -373,7 +373,7 @@
                     <td class="text-start" data-sort-value="{{ strtolower($p->nombre) }}">
                         <div class="fw-bold text-dark">{{ $p->nombre }}</div>
                         @if($p->tieneUnidadSecundaria())
-                            <span class="badge bg-light text-secondary border px-1.5 py-0.5 mt-1" style="font-size: 0.68rem;">
+                            <span class="badge bg-light text-secondary border px-1.5 py-0.5 mt-1" style="font-size: 0.78125rem;">
                                 <i class="bi bi-layers-half me-1 text-primary"></i>Dual: {{ optional($p->unidad)->nombre ?? 'Unid' }} + {{ optional($p->unidadSecundaria)->nombre }}
                             </span>
                         @endif
@@ -396,7 +396,7 @@
                         <span class="small fw-semibold text-dark">{{ optional($p->unidad)->nombre ?? 'Pieza' }}</span>
                         @if($p->tieneUnidadSecundaria())
                             <div class="mt-1">
-                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25" style="font-size: 0.70rem; font-weight: 600;" title="Segunda unidad de venta / empaque">
+                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25" style="font-size: 0.78125rem; font-weight: 600;" title="Segunda unidad de venta / empaque">
                                     <i class="bi bi-box-seam me-1"></i>{{ optional($p->unidadSecundaria)->nombre }}
                                     @if($p->factor_conversion > 1)
                                         (x{{ number_format($p->factor_conversion, 0) }})
@@ -412,13 +412,13 @@
                         <div>
                             <span class="fw-bold text-dark">{{ $monedaSimbolo }} {{ number_format($pv, 2) }}</span>
                             @if($p->tieneUnidadSecundaria())
-                                <small class="text-muted d-block" style="font-size: 0.68rem;">/ {{ optional($p->unidad)->nombre ?? 'Unid' }}</small>
+                                <small class="text-muted d-block" style="font-size: 0.78125rem;">/ {{ optional($p->unidad)->nombre ?? 'Unid' }}</small>
                             @endif
                         </div>
                         @if($p->tieneUnidadSecundaria() && $p->precio_venta_secundario > 0)
                             <div class="mt-1 pt-1 border-top border-light">
-                                <span class="fw-bold text-success" style="font-size: 0.85rem;">{{ $monedaSimbolo }} {{ number_format($p->precio_venta_secundario, 2) }}</span>
-                                <small class="text-muted d-block" style="font-size: 0.68rem;">/ {{ optional($p->unidadSecundaria)->nombre }}</small>
+                                <span class="fw-bold text-success" style="font-size: 0.875rem;">{{ $monedaSimbolo }} {{ number_format($p->precio_venta_secundario, 2) }}</span>
+                                <small class="text-muted d-block" style="font-size: 0.78125rem;">/ {{ optional($p->unidadSecundaria)->nombre }}</small>
                             </div>
                         @endif
                     </td>
@@ -426,7 +426,7 @@
                         @if($pc !== null && $pc > 0)
                             <div>
                                 <span class="fw-bold text-primary">{{ $monedaSimbolo }} {{ number_format($pc, 2) }}</span>
-                                <small class="d-block text-muted" style="font-size: 0.65rem;">/ {{ optional($p->unidad)->nombre ?? 'Unid' }}</small>
+                                <small class="d-block text-muted" style="font-size: 0.78125rem;">/ {{ optional($p->unidad)->nombre ?? 'Unid' }}</small>
                             </div>
                         @else
                             <span class="text-muted small">—</span>
@@ -434,8 +434,8 @@
 
                         @if($p->tieneUnidadSecundaria() && $p->precio_cliente_secundario > 0)
                             <div class="mt-1 pt-1 border-top border-light">
-                                <span class="fw-bold text-primary" style="font-size: 0.85rem;">{{ $monedaSimbolo }} {{ number_format($p->precio_cliente_secundario, 2) }}</span>
-                                <small class="d-block text-muted" style="font-size: 0.65rem;">/ {{ optional($p->unidadSecundaria)->nombre }}</small>
+                                <span class="fw-bold text-primary" style="font-size: 0.875rem;">{{ $monedaSimbolo }} {{ number_format($p->precio_cliente_secundario, 2) }}</span>
+                                <small class="d-block text-muted" style="font-size: 0.78125rem;">/ {{ optional($p->unidadSecundaria)->nombre }}</small>
                             </div>
                         @endif
                     </td>

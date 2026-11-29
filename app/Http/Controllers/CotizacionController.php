@@ -6,8 +6,10 @@ use App\Models\Categoria;
 use App\Models\Cliente;
 use App\Models\Configuracion;
 use App\Models\Cotizacion;
+use App\Models\CotizacionTcHistorial;
 use App\Models\DetalleCotizacion;
 use App\Models\Producto;
+use App\Models\TipoCambio;
 use App\Services\TipoCambioService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -22,7 +24,7 @@ class CotizacionController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Cotizacion::with(['detalles', 'cliente', 'usuario']);
+        $query = Cotizacion::with(['detalles', 'cliente', 'usuario', 'cotizacionOrigen', 'historialTc']);
 
         if ($request->filled('buscar')) {
             $term = trim($request->buscar);
@@ -61,12 +63,78 @@ class CotizacionController extends Controller
         $enviadasAprobadasCount = Cotizacion::whereIn('estado', ['enviada', 'aprobada'])
             ->whereBetween('fecha', [$inicioMes, $finMes])
             ->count();
-        $montoCotizadoMes = Cotizacion::whereBetween('fecha', [$inicioMes, $finMes])
+        $tipoCambio = app(TipoCambioService::class)->actual();
+        $tasaHoy = floatval($tipoCambio->tasa_venta ?? 3.60);
+        $monedaSistema = Configuracion::monedaPrincipal();
+
+        $cotsMesMonto = Cotizacion::whereBetween('fecha', [$inicioMes, $finMes])
             ->where('estado', '!=', 'rechazada')
-            ->sum('total');
+            ->get(['moneda', 'total', 'tasa_cambio_aplicada']);
+
+        $montoCotizadoMes = round($cotsMesMonto->sum(function ($c) use ($monedaSistema, $tasaHoy) {
+            $t = floatval($c->total ?? 0);
+            $monC = strtoupper($c->moneda ?? 'BOB');
+            if ($monC === $monedaSistema) {
+                return $t;
+            }
+            $tc = floatval($c->tasa_cambio_aplicada ?? $tasaHoy);
+            if ($tc <= 0) {
+                $tc = $tasaHoy > 0 ? $tasaHoy : 3.60;
+            }
+            return ($monedaSistema === 'BOB' && $monC === 'PEN') ? ($t * $tc) : ($t / $tc);
+        }), 2);
 
         $empresa = $this->datosEmpresa();
-        $tipoCambio = app(TipoCambioService::class)->actual();
+
+        // Historial cronológico diario del Tipo de Cambio + cantidad de cotizaciones por día
+        $cotsPorDia = Cotizacion::selectRaw('DATE(fecha) as dia, COUNT(*) as total')
+            ->groupByRaw('DATE(fecha)')
+            ->pluck('total', 'dia')
+            ->toArray();
+
+        $tasasDb = TipoCambio::where('moneda_origen', 'BOB')
+            ->where('moneda_destino', 'PEN')
+            ->orderBy('consultado_en', 'desc')
+            ->orderBy('id', 'desc')
+            ->take(40)
+            ->get();
+
+        $historialTcDiario = [];
+        foreach ($tasasDb as $idx => $tcRow) {
+            $anterior = $tasasDb[$idx + 1] ?? null;
+            $delta = $anterior ? round(floatval($tcRow->tasa_venta) - floatval($anterior->tasa_venta), 4) : 0.0;
+            $diaKey = $tcRow->consultado_en ? Carbon::parse($tcRow->consultado_en)->format('Y-m-d') : '';
+
+            $historialTcDiario[] = [
+                'fecha'         => $tcRow->consultado_en ? Carbon::parse($tcRow->consultado_en)->format('d/m/Y H:i') : '—',
+                'dia'           => $diaKey ? Carbon::parse($diaKey)->format('d/m/Y') : '—',
+                'tasa_venta'    => floatval($tcRow->tasa_venta),
+                'tasa_compra'   => floatval($tcRow->tasa_compra ?? 0),
+                'delta'         => $delta,
+                'fuente'        => $tcRow->fuente === 'ragnar_api' ? 'Ragnar Capital' : ucfirst($tcRow->fuente ?? 'Manual'),
+                'cots_del_dia'  => intval($cotsPorDia[$diaKey] ?? 0),
+            ];
+        }
+
+        // Análisis comparativo de cotizaciones recientes frente al TC de hoy (para decidir mantener o recotizar)
+        $cotizacionesComparativa = Cotizacion::with(['detalles'])
+            ->whereIn('estado', ['pendiente', 'enviada', 'aprobada'])
+            ->orderBy('id', 'desc')
+            ->take(60)
+            ->get()
+            ->map(function ($cot) use ($tasaHoy) {
+                $analisis = $cot->analizarConvenienciaTcActual($tasaHoy);
+                $nombresProductos = $cot->detalles->pluck('nombre_producto')->implode(' | ');
+                return [
+                    'cotizacion' => $cot,
+                    'analisis'   => $analisis,
+                    'productos'  => $nombresProductos,
+                ];
+            });
+
+        $convieneRecotizarCount = $cotizacionesComparativa
+            ->filter(fn ($row) => ($row['analisis']['estado'] ?? '') === 'recotizar')
+            ->count();
 
         return view('cotizaciones.index', compact(
             'cotizaciones',
@@ -75,7 +143,11 @@ class CotizacionController extends Controller
             'enviadasAprobadasCount',
             'montoCotizadoMes',
             'empresa',
-            'tipoCambio'
+            'tipoCambio',
+            'tasaHoy',
+            'historialTcDiario',
+            'cotizacionesComparativa',
+            'convieneRecotizarCount'
         ));
     }
 
@@ -95,12 +167,66 @@ class CotizacionController extends Controller
 
         return view('cotizaciones.form', [
             'cotizacion' => null,
+            'cotizacionOrigen' => null,
             'itemsIniciales' => [],
             'productos' => $productos,
             'categorias' => $categorias,
             'clientes' => $clientes,
             'tipoCambio' => $tipoCambio,
             'numeroSugerido' => $numeroSugerido,
+        ]);
+    }
+
+    /**
+     * Crea una nueva cotización basada en una existente, reajustando sus precios al TC actual de hoy.
+     */
+    public function recotizar($id)
+    {
+        $origen = Cotizacion::with('detalles')->findOrFail($id);
+
+        $productos = Producto::with(['marca', 'unidad', 'unidadSecundaria', 'categoria'])
+            ->orderBy('nombre', 'asc')
+            ->get();
+
+        $categorias = Categoria::orderBy('nombre')->get();
+        $clientes = Cliente::orderBy('nombre', 'asc')->get();
+        $tipoCambio = app(TipoCambioService::class)->actual();
+        $tasaHoy = floatval($tipoCambio->tasa_venta ?? 3.60);
+        $tasaVieja = floatval($origen->tasa_cambio_aplicada ?? $tasaHoy);
+
+        // Si varió el TC del Sol: en BOB ajustamos proporcionalmente (tasaHoy/tasaVieja), en PEN ajustamos (tasaVieja/tasaHoy)
+        $factorReajuste = 1.0;
+        if ($tasaVieja > 0 && $tasaHoy > 0 && abs($tasaHoy - $tasaVieja) >= 0.0001) {
+            $factorReajuste = ($origen->moneda === 'BOB')
+                ? ($tasaHoy / $tasaVieja)
+                : ($tasaVieja / $tasaHoy);
+        }
+
+        $itemsIniciales = $origen->detalles->map(function ($d, $idx) use ($factorReajuste) {
+            $puNuevo = round(floatval($d->precio_unitario) * $factorReajuste, 2);
+            return [
+                'key'             => $d->id_producto ? ('prod_' . $d->id_producto . '_' . uniqid()) : ('ext_' . $idx . '_' . uniqid()),
+                'id_producto'     => $d->id_producto,
+                'codigo'          => $d->codigo_producto ?? '',
+                'nombre'          => $d->nombre_producto,
+                'unidad'          => $d->unidad_medida ?? 'Pieza',
+                'es_externo'      => (bool) $d->es_externo,
+                'cantidad'        => floatval($d->cantidad),
+                'precio_unitario' => $puNuevo,
+            ];
+        })->values()->all();
+
+        $numeroSugerido = $this->generarNumeroCotizacion();
+
+        return view('cotizaciones.form', [
+            'cotizacion'       => null,
+            'cotizacionOrigen' => $origen,
+            'itemsIniciales'   => $itemsIniciales,
+            'productos'        => $productos,
+            'categorias'       => $categorias,
+            'clientes'         => $clientes,
+            'tipoCambio'       => $tipoCambio,
+            'numeroSugerido'   => $numeroSugerido,
         ]);
     }
 
@@ -118,13 +244,19 @@ class CotizacionController extends Controller
                     $numero = $this->generarNumeroCotizacion();
                 }
 
-                $moneda = $validated['moneda'];
+                $peruActivo = \App\Models\Configuracion::modalidadPeruActiva();
+                $moneda = $peruActivo ? $validated['moneda'] : 'BOB';
                 $simbolo = $moneda === 'PEN' ? 'S/' : 'Bs.';
+                $tcActual = app(TipoCambioService::class)->actual();
                 $tasaAplicada = floatval($request->input('tasa_cambio_aplicada', 0));
                 if ($tasaAplicada <= 0) {
-                    $tc = app(TipoCambioService::class)->actual();
-                    $tasaAplicada = floatval($tc->tasa_venta ?? 3.6);
+                    $tasaAplicada = floatval($tcActual->tasa_venta ?? 3.6);
                 }
+                $esManual = abs($tasaAplicada - floatval($tcActual->tasa_venta ?? 3.6)) >= 0.0005;
+                $tcFuente = $esManual
+                    ? 'Manual en Cotización'
+                    : ($tcActual->fuente === 'ragnar_api' ? 'Ragnar Capital' : ucfirst($tcActual->fuente ?? 'Sistema'));
+                $tcFechaRef = $esManual ? now() : ($tcActual->consultado_en ?? now());
 
                 $descuento = max(0, floatval($request->input('descuento', 0)));
                 $subtotal = 0;
@@ -137,6 +269,10 @@ class CotizacionController extends Controller
 
                 $descuento = min($descuento, $subtotal);
                 $total = max(0, round($subtotal - $descuento, 2));
+
+                $origenId = $request->filled('cotizacion_origen_id') && Cotizacion::where('id', intval($request->cotizacion_origen_id))->exists()
+                    ? intval($request->cotizacion_origen_id)
+                    : null;
 
                 $cotizacion = Cotizacion::create([
                     'numero_cotizacion'     => $numero,
@@ -152,6 +288,9 @@ class CotizacionController extends Controller
                     'moneda'                => $moneda,
                     'simbolo_moneda'        => $simbolo,
                     'tasa_cambio_aplicada'  => $tasaAplicada,
+                    'tasa_compra_referencia'=> floatval($tcActual->tasa_compra ?? 0) ?: null,
+                    'tc_fuente'             => $tcFuente,
+                    'tc_fecha_referencia'   => $tcFechaRef,
                     'mostrar_equivalente'   => $request->has('mostrar_equivalente') ? ($request->boolean('mostrar_equivalente')) : true,
                     'subtotal'              => $subtotal,
                     'descuento'             => $descuento,
@@ -160,9 +299,15 @@ class CotizacionController extends Controller
                     'observaciones'         => $request->filled('observaciones') ? trim($request->observaciones) : null,
                     'estado'                => $request->input('accion_post') === 'whatsapp' ? 'enviada' : 'pendiente',
                     'id_usuario'            => Auth::id() ?? 1,
+                    'cotizacion_origen_id'  => $origenId,
                 ]);
 
                 $this->guardarDetalles($cotizacion, $validated['items']);
+                $this->registrarSnapshotTc(
+                    $cotizacion,
+                    $tcFuente,
+                    $origenId ? 'Recotización con TC actualizado' : 'Cotización inicial emitida'
+                );
 
                 return $cotizacion;
             });
@@ -203,6 +348,7 @@ class CotizacionController extends Controller
 
         return view('cotizaciones.form', [
             'cotizacion' => $cotizacion,
+            'cotizacionOrigen' => $cotizacion->cotizacionOrigen,
             'itemsIniciales' => $itemsIniciales,
             'productos' => $productos,
             'categorias' => $categorias,
@@ -222,9 +368,24 @@ class CotizacionController extends Controller
 
         try {
             DB::transaction(function () use ($request, $validated, $cotizacion) {
-                $moneda = $validated['moneda'];
+                $tasaAnterior = floatval($cotizacion->tasa_cambio_aplicada ?? 0);
+                $totalAnterior = floatval($cotizacion->total ?? 0);
+                $monedaAnterior = $cotizacion->moneda;
+
+                $peruActivo = \App\Models\Configuracion::modalidadPeruActiva();
+                $moneda = $peruActivo ? $validated['moneda'] : 'BOB';
                 $simbolo = $moneda === 'PEN' ? 'S/' : 'Bs.';
+                $tcActual = app(TipoCambioService::class)->actual();
                 $tasaAplicada = floatval($request->input('tasa_cambio_aplicada', $cotizacion->tasa_cambio_aplicada ?? 3.6));
+                $esManual = abs($tasaAplicada - floatval($tcActual->tasa_venta ?? 3.6)) >= 0.0005;
+                $tasaCambioCambio = abs($tasaAplicada - $tasaAnterior) >= 0.0001;
+
+                $tcFuente = $tasaCambioCambio
+                    ? ($esManual ? 'Manual en Edición' : ($tcActual->fuente === 'ragnar_api' ? 'Ragnar Capital' : ucfirst($tcActual->fuente ?? 'Sistema')))
+                    : ($cotizacion->tc_fuente ?: 'Ragnar Capital');
+                $tcFechaRef = $tasaCambioCambio
+                    ? ($esManual ? now() : ($tcActual->consultado_en ?? now()))
+                    : ($cotizacion->tc_fecha_referencia ?? now());
 
                 $descuento = max(0, floatval($request->input('descuento', 0)));
                 $subtotal = 0;
@@ -250,6 +411,9 @@ class CotizacionController extends Controller
                     'moneda'                => $moneda,
                     'simbolo_moneda'        => $simbolo,
                     'tasa_cambio_aplicada'  => $tasaAplicada,
+                    'tasa_compra_referencia'=> floatval($tcActual->tasa_compra ?? 0) ?: $cotizacion->tasa_compra_referencia,
+                    'tc_fuente'             => $tcFuente,
+                    'tc_fecha_referencia'   => $tcFechaRef,
                     'mostrar_equivalente'   => $request->has('mostrar_equivalente') ? ($request->boolean('mostrar_equivalente')) : false,
                     'subtotal'              => $subtotal,
                     'descuento'             => $descuento,
@@ -260,6 +424,13 @@ class CotizacionController extends Controller
 
                 $cotizacion->detalles()->delete();
                 $this->guardarDetalles($cotizacion, $validated['items']);
+
+                if ($tasaCambioCambio || abs($total - $totalAnterior) >= 0.01 || $moneda !== $monedaAnterior || $cotizacion->historialTc()->count() === 0) {
+                    $motivo = $tasaCambioCambio
+                        ? 'Actualización de tipo de cambio'
+                        : 'Actualización de cotización';
+                    $this->registrarSnapshotTc($cotizacion, $tcFuente, $motivo);
+                }
             });
 
             return $this->redirigirSegunAccion($cotizacion, $request->input('accion_post', 'guardar'), '¡Cotización ' . $cotizacion->numero_cotizacion . ' actualizada con éxito!');
@@ -273,11 +444,13 @@ class CotizacionController extends Controller
      */
     public function show($id)
     {
-        $cotizacion = Cotizacion::with(['detalles', 'cliente', 'usuario'])->findOrFail($id);
+        $cotizacion = Cotizacion::with(['detalles', 'cliente', 'usuario', 'cotizacionOrigen', 'historialTc.usuario'])->findOrFail($id);
         $empresa = $this->datosEmpresa();
         $mensajeWa = $cotizacion->construirMensajeWhatsApp($empresa);
         $telefonoWa = $cotizacion->telefonoWhatsApp();
         $equiv = $cotizacion->convertirAOtraMoneda();
+        $tipoCambio = app(TipoCambioService::class)->actual();
+        $analisisTc = $cotizacion->analizarConvenienciaTcActual(floatval($tipoCambio->tasa_venta ?? 3.60));
 
         return response()->json([
             'success'               => true,
@@ -295,6 +468,28 @@ class CotizacionController extends Controller
             'moneda'                => $cotizacion->moneda,
             'simbolo_moneda'        => $cotizacion->simbolo_moneda,
             'tasa_cambio_aplicada'  => $cotizacion->tasa_cambio_aplicada ? floatval($cotizacion->tasa_cambio_aplicada) : null,
+            'tasa_compra_referencia'=> $cotizacion->tasa_compra_referencia ? floatval($cotizacion->tasa_compra_referencia) : null,
+            'tc_fuente'             => $cotizacion->tc_fuente ?: 'Ragnar Capital',
+            'tc_fecha_referencia'   => $cotizacion->tc_fecha_referencia ? $cotizacion->tc_fecha_referencia->format('d/m/Y H:i') : ($cotizacion->fecha ? $cotizacion->fecha->format('d/m/Y H:i') : ''),
+            'analisis_tc'           => $analisisTc,
+            'recotizar_url'         => route('cotizaciones.recotizar', $cotizacion->id),
+            'cotizacion_origen'     => $cotizacion->cotizacionOrigen ? [
+                'id'     => $cotizacion->cotizacionOrigen->id,
+                'numero' => $cotizacion->cotizacionOrigen->numero_cotizacion,
+            ] : null,
+            'historial_tc'          => $cotizacion->historialTc->map(function ($h) {
+                return [
+                    'fecha'               => $h->registrado_en ? $h->registrado_en->format('d/m/Y H:i') : '',
+                    'tasa_venta'          => floatval($h->tasa_venta),
+                    'tasa_compra'         => $h->tasa_compra ? floatval($h->tasa_compra) : null,
+                    'moneda'              => $h->moneda,
+                    'total_cotizado'      => floatval($h->total_cotizado),
+                    'equivalente_opuesto' => $h->equivalente_opuesto !== null ? floatval($h->equivalente_opuesto) : null,
+                    'fuente'              => $h->fuente,
+                    'motivo'              => $h->motivo,
+                    'usuario'             => optional($h->usuario)->name ?? 'Sistema',
+                ];
+            })->values(),
             'mostrar_equivalente'   => (bool) $cotizacion->mostrar_equivalente,
             'equivalente_monto'     => $equiv,
             'equivalente_simbolo'   => $cotizacion->simboloOtraMoneda(),
@@ -400,6 +595,10 @@ class CotizacionController extends Controller
             'destinatario_telefono'   => 'nullable|string|max:50',
             'destinatario_direccion'  => 'nullable|string|max:255',
             'moneda'                  => 'required|in:BOB,PEN',
+            'tasa_cambio_aplicada'    => 'nullable|numeric|min:0.01|max:9999',
+            'descuento'               => 'nullable|numeric|min:0',
+            'condiciones'             => 'nullable|string|max:255',
+            'observaciones'           => 'nullable|string|max:1000',
             'items'                   => 'required|array|min:1',
             'items.*.nombre'          => 'required|string|max:255',
             'items.*.cantidad'        => 'required|numeric|min:0.01',
@@ -460,9 +659,30 @@ class CotizacionController extends Controller
         return $redirect->with('abrir_exito_id', $cotizacion->id);
     }
 
+    private function registrarSnapshotTc(Cotizacion $cotizacion, string $fuente, string $motivo): void
+    {
+        $tasa = floatval($cotizacion->tasa_cambio_aplicada ?? 0);
+        if ($tasa <= 0) {
+            return;
+        }
+
+        CotizacionTcHistorial::create([
+            'id_cotizacion'       => $cotizacion->id,
+            'moneda'              => $cotizacion->moneda,
+            'tasa_venta'          => $tasa,
+            'tasa_compra'         => $cotizacion->tasa_compra_referencia,
+            'total_cotizado'      => floatval($cotizacion->total ?? 0),
+            'equivalente_opuesto' => $cotizacion->convertirAOtraMoneda(),
+            'fuente'              => $fuente,
+            'motivo'              => $motivo,
+            'id_usuario'          => Auth::id() ?? $cotizacion->id_usuario,
+            'registrado_en'       => now(),
+        ]);
+    }
+
     private function generarNumeroCotizacion(): string
     {
-        $ultimo = Cotizacion::orderBy('id', 'desc')->first();
+        $ultimo = Cotizacion::lockForUpdate()->orderBy('id', 'desc')->first();
         $siguiente = $ultimo ? ($ultimo->id + 1) : 1;
 
         do {

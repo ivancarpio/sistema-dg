@@ -12,6 +12,7 @@ class Movimiento extends Model
     protected $table = 'movimientos';
     protected $primaryKey = 'id';
     public $timestamps = false;
+    protected $guarded = [];
 
     public function producto()
     {
@@ -22,5 +23,10 @@ class Movimiento extends Model
     public function usuario()
     {
         return $this->belongsTo(User::class, 'id_usuario');
+    }
+
+    public function cotizacion()
+    {
+        return $this->belongsTo(Cotizacion::class, 'id_cotizacion');
     }
 }

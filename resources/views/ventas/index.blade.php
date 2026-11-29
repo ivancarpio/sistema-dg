@@ -7,7 +7,7 @@
     .card { border: none !important; box-shadow: 0 .125rem .25rem rgba(0,0,0,.075) !important; border-radius: .75rem !important; }
     
     .table-custom-header th {
-        background-color: #f1f5f9 !important; font-size: 0.78rem; font-weight: 800; color: #64748b;
+        background-color: #f1f5f9 !important; font-size: 0.78125rem; font-weight: 800; color: #475569;
         text-transform: uppercase; letter-spacing: 0.5px; padding: 14px 10px; border-bottom: none !important;
     }
     .table-custom-header th:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
@@ -18,7 +18,7 @@
 
     /* Fila anulada destacada en gris claro */
     .fila-anulada { background-color: #fcfcfc !important; }
-    .fila-anulada td { color: #64748b; }
+    .fila-anulada td { color: #475569; }
 
     /* Tarjetas de estadísticas */
     .stat-card-venta {
@@ -27,26 +27,76 @@
     }
     .stat-card-venta:hover { transform: translateY(-2px); }
     .stat-val-venta { font-size: 1.5rem; font-weight: 800; line-height: 1.1; }
-    .stat-lbl-venta { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; }
+    .stat-lbl-venta { font-size: 0.78125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #475569; }
 
     /* Pestañas de navegación */
+    .main-content .nav-pills-ventas .nav-link,
     .nav-pills-ventas .nav-link {
-        color: #64748b; font-weight: 700; border-radius: 10px; padding: 10px 20px;
-        border: 1px solid #e2e8f0; background: #ffffff; margin-right: 8px; transition: all 0.2s;
+        color: #475569 !important; font-weight: 700; border-radius: 10px; padding: 10px 20px;
+        border: 1px solid #cbd5e1 !important; background-color: #ffffff !important; margin-right: 8px; transition: all 0.2s;
     }
-    .nav-pills-ventas .nav-link:hover { color: #0284c7; background: #f0f9ff; }
+    .main-content .nav-pills-ventas .nav-link:hover,
+    .nav-pills-ventas .nav-link:hover {
+        color: #0284c7 !important; background-color: #f0f9ff !important; border-color: #7dd3fc !important;
+    }
+    .main-content .nav-pills-ventas .nav-link.active,
     .nav-pills-ventas .nav-link.active {
-        color: #ffffff; background: linear-gradient(135deg, #0284c7, #0ea5e9);
-        border-color: #0284c7; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #0284c7, #0ea5e9) !important;
+        background-color: #0284c7 !important;
+        border-color: #0284c7 !important;
+        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+    .main-content .nav-pills-ventas .nav-link.active i,
+    .main-content .nav-pills-ventas .nav-link.active > span:not(.badge),
+    .nav-pills-ventas .nav-link.active i,
+    .nav-pills-ventas .nav-link.active > span:not(.badge) {
+        color: #ffffff !important;
+    }
+    .main-content .nav-pills-ventas .nav-link.active .badge,
+    .nav-pills-ventas .nav-link.active .badge {
+        background-color: #ffffff !important;
+        color: #0369a1 !important;
+    }
+    .main-content .nav-pills-ventas .nav-link:not(.active) .badge,
+    .nav-pills-ventas .nav-link:not(.active) .badge {
+        background-color: #f1f5f9 !important;
+        color: #334155 !important;
+    }
+
+    /* Botones de acción en tabla de ventas: compactos, nítidos y sin saltos de línea */
+    .btn-venta-accion {
+        height: 32px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 5px;
+        padding: 0 11px !important;
+        font-size: 0.8125rem !important;
+        font-weight: 700 !important;
+        border-radius: 8px !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+        line-height: 1 !important;
+    }
+    .btn-venta-icon {
+        width: 32px !important;
+        height: 32px !important;
+        padding: 0 !important;
+        border-radius: 8px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-shrink: 0 !important;
     }
 
     /* Opciones rápidas de motivo en modal */
     .btn-motivo-rapido {
-        font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 20px;
+        font-size: 0.8125rem; font-weight: 600; padding: 4px 10px; border-radius: 20px;
         border: 1px dashed #cbd5e1; background: #f8fafc; color: #475569; transition: all 0.15s;
     }
     .btn-motivo-rapido:hover {
-        background: #eff6ff; border-color: #3b82f6; color: #1d4ed8;
+        background: #e0f2fe; border-color: #0284c7; color: #0369a1;
     }
 
     /* ===== RESPONSIVE MÓVIL — Historial de Ventas ===== */
@@ -61,7 +111,7 @@
             font-size: 1.1rem !important;
         }
         .header-ventas-left small {
-            font-size: 0.72rem !important;
+            font-size: 0.78125rem !important;
             line-height: 1.25 !important;
         }
         .header-ventas-icon {
@@ -100,7 +150,7 @@
             margin-bottom: 2px !important;
         }
         .stat-lbl-venta {
-            font-size: 0.65rem !important;
+            font-size: 0.78125rem !important;
             font-weight: 800 !important;
             letter-spacing: 0.2px !important;
             line-height: 1.2 !important;
@@ -123,7 +173,7 @@
             text-overflow: ellipsis !important;
         }
         .stat-card-venta small {
-            font-size: 0.65rem !important;
+            font-size: 0.78125rem !important;
             line-height: 1.2 !important;
             display: block !important;
             white-space: nowrap !important;
@@ -143,7 +193,7 @@
         .nav-pills-ventas .nav-link {
             margin: 0 !important;
             padding: 8px 6px !important;
-            font-size: 0.76rem !important;
+            font-size: 0.78125rem !important;
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -154,7 +204,7 @@
             margin-right: 4px !important;
         }
         .nav-pills-ventas .nav-link .badge {
-            font-size: 0.68rem !important;
+            font-size: 0.78125rem !important;
             padding: 2px 6px !important;
         }
 
@@ -163,7 +213,7 @@
             padding: 10px 12px !important;
         }
         .card.p-3.mb-4 .form-label {
-            font-size: 0.68rem !important;
+            font-size: 0.78125rem !important;
             margin-bottom: 2px !important;
         }
         .card.p-3.mb-4 .input-group,
@@ -171,38 +221,38 @@
         .card.p-3.mb-4 .form-select,
         .card.p-3.mb-4 .btn {
             height: 36px !important;
-            font-size: 0.82rem !important;
+            font-size: 0.875rem !important;
         }
 
         /* Tablas de ventas (#tablaVentas y #tablaCompradores) */
         .table-custom-header th {
             padding: 7px 6px !important;
-            font-size: 0.65rem !important;
+            font-size: 0.78125rem !important;
             letter-spacing: 0.3px !important;
         }
         .table-custom-header th a {
-            font-size: 0.65rem !important;
+            font-size: 0.78125rem !important;
         }
         .table-custom td {
             padding: 6px 6px !important;
-            font-size: 0.78rem !important;
+            font-size: 0.875rem !important;
         }
         .table-custom td .fw-bold.text-dark,
         .table-custom td .fw-bold.text-muted,
         .nombre-comprador {
-            font-size: 0.80rem !important;
+            font-size: 0.875rem !important;
             line-height: 1.25 !important;
         }
         .table-custom td small {
-            font-size: 0.68rem !important;
+            font-size: 0.78125rem !important;
         }
         .table-custom td .badge {
-            font-size: 0.68rem !important;
+            font-size: 0.78125rem !important;
             padding: 2px 6px !important;
         }
         .table-custom td .btn-sm {
             padding: 3px 8px !important;
-            font-size: 0.74rem !important;
+            font-size: 0.78125rem !important;
         }
     }
 </style>
@@ -218,7 +268,12 @@
             <small class="text-muted">Supervisa notas emitidas, audita anulaciones y analiza clientes recurrentes</small>
         </div>
     </div>
-    <div class="header-ventas-action">
+    <div class="header-ventas-action d-flex align-items-center gap-2">
+        @if($modalidadPeruActiva)
+        <a href="{{ route('ventas.consolidar') }}" class="btn btn-outline-primary fw-bold px-3 py-2 shadow-sm rounded-3 d-flex align-items-center gap-1.5" title="Consolidar notas de venta internas en Boleta o Factura oficial">
+            <i class="bi bi-intersect"></i> <span>Consolidar Notas</span>
+        </a>
+        @endif
         <a href="/pos" class="btn btn-primary fw-bold px-4 py-2 shadow-sm rounded-3">
             <i class="bi bi-cart-plus me-1"></i> Ir al Punto de Venta
         </a>
@@ -274,13 +329,13 @@
     <li class="nav-item" role="presentation">
         <button class="nav-link active d-flex align-items-center" id="tab-notas-btn" data-bs-toggle="pill" data-bs-target="#tab-notas" type="button" role="tab">
             <i class="bi bi-receipt me-1"></i> <span>Notas<span class="d-none d-sm-inline"> de Venta</span></span>
-            <span class="badge bg-white text-dark ms-1 rounded-pill px-2">{{ $ventas->count() }}</span>
+            <span class="badge ms-1 rounded-pill px-2 fw-bold">{{ $ventas->count() }}</span>
         </button>
     </li>
     <li class="nav-item" role="presentation">
         <button class="nav-link d-flex align-items-center" id="tab-clientes-btn" data-bs-toggle="pill" data-bs-target="#tab-clientes" type="button" role="tab">
             <i class="bi bi-people-fill me-1"></i> <span>Clientes<span class="d-none d-sm-inline"> Frecuentes</span></span>
-            <span class="badge bg-light text-secondary ms-1 rounded-pill px-2">{{ $compradores->count() }}</span>
+            <span class="badge ms-1 rounded-pill px-2 fw-bold">{{ $compradores->count() }}</span>
         </button>
     </li>
 </ul>
@@ -398,31 +453,53 @@
                                     @if(request('sort_by') == 'total') <i class="bi bi-sort-numeric-{{ request('sort_order') == 'asc' ? 'down' : 'up-alt' }} text-primary fs-6"></i> @else <i class="bi bi-arrow-down-up opacity-25"></i> @endif
                                 </a>
                             </th>
-                            <th style="width: 12%;">Cajero</th>
-                            <th style="width: 16%;">Estado y Auditoría</th>
-                            <th class="text-center pe-4" style="width: 12%;">Acciones</th>
+                            <th style="width: 11%;">Cajero</th>
+                            <th style="width: 18%;">Estado y Auditoría</th>
+                            <th class="text-end pe-4" style="width: 1%; white-space: nowrap;">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
+                        @php
+                            $entornoSunatActual = \App\Models\ConfiguracionFiscal::datos()->sunat_entorno ?? 'SIMULADO';
+                        @endphp
                         @forelse($ventas as $venta)
                         @php
                             $esAnulada = ($venta->estado === 'Anulada');
-                            $esFisica  = !str_starts_with($venta->numero_nota ?? '', 'SYS-');
+                            $esFisica  = empty($venta->serie) && ($venta->tipo_documento === 'T' || empty($venta->tipo_documento)) && !str_starts_with($venta->numero_nota ?? '', 'SYS-');
                         @endphp
                         <tr class="{{ $esAnulada ? 'fila-anulada' : '' }}">
                             
-                            {{-- Nº de Nota --}}
+                            {{-- Nº de Nota / Comprobante --}}
                             <td class="ps-4">
-                                <div class="fw-bold {{ $esAnulada ? 'text-decoration-line-through text-muted' : 'text-dark' }}">
-                                    {{ $venta->numero_nota ?? 'SYS-'.str_pad($venta->id, 6, '0', STR_PAD_LEFT) }}
-                                </div>
-                                <small class="text-muted">
-                                    @if($esFisica)
-                                        <span class="badge bg-light text-secondary border" style="font-size:0.68rem;"><i class="bi bi-journal me-1"></i>Talonario</span>
+                                <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                                    @if($venta->tipo_documento === '01')
+                                        <span class="badge bg-primary text-white" style="font-size:0.78125rem; padding: 2px 6px;">FAC</span>
+                                    @elseif($venta->tipo_documento === '03')
+                                        <span class="badge bg-success text-white" style="font-size:0.78125rem; padding: 2px 6px;">BOL</span>
                                     @else
-                                        <span class="badge bg-light text-muted border" style="font-size:0.68rem;">Sistema</span>
+                                        <span class="badge bg-secondary text-white" style="font-size:0.78125rem; padding: 2px 6px;">NV</span>
                                     @endif
-                                </small>
+                                    <a href="{{ route('ventas.show', $venta->id) }}" class="fw-bold text-decoration-none {{ $esAnulada ? 'text-decoration-line-through text-muted' : 'text-dark hover-primary' }}" title="Ver detalle del comprobante">
+                                        {{ $venta->numero_identificador }}
+                                    </a>
+                                </div>
+                                <div class="mt-0.5 d-flex gap-1 flex-wrap">
+                                    @if($esFisica && ($venta->tipo_documento === 'T' || empty($venta->tipo_documento)))
+                                        <span class="badge bg-light text-secondary border" style="font-size:0.78125rem;"><i class="bi bi-journal me-0.5"></i>Talonario</span>
+                                    @elseif($venta->tipo_documento === 'T' || empty($venta->tipo_documento))
+                                        <span class="badge bg-light text-muted border" style="font-size:0.78125rem;">Sistema</span>
+                                    @endif
+                                    @if($modalidadPeruActiva && $venta->comprobante_consolidado_id)
+                                        <a href="{{ route('ventas.show', $venta->comprobante_consolidado_id) }}" class="badge bg-info-subtle text-info border border-info-subtle text-decoration-none" style="font-size:0.78125rem;" title="Ver comprobante oficial donde fue consolidada esta nota">
+                                            <i class="bi bi-link-45deg"></i>Consolidada en {{ optional($venta->comprobanteConsolidado)->numero_identificador ?? ('#'.$venta->comprobante_consolidado_id) }}
+                                        </a>
+                                    @endif
+                                    @if($modalidadPeruActiva && $venta->notasConsolidadas && $venta->notasConsolidadas->count() > 0)
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size:0.78125rem;" title="Agrupa {{ $venta->notasConsolidadas->count() }} notas internas">
+                                            <i class="bi bi-collection me-0.5"></i>Agrupa {{ $venta->notasConsolidadas->count() }} notas
+                                        </span>
+                                    @endif
+                                </div>
                             </td>
 
                             {{-- Fecha y Hora --}}
@@ -442,7 +519,7 @@
                                             {{ $venta->cliente }}
                                         </span>
                                         @if(($venta->tipo_tarifa ?? '') === 'Regular' || $venta->id_cliente || isset($clientesRegulares[$venta->cliente]))
-                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1" style="font-size: 0.65rem;">Regular</span>
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1" style="font-size: 0.78125rem;">Regular</span>
                                         @endif
                                     </div>
                                 </div>
@@ -461,19 +538,19 @@
                                 </div>
                             </td>
                             
-                            {{-- Estado y Detalle de Anulación --}}
+                            {{-- Estado y Detalle de Anulación / SUNAT --}}
                             <td>
                                 @if($esAnulada)
                                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 fw-bold">
                                         <i class="bi bi-x-circle-fill me-1"></i> Anulada
                                     </span>
                                     @if($venta->motivo_anulacion)
-                                        <div class="mt-1 small text-danger fw-semibold" style="font-size: 0.74rem;">
+                                        <div class="mt-1 small text-danger fw-semibold" style="font-size: 0.78125rem;">
                                             <i class="bi bi-chat-left-text me-1"></i>{{ $venta->motivo_anulacion }}
                                         </div>
                                     @endif
                                     @if($venta->usuarioAnulacion || $venta->fecha_anulacion)
-                                        <div class="small text-muted" style="font-size: 0.70rem;">
+                                        <div class="small text-muted" style="font-size: 0.78125rem;">
                                             <i class="bi bi-shield-check me-1"></i>Por: {{ optional($venta->usuarioAnulacion)->name ?? 'Cajero' }}
                                             @if($venta->fecha_anulacion)
                                                 ({{ \Carbon\Carbon::parse($venta->fecha_anulacion)->format('d/m H:i') }})
@@ -481,14 +558,45 @@
                                         </div>
                                     @endif
                                 @else
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fw-bold">
-                                        <i class="bi bi-check-circle-fill me-1"></i> Completada
-                                    </span>
-                                    <div class="small text-muted" style="font-size: 0.72rem;">
-                                        Método: {{ $venta->metodo_cobro_real }}{{ $venta->metodo_pago === 'Por Pagar' ? ' (Saldado)' : '' }}
+                                    <div class="d-flex align-items-center gap-1 flex-wrap">
+                                        @if(floatval($venta->saldo_pendiente ?? 0) > 0)
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1 fw-bold">
+                                                <i class="bi bi-clock-history me-1"></i>Por Cobrar ({{ $monedaSimbolo }} {{ number_format($venta->saldo_pendiente, 2) }})
+                                            </span>
+                                        @else
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fw-bold">
+                                                <i class="bi bi-check-circle-fill me-1"></i> Completada
+                                            </span>
+                                        @endif
+                                        @if($modalidadPeruActiva && $venta->es_comprobante_electronico)
+                                            @php $sBadge = $venta->sunat_badge_info; @endphp
+                                            <span class="badge {{ $sBadge['class'] }} border text-nowrap" style="font-size: 0.78125rem;"
+                                                  title="{{ $venta->sunat_mensaje_respuesta ?: ($sBadge['label'] ?? $sBadge['texto']) }}">
+                                                <i class="bi {{ $sBadge['icon'] }}"></i>
+                                                {{ $sBadge['label'] ?? $sBadge['texto'] }}
+                                                @if($venta->estado_sunat === 'ACEPTADO' && $entornoSunatActual === 'SIMULADO')
+                                                    (Simulado)
+                                                @endif
+                                            </span>
+                                        @endif
                                     </div>
+                                    <div class="small text-muted mt-0.5" style="font-size: 0.78125rem;">
+                                        Método: {{ $venta->metodo_cobro_real }}{{ $venta->metodo_pago === 'Por Pagar' && floatval($venta->saldo_pendiente ?? 0) <= 0 ? ' (Saldado)' : '' }}
+                                    </div>
+                                    @if($modalidadPeruActiva && $venta->es_comprobante_electronico)
+                                        <div class="small fw-semibold {{ $venta->estado_sunat === 'ACEPTADO' ? 'text-success' : ($venta->estado_sunat === 'RECHAZADO' ? 'text-danger' : 'text-warning-emphasis') }}" style="font-size: 0.78125rem;">
+                                            <i class="bi bi-shield-check me-0.5"></i>{{ $venta->nombre_tipo_documento }} •
+                                            @if($venta->estado_sunat === 'ACEPTADO')
+                                                {{ $entornoSunatActual === 'SIMULADO' ? 'Prueba local (aún no enviado a SUNAT real)' : 'Validado ante SUNAT' }}
+                                            @elseif($venta->estado_sunat === 'RECHAZADO')
+                                                Observado por SUNAT (revisar detalle)
+                                            @else
+                                                Pendiente de envío a SUNAT
+                                            @endif
+                                        </div>
+                                    @endif
                                     @if($venta->venta_origen_id)
-                                        <div class="small text-primary fw-semibold" style="font-size: 0.70rem;">
+                                        <div class="small text-primary fw-semibold" style="font-size: 0.78125rem;">
                                             <i class="bi bi-arrow-repeat me-0.5"></i> Corregida de #{{ optional($venta->ventaOrigen)->numero_nota ?? ('SYS-'.$venta->venta_origen_id) }}
                                         </div>
                                     @endif
@@ -496,12 +604,17 @@
                             </td>
 
                             {{-- Acciones --}}
-                            <td class="text-center pe-4">
-                                <div class="d-flex justify-content-center gap-1">
-                                    <!-- Botón Cobrar Saldo Pendiente -->
-                                    @if(!$esAnulada && floatval($venta->saldo_pendiente ?? 0) > 0)
+                            <td class="text-end pe-4" style="white-space: nowrap;">
+                                <div class="d-inline-flex align-items-center justify-content-end gap-1 flex-nowrap">
+                                    <!-- Botón Ver Detalle / Comprobante -->
+                                    <a href="{{ route('ventas.show', $venta->id) }}" class="btn btn-sm btn-outline-primary btn-venta-icon" title="Ver detalle completo del comprobante">
+                                        <i class="bi bi-eye-fill fs-6"></i>
+                                    </a>
+
+                                    <!-- Botón Cobrar Saldo Pendiente (oculto si la nota ya fue consolidada) -->
+                                    @if(!$esAnulada && empty($venta->comprobante_consolidado_id) && floatval($venta->saldo_pendiente ?? 0) > 0)
                                     <button type="button" 
-                                            class="btn btn-sm btn-success fw-bold rounded-pill px-3 shadow-sm btn-abrir-modal-cobro" 
+                                            class="btn btn-sm btn-success shadow-sm btn-venta-accion btn-abrir-modal-cobro" 
                                             data-bs-toggle="modal" 
                                             data-bs-target="#modalCobrarNotaVenta"
                                             data-id="{{ $venta->id }}"
@@ -511,25 +624,25 @@
                                             data-total="{{ number_format($venta->total, 2) }}"
                                             data-pagado="{{ number_format($venta->monto_pagado ?? 0, 2) }}"
                                             title="Cobrar o abonar saldo pendiente">
-                                        <i class="bi bi-cash-coin me-1"></i> Cobrar
+                                        <i class="bi bi-cash-coin"></i> <span>Cobrar</span>
                                     </button>
                                     @endif
 
-                                    <!-- Botón Ver PDF -->
-                                    <a href="/ventas/{{ $venta->id }}/pdf" target="_blank" class="btn btn-sm btn-outline-danger fw-bold rounded-pill px-3" title="Descargar / Imprimir Nota en PDF">
-                                        <i class="bi bi-file-earmark-pdf"></i> PDF
+                                    <!-- Botón Ver PDF Clásico -->
+                                    <a href="/ventas/{{ $venta->id }}/pdf" target="_blank" class="btn btn-sm btn-outline-danger btn-venta-accion" title="Descargar / Imprimir Comprobante en PDF">
+                                        <i class="bi bi-file-earmark-pdf-fill"></i> <span>PDF</span>
                                     </a>
 
                                     <!-- Botón Rehacer Venta (Únicamente visible en ventas anuladas) -->
                                     @if($esAnulada)
-                                        <a href="/pos?rehacer_venta={{ $venta->id }}" class="btn btn-sm btn-outline-primary fw-bold rounded-pill px-3 d-inline-flex align-items-center gap-1 shadow-sm" title="Rehacer esta venta anulada en caja (cargar productos y precios automáticamente)">
-                                            <i class="bi bi-arrow-repeat"></i> Rehacer Venta
+                                        <a href="/pos?rehacer_venta={{ $venta->id }}" class="btn btn-sm btn-outline-primary shadow-sm btn-venta-accion" title="Rehacer esta venta anulada en caja (cargar productos y precios automáticamente)">
+                                            <i class="bi bi-arrow-repeat"></i> <span>Rehacer</span>
                                         </a>
                                     @else
                                         <!-- Botón Anular con Modal (Para notas activas / completadas) -->
                                         @if(auth()->check() && auth()->user()->tienePermiso('anular_ventas'))
                                         <button type="button" 
-                                                class="btn btn-sm btn-outline-warning fw-bold rounded-pill px-3 btn-abrir-modal-anular" 
+                                                class="btn btn-sm btn-outline-warning btn-venta-accion btn-abrir-modal-anular" 
                                                 data-bs-toggle="modal" 
                                                 data-bs-target="#modalAnularVenta"
                                                 data-id="{{ $venta->id }}"
@@ -537,7 +650,7 @@
                                                 data-cliente="{{ $venta->cliente }}"
                                                 data-total="{{ number_format($venta->total, 2) }}"
                                                 title="Anular venta y registrar motivo">
-                                            <i class="bi bi-x-octagon-fill"></i> Anular
+                                            <i class="bi bi-x-octagon-fill"></i> <span>Anular</span>
                                         </button>
                                         @endif
                                     @endif
@@ -676,18 +789,18 @@
 <!-- ============================================================ -->
 <div class="modal fade" id="modalAnularVenta" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-content">
             
-            <div class="modal-header bg-danger text-white py-3">
-                <h5 class="modal-title fw-bold">
+            <div class="modal-header">
+                <h5 class="modal-title">
                     <i class="bi bi-exclamation-triangle-fill me-2"></i> Anular Nota de Venta
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
 
             <form id="formAnularVenta" method="POST" action="">
                 @csrf
-                <div class="modal-body p-4">
+                <div class="modal-body">
                     
                     <!-- Resumen de la nota a cancelar -->
                     <div class="p-3 rounded-3 bg-danger bg-opacity-10 border border-danger-subtle mb-3">
@@ -736,8 +849,8 @@
                     </div>
                 </div>
 
-                <div class="modal-footer bg-light py-2 px-4 d-flex justify-content-between">
-                    <button type="button" class="btn btn-outline-secondary fw-bold px-3" data-bs-dismiss="modal">
+                <div class="modal-footer d-flex justify-content-between">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">
                         Cancelar
                     </button>
                     <button type="submit" class="btn btn-danger fw-bold px-4 shadow-sm" id="btnConfirmarAnulacion">
@@ -754,24 +867,19 @@
 <!-- ============================================================ -->
 <div class="modal fade" id="modalCobrarNotaVenta" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-content">
             
-            <div class="modal-header bg-success text-white py-3 px-4 border-0">
-                <div class="d-flex align-items-center">
-                    <div class="d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(255, 255, 255, 0.2);">
-                        <i class="bi bi-cash-stack fs-4 text-white"></i>
-                    </div>
-                    <div>
-                        <h5 class="modal-title fw-bold m-0 text-white">Registrar Cobro de Saldo Pendiente</h5>
-                        <small class="text-white-50">Liquidación o abono a nota de venta a crédito</small>
-                    </div>
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title"><i class="bi bi-cash-stack me-2"></i>Registrar Cobro de Saldo Pendiente</h5>
+                    <small>Liquidación o abono a nota de venta a crédito</small>
                 </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
 
             <form id="formCobrarNotaVenta" method="POST" action="">
                 @csrf
-                <div class="modal-body p-4 bg-white">
+                <div class="modal-body">
                     
                     <!-- Resumen de la nota -->
                     <div class="p-3 rounded-3 bg-light border mb-3">
@@ -833,11 +941,11 @@
                     </div>
                 </div>
 
-                <div class="modal-footer bg-light py-3 px-4 d-flex justify-content-between border-0">
-                    <button type="button" class="btn btn-outline-secondary fw-bold px-3" data-bs-dismiss="modal">
+                <div class="modal-footer d-flex justify-content-between">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">
                         Cancelar
                     </button>
-                    <button type="submit" class="btn btn-success fw-bold px-4 shadow-sm" id="btnConfirmarCobroNota">
+                    <button type="submit" class="btn btn-primary fw-bold px-4 shadow-sm" id="btnConfirmarCobroNota">
                         <i class="bi bi-check-circle-fill me-1"></i> Confirmar Cobro
                     </button>
                 </div>
@@ -898,6 +1006,26 @@ document.addEventListener('DOMContentLoaded', function() {
             setTimeout(() => inputMontoCobro.focus(), 400);
         });
     });
+
+    if (formAnular) {
+        formAnular.addEventListener('submit', function() {
+            const btn = document.getElementById('btnConfirmarAnulacion');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Anulando...`;
+            }
+        });
+    }
+
+    if (formCobro) {
+        formCobro.addEventListener('submit', function() {
+            const btn = document.getElementById('btnConfirmarCobroNota');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Registrando...`;
+            }
+        });
+    }
 
     // 3. Buscador en tiempo real de compradores frecuentes (Multi-palabra inteligente)
     const buscadorComp = document.getElementById('buscadorCompradores');

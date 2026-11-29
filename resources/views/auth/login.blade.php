@@ -10,22 +10,29 @@
     <link rel="shortcut icon" type="image/png" href="{{ asset('img/logo.png') }}?v={{ \App\Models\Configuracion::get('logo_version', 1) }}">
     <link rel="apple-touch-icon" href="{{ asset('img/logo.png') }}?v={{ \App\Models\Configuracion::get('logo_version', 1) }}">
 
+    <!-- Fuente Oficial Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <!-- Bootstrap 5 & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ file_exists(public_path('css/theme.css')) ? filemtime(public_path('css/theme.css')) : '1' }}">
     
     <style>
         body {
-            background-color: #f1f5f9;
+            background-color: #f4f7fb;
             background-image: 
                 radial-gradient(at 0% 0%, rgba(22, 163, 74, 0.08) 0px, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.12) 0px, transparent 50%),
-                radial-gradient(at 50% 100%, rgba(241, 245, 249, 1) 0px, transparent 50%);
+                radial-gradient(at 100% 0%, rgba(2, 132, 199, 0.12) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(244, 247, 251, 1) 0px, transparent 50%);
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-family: var(--font-sans, 'Inter', system-ui, -apple-system, sans-serif);
+            font-size: 14px;
             padding: 20px 10px;
         }
 
@@ -158,7 +165,7 @@
             top: 50%;
             left: 1rem;
             transform: translateY(-50%);
-            color: #94a3b8;
+            color: #475569;
             font-size: 1.2rem;
             z-index: 4;
             pointer-events: none;
@@ -175,7 +182,7 @@
             transform: translateY(-50%);
             background: none;
             border: none;
-            color: #94a3b8;
+            color: #475569;
             font-size: 1.15rem;
             cursor: pointer;
             z-index: 5;
@@ -189,7 +196,7 @@
 
         /* Botón de Iniciar Sesión */
         .btn-login {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            background: linear-gradient(135deg, #0b1a2d 0%, #0f233d 100%);
             color: #ffffff;
             border: none;
             border-radius: 12px;
@@ -197,7 +204,7 @@
             font-weight: 700;
             font-size: 0.95rem;
             letter-spacing: 0.4px;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+            box-shadow: 0 4px 14px rgba(11, 26, 45, 0.22);
             transition: all 0.25s ease;
         }
         .btn-login:hover {
@@ -209,10 +216,10 @@
 
         /* Insignia de estado */
         .badge-system {
-            background: #f1f5f9;
+            background: #f8fafc;
             color: #475569;
             border: 1px solid #e2e8f0;
-            font-size: 0.73rem;
+            font-size: 0.8125rem;
             font-weight: 700;
             border-radius: 20px;
             padding: 5px 12px;
@@ -334,7 +341,7 @@
 
                 {{-- Pie sutil del formulario --}}
                 <div class="mt-4 pt-3 text-center border-top border-light-subtle">
-                    <small class="text-muted" style="font-size: 0.75rem;">
+                    <small style="font-size: 0.8125rem; color: #475569;">
                         Distribuidora Guadalupe &copy; {{ date('Y') }} &bull; Gestión Segura
                     </small>
                 </div>
@@ -353,7 +360,7 @@
                 </div>
 
                 <h4 class="fw-bold text-white mb-1" style="letter-spacing: 0.5px;">Sistema Comercial DG</h4>
-                <p class="text-white text-opacity-75 small mb-4" style="max-width: 320px; font-size: 0.85rem;">
+                <p class="mb-4" style="max-width: 320px; font-size: 0.875rem; color: #cbd5e1;">
                     Control integral de inventario, punto de venta rápido y auditoría de stock mensual.
                 </p>
                 
@@ -362,15 +369,15 @@
                     <div class="d-flex gap-2">
                         <div class="feature-box">
                             <i class="bi bi-cart-check-fill d-block fs-4 text-info mb-1"></i>
-                            <span class="small fw-bold d-block text-white" style="font-size: 0.72rem;">Punto de Venta</span>
+                            <span class="small fw-bold d-block text-white" style="font-size: 0.8125rem;">Punto de Venta</span>
                         </div>
                         <div class="feature-box">
                             <i class="bi bi-box-seam-fill d-block fs-4 text-warning mb-1"></i>
-                            <span class="small fw-bold d-block text-white" style="font-size: 0.72rem;">Stock en Vivo</span>
+                            <span class="small fw-bold d-block text-white" style="font-size: 0.8125rem;">Stock en Vivo</span>
                         </div>
                         <div class="feature-box">
                             <i class="bi bi-shield-check d-block fs-4 text-success mb-1"></i>
-                            <span class="small fw-bold d-block text-white" style="font-size: 0.72rem;">Auditoría</span>
+                            <span class="small fw-bold d-block text-white" style="font-size: 0.8125rem;">Auditoría</span>
                         </div>
                     </div>
                 </div>

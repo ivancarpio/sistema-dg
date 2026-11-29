@@ -58,4 +58,14 @@ class CajaChicaMovimiento extends Model
         $ultimo = static::latest('id')->first();
         return $ultimo ? (float) $ultimo->saldo_resultante : 0.00;
     }
+
+    /**
+     * Retorna el saldo actual bloqueando el último registro para evitar condiciones de carrera.
+     * Usar exclusivamente dentro de DB::transaction().
+     */
+    public static function saldoActualLocked(): float
+    {
+        $ultimo = static::latest('id')->lockForUpdate()->first();
+        return $ultimo ? (float) $ultimo->saldo_resultante : 0.00;
+    }
 }

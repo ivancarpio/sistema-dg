@@ -14,6 +14,7 @@ class Gasto extends Model
     protected $fillable = [
         'fecha',
         'categoria_gasto_id',
+        'gasto_fijo_plantilla_id',
         'descripcion',
         'monto',
         'origen_pago', // 'gaveta', 'caja_chica', 'banco_qr', 'gerencia'
@@ -32,6 +33,11 @@ class Gasto extends Model
     public function categoria()
     {
         return $this->belongsTo(CategoriaGasto::class, 'categoria_gasto_id');
+    }
+
+    public function gastoFijoPlantilla()
+    {
+        return $this->belongsTo(GastoFijoPlantilla::class, 'gasto_fijo_plantilla_id');
     }
 
     public function usuario()

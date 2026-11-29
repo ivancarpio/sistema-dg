@@ -25,6 +25,9 @@ class Cotizacion extends Model
         'moneda',
         'simbolo_moneda',
         'tasa_cambio_aplicada',
+        'tasa_compra_referencia',
+        'tc_fuente',
+        'tc_fecha_referencia',
         'mostrar_equivalente',
         'subtotal',
         'descuento',
@@ -33,12 +36,15 @@ class Cotizacion extends Model
         'observaciones',
         'estado',
         'id_usuario',
+        'cotizacion_origen_id',
     ];
 
     protected $casts = [
         'fecha' => 'datetime',
         'valida_hasta' => 'date',
         'tasa_cambio_aplicada' => 'decimal:4',
+        'tasa_compra_referencia' => 'decimal:4',
+        'tc_fecha_referencia' => 'datetime',
         'mostrar_equivalente' => 'boolean',
         'subtotal' => 'decimal:2',
         'descuento' => 'decimal:2',
@@ -58,6 +64,168 @@ class Cotizacion extends Model
     public function usuario()
     {
         return $this->belongsTo(User::class, 'id_usuario');
+    }
+
+    public function historialTc()
+    {
+        return $this->hasMany(CotizacionTcHistorial::class, 'id_cotizacion')
+            ->orderBy('registrado_en', 'desc')
+            ->orderBy('id', 'desc');
+    }
+
+    public function cotizacionOrigen()
+    {
+        return $this->belongsTo(Cotizacion::class, 'cotizacion_origen_id');
+    }
+
+    public function recotizaciones()
+    {
+        return $this->hasMany(Cotizacion::class, 'cotizacion_origen_id');
+    }
+
+    /**
+     * Evalúa cómo varió el tipo de cambio desde que se emitió la cotización vs hoy,
+     * indicando si al negocio en Perú le conviene mantener el precio o recotizar.
+     */
+    public function analizarConvenienciaTcActual(?float $tasaVentaHoy): array
+    {
+        $tasaCotizada = floatval($this->tasa_cambio_aplicada ?? 0);
+        $tasaHoy = floatval($tasaVentaHoy ?? 0);
+        $total = floatval($this->total ?? 0);
+
+        if ($tasaCotizada <= 0 || $tasaHoy <= 0) {
+            return [
+                'disponible'         => false,
+                'estado'             => 'sin_datos',
+                'etiqueta'           => 'Sin TC registrado',
+                'clase'              => 'secondary',
+                'conviene_mantener'  => null,
+                'tasa_cotizada'      => $tasaCotizada,
+                'tasa_hoy'           => $tasaHoy,
+                'delta_bs'           => 0.0,
+                'delta_pct'          => 0.0,
+                'equiv_al_cotizar'   => null,
+                'equiv_hoy'          => null,
+                'diferencia_equiv'   => 0.0,
+                'total_sugerido_hoy' => $total,
+                'resumen'            => 'No hay suficiente información de tipo de cambio para comparar.',
+            ];
+        }
+
+        $deltaBs = round($tasaHoy - $tasaCotizada, 4);
+        $deltaPct = round(($deltaBs / $tasaCotizada) * 100, 2);
+
+        if ($this->moneda === 'BOB') {
+            $solesAlCotizar = round($total / $tasaCotizada, 2);
+            $solesHoy = round($total / $tasaHoy, 2);
+            $diffSoles = round($solesHoy - $solesAlCotizar, 2);
+            $totalBsSugerido = round($solesAlCotizar * $tasaHoy, 2);
+
+            if (abs($deltaBs) < 0.005) {
+                $estado = 'sin_cambio';
+                $etiqueta = 'TC vigente (= hoy)';
+                $clase = 'info';
+                $conviene = true;
+                $resumen = 'El tipo de cambio de hoy coincide con el cotizado. Puedes mantener el precio actual.';
+            } elseif ($deltaBs > 0) {
+                $estado = 'recotizar';
+                $etiqueta = 'Subió TC • Conviene Recotizar';
+                $clase = 'danger';
+                $conviene = false;
+                $resumen = sprintf(
+                    'El Sol subió (+Bs. %s). Si mantienes Bs. %s, hoy recibes S/ %s menos en Perú (equivaldría a S/ %s en vez de S/ %s). Precio actualizado sugerido: Bs. %s.',
+                    number_format($deltaBs, 2),
+                    number_format($total, 2),
+                    number_format(abs($diffSoles), 2),
+                    number_format($solesHoy, 2),
+                    number_format($solesAlCotizar, 2),
+                    number_format($totalBsSugerido, 2)
+                );
+            } else {
+                $estado = 'favorable';
+                $etiqueta = 'Bajó TC • Favorable Mantener';
+                $clase = 'success';
+                $conviene = true;
+                $resumen = sprintf(
+                    'El tipo de cambio bajó (-Bs. %s). Mantener Bs. %s te rinde +S/ %s adicionales en Perú (equivale hoy a S/ %s).',
+                    number_format(abs($deltaBs), 2),
+                    number_format($total, 2),
+                    number_format(abs($diffSoles), 2),
+                    number_format($solesHoy, 2)
+                );
+            }
+
+            return [
+                'disponible'         => true,
+                'estado'             => $estado,
+                'etiqueta'           => $etiqueta,
+                'clase'              => $clase,
+                'conviene_mantener'  => $conviene,
+                'tasa_cotizada'      => $tasaCotizada,
+                'tasa_hoy'           => $tasaHoy,
+                'delta_bs'           => $deltaBs,
+                'delta_pct'          => $deltaPct,
+                'equiv_al_cotizar'   => $solesAlCotizar,
+                'equiv_hoy'          => $solesHoy,
+                'diferencia_equiv'   => $diffSoles,
+                'simbolo_equiv'      => 'S/',
+                'total_sugerido_hoy' => $totalBsSugerido,
+                'simbolo_total'      => 'Bs.',
+                'resumen'            => $resumen,
+            ];
+        }
+
+        // Cotización en Soles (PEN)
+        $bsAlCotizar = round($total * $tasaCotizada, 2);
+        $bsHoy = round($total * $tasaHoy, 2);
+        $diffBs = round($bsHoy - $bsAlCotizar, 2);
+
+        if (abs($deltaBs) < 0.005) {
+            $estado = 'sin_cambio';
+            $etiqueta = 'TC vigente (= hoy)';
+            $clase = 'info';
+            $resumen = 'El tipo de cambio de hoy coincide con el día en que cotizaste en Soles.';
+        } elseif ($deltaBs > 0) {
+            $estado = 'favorable';
+            $etiqueta = 'Soles protegido (Cliente +Bs.)';
+            $clase = 'success';
+            $resumen = sprintf(
+                'Cotizada en Soles: mantienes íntegros tus S/ %s, aunque al cliente en Bolivia ahora le cuesta +Bs. %s más (Bs. %s vs Bs. %s).',
+                number_format($total, 2),
+                number_format(abs($diffBs), 2),
+                number_format($bsHoy, 2),
+                number_format($bsAlCotizar, 2)
+            );
+        } else {
+            $estado = 'favorable';
+            $etiqueta = 'Soles protegido (Cliente -Bs.)';
+            $clase = 'success';
+            $resumen = sprintf(
+                'Cotizada en Soles: mantienes íntegros tus S/ %s y para el cliente en Bolivia ahora bajó a Bs. %s (-Bs. %s).',
+                number_format($total, 2),
+                number_format($bsHoy, 2),
+                number_format(abs($diffBs), 2)
+            );
+        }
+
+        return [
+            'disponible'         => true,
+            'estado'             => $estado,
+            'etiqueta'           => $etiqueta,
+            'clase'              => $clase,
+            'conviene_mantener'  => true,
+            'tasa_cotizada'      => $tasaCotizada,
+            'tasa_hoy'           => $tasaHoy,
+            'delta_bs'           => $deltaBs,
+            'delta_pct'          => $deltaPct,
+            'equiv_al_cotizar'   => $bsAlCotizar,
+            'equiv_hoy'          => $bsHoy,
+            'diferencia_equiv'   => $diffBs,
+            'simbolo_equiv'      => 'Bs.',
+            'total_sugerido_hoy' => $total,
+            'simbolo_total'      => 'S/',
+            'resumen'            => $resumen,
+        ];
     }
 
     /**
@@ -149,7 +317,7 @@ class Cotizacion extends Model
         }
         $lineas[] = "*TOTAL COTIZADO: {$sim} " . number_format($this->total, 2) . "*";
 
-        if ($this->mostrar_equivalente && ($equiv = $this->convertirAOtraMoneda()) !== null) {
+        if (Configuracion::modalidadPeruActiva() && $this->mostrar_equivalente && ($equiv = $this->convertirAOtraMoneda()) !== null) {
             $simOtro = $this->simboloOtraMoneda();
             $tasa = number_format($this->tasa_cambio_aplicada, 2);
             $lineas[] = "Equivalente: *{$simOtro} " . number_format($equiv, 2) . "* (Tasa ref.: {$tasa})";

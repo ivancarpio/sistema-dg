@@ -9,7 +9,7 @@
     .badge-session-open { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; font-weight: 700; border-radius: 20px; padding: 6px 16px; }
     .badge-session-closed { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; font-weight: 700; border-radius: 20px; padding: 6px 16px; }
     .banner-gaveta {
-        background: linear-gradient(135deg, #1e40af 0%, #0ea5e9 100%);
+        background: linear-gradient(135deg, #0b1a2d 0%, #0369a1 100%);
         color: white;
         border-radius: 1rem;
         padding: 1.5rem 2rem;
@@ -27,7 +27,7 @@
     #turnosTab .nav-link:hover {
         color: #0284c7 !important;
         background-color: #f0f9ff !important;
-        border-color: #93c5fd !important;
+        border-color: #bae6fd !important;
     }
     #turnosTab .nav-link.active {
         color: #0369a1 !important;
@@ -77,16 +77,16 @@
                     <span class="badge bg-white text-success fw-bold px-3 py-1.5 rounded-pill shadow-sm">
                         <i class="bi bi-record-circle-fill text-success me-1"></i> TURNO ABIERTO #{{ $sesion->id }}
                     </span>
-                    <span class="text-white-50 small">
+                    <span class="small" style="color: #cbd5e1;">
                         Iniciado por <strong>{{ optional($sesion->usuario)->name ?? 'Cajero' }}</strong> el {{ $sesion->fecha_apertura->format('d/m/Y H:i') }}
                     </span>
                 </div>
-                <div class="small text-white-50 text-uppercase fw-bold letter-spacing-1">Efectivo Físico Esperado en Gaveta</div>
+                <div class="small text-uppercase fw-bold letter-spacing-1" style="color: #cbd5e1;">Efectivo Físico Esperado en Gaveta</div>
                 <div class="display-5 fw-bold text-white">
                     {{ $monedaSimbolo }} {{ number_format($sesion->efectivo_esperado, 2) }}
                 </div>
-                <div class="small text-white-50 mt-1">
-                    Inicial ({{ $monedaSimbolo }} {{ number_format($sesion->monto_inicial, 2) }}) + Cobros Efectivo ({{ $monedaSimbolo }} {{ number_format($sesion->total_efectivo_sistema, 2) }}) - Egresos Efectivo ({{ $monedaSimbolo }} {{ number_format($sesion->egresos_efectivo, 2) }})
+                <div class="small mt-1" style="color: #cbd5e1;">
+                    Inicial ({{ $monedaSimbolo }} {{ number_format($sesion->monto_inicial, 2) }}) + Cobros Efectivo ({{ $monedaSimbolo }} {{ number_format($sesion->total_efectivo_sistema, 2) }}) + Ingresos Extra ({{ $monedaSimbolo }} {{ number_format($sesion->ingresos_extra_efectivo, 2) }}) - Egresos Efectivo ({{ $monedaSimbolo }} {{ number_format($sesion->egresos_efectivo, 2) }})
                 </div>
             </div>
             <div class="d-flex flex-wrap gap-2">
@@ -114,7 +114,7 @@
                 <div class="fs-4 fw-bold text-dark">
                     {{ $monedaSimbolo }} {{ number_format($sesion->monto_inicial, 2) }}
                 </div>
-                <small class="text-muted" style="font-size:0.75rem;">Fondo de apertura</small>
+                <small class="text-muted" style="font-size:0.78125rem;">Fondo de apertura</small>
             </div>
         </div>
         <div class="col-6 col-lg-3">
@@ -126,7 +126,7 @@
                 <div class="fs-4 fw-bold text-success">
                     + {{ $monedaSimbolo }} {{ number_format($sesion->total_efectivo_sistema, 2) }}
                 </div>
-                <small class="text-muted" style="font-size:0.75rem;">Ventas y abonos directos</small>
+                <small class="text-muted" style="font-size:0.78125rem;">Ventas y abonos directos</small>
             </div>
         </div>
         <div class="col-6 col-lg-3">
@@ -138,7 +138,7 @@
                 <div class="fs-4 fw-bold text-primary">
                     + {{ $monedaSimbolo }} {{ number_format($sesion->total_qr_sistema, 2) }}
                 </div>
-                <small class="text-muted" style="font-size:0.75rem;">Verificable en extracto</small>
+                <small class="text-muted" style="font-size:0.78125rem;">Verificable en extracto</small>
             </div>
         </div>
         <div class="col-6 col-lg-3">
@@ -150,7 +150,7 @@
                 <div class="fs-4 fw-bold text-danger">
                     - {{ $monedaSimbolo }} {{ number_format($sesion->total_egresos, 2) }}
                 </div>
-                <small class="text-muted" style="font-size:0.75rem;">Salidas reales de caja</small>
+                <small class="text-muted" style="font-size:0.78125rem;">Salidas reales de caja</small>
             </div>
         </div>
     </div>
@@ -178,7 +178,7 @@
                     <div class="table-responsive">
                         <table class="table table-hover align-middle m-0">
                             <thead class="table-light">
-                                <tr style="font-size:0.75rem; text-transform:uppercase;">
+                                <tr style="font-size:0.78125rem; text-transform:uppercase;">
                                     <th class="ps-3">Hora</th>
                                     <th>Nº Nota</th>
                                     <th>Cliente</th>
@@ -223,7 +223,7 @@
                     <div class="table-responsive">
                         <table class="table table-hover align-middle m-0">
                             <thead class="table-light">
-                                <tr style="font-size:0.75rem; text-transform:uppercase;">
+                                <tr style="font-size:0.78125rem; text-transform:uppercase;">
                                     <th class="ps-3">Hora</th>
                                     <th>Tipo</th>
                                     <th>Método</th>
@@ -240,7 +240,7 @@
                                         @if($mov->tipo === 'egreso_gasto')
                                             <span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle fw-bold">Gasto Operativo</span>
                                             @if($mov->gasto && $mov->gasto->categoria)
-                                                <span class="badge rounded-pill small ms-1" style="background-color: {{ $mov->gasto->categoria->color }}15; color: {{ $mov->gasto->categoria->color }}; font-size: 0.7rem;">
+                                                <span class="badge rounded-pill ms-1" style="background-color: {{ $mov->gasto->categoria->color }}15; color: {{ $mov->gasto->categoria->color }}; font-size: 0.78125rem;">
                                                     <i class="bi {{ $mov->gasto->categoria->icono }}"></i> {{ $mov->gasto->categoria->nombre }}
                                                 </span>
                                             @endif
@@ -294,9 +294,9 @@
                         <label class="form-label fw-bold text-dark small">Monto Inicial en Gaveta ({{ $monedaSimbolo }}) *</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light fw-bold text-muted">{{ $monedaSimbolo }}</span>
-                            <input type="number" step="0.5" min="0" name="monto_inicial" class="form-control form-control-lg fw-bold text-primary" value="0.00" placeholder="0.00" required autofocus>
+                            <input type="number" step="0.01" min="0" name="monto_inicial" class="form-control form-control-lg fw-bold text-primary" value="0.00" placeholder="0.00" required autofocus>
                         </div>
-                        <small class="text-muted" style="font-size:0.75rem;">Dinero físico en billetes y monedas con el que inicias el turno.</small>
+                        <small class="text-muted" style="font-size:0.78125rem;">Dinero físico en billetes y monedas con el que inicias el turno.</small>
                     </div>
 
                     <div class="mb-4">
@@ -375,26 +375,26 @@
             <div class="row g-2 mt-2">
                 <div class="col-6 col-md-3">
                     <div class="p-2 rounded-3 bg-success bg-opacity-10 border border-success-subtle">
-                        <div class="text-muted" style="font-size:0.68rem; font-weight:700; text-transform:uppercase;">Cobros Efectivo (Período)</div>
+                        <div class="text-muted" style="font-size:0.78125rem; font-weight:700; text-transform:uppercase;">Cobros Efectivo (Período)</div>
                         <div class="fw-bold text-success">{{ $monedaSimbolo }} {{ number_format($resumenHistorial['efectivo_sistema'], 2) }}</div>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="p-2 rounded-3 bg-primary bg-opacity-10 border border-primary-subtle">
-                        <div class="text-muted" style="font-size:0.68rem; font-weight:700; text-transform:uppercase;">Cobros QR (Período)</div>
+                        <div class="text-muted" style="font-size:0.78125rem; font-weight:700; text-transform:uppercase;">Cobros QR (Período)</div>
                         <div class="fw-bold text-primary">{{ $monedaSimbolo }} {{ number_format($resumenHistorial['qr_sistema'], 2) }}</div>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="p-2 rounded-3 bg-light border">
-                        <div class="text-muted" style="font-size:0.68rem; font-weight:700; text-transform:uppercase;">Total Efectivo Contado</div>
+                        <div class="text-muted" style="font-size:0.78125rem; font-weight:700; text-transform:uppercase;">Total Efectivo Contado</div>
                         <div class="fw-bold text-dark">{{ $monedaSimbolo }} {{ number_format($resumenHistorial['declarado_fisico'], 2) }}</div>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
                     @php $netoDif = $resumenHistorial['neto_diferencia']; @endphp
                     <div class="p-2 rounded-3 {{ $netoDif == 0 ? 'bg-success bg-opacity-10 border-success-subtle' : ($netoDif > 0 ? 'bg-primary bg-opacity-10 border-primary-subtle' : 'bg-danger bg-opacity-10 border-danger-subtle') }} border">
-                        <div class="text-muted" style="font-size:0.68rem; font-weight:700; text-transform:uppercase;">Balance Diferencias</div>
+                        <div class="text-muted" style="font-size:0.78125rem; font-weight:700; text-transform:uppercase;">Balance Diferencias</div>
                         <div class="fw-bold {{ $netoDif == 0 ? 'text-success' : ($netoDif > 0 ? 'text-primary' : 'text-danger') }}">
                             @if($netoDif == 0)
                                 Exacto ({{ $monedaSimbolo }} 0.00)
@@ -414,7 +414,7 @@
         <div class="table-responsive">
             <table class="table table-hover align-middle m-0">
                 <thead class="table-light">
-                    <tr style="font-size:0.74rem; text-transform:uppercase;">
+                    <tr style="font-size:0.78125rem; text-transform:uppercase;">
                         <th class="ps-3">Turno</th>
                         <th>Cajero que Cerró</th>
                         <th>Fecha y Hora Apertura</th>
@@ -444,17 +444,17 @@
                         <td>
                             <div class="small fw-bold text-dark">{{ $cajeroCierre }}</div>
                             @if($cajeroCierre !== $cajeroApertura)
-                                <div class="text-muted" style="font-size:0.7rem;">Abrió: {{ $cajeroApertura }}</div>
+                                <div class="text-muted" style="font-size:0.78125rem;">Abrió: {{ $cajeroApertura }}</div>
                             @endif
                         </td>
                         <td>
                             <div class="small fw-semibold text-dark">{{ $cierre->fecha_apertura->format('d/m/Y') }}</div>
-                            <div class="text-muted" style="font-size:0.72rem;">{{ $cierre->fecha_apertura->format('H:i') }}</div>
+                            <div class="text-muted" style="font-size:0.78125rem;">{{ $cierre->fecha_apertura->format('H:i') }}</div>
                         </td>
                         <td>
                             @if($cierre->fecha_cierre)
                                 <div class="small fw-semibold text-dark">{{ $cierre->fecha_cierre->format('d/m/Y') }}</div>
-                                <div class="text-muted" style="font-size:0.72rem;">{{ $cierre->fecha_cierre->format('H:i') }}</div>
+                                <div class="text-muted" style="font-size:0.78125rem;">{{ $cierre->fecha_cierre->format('H:i') }}</div>
                             @else
                                 <span class="text-muted">—</span>
                             @endif
@@ -515,14 +515,14 @@
 {{-- Modal Registrar Gasto / Retiro --}}
 <div class="modal fade" id="modalGasto" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow rounded-4">
-            <div class="modal-header bg-danger text-white border-0 py-3">
-                <h6 class="modal-title fw-bold m-0"><i class="bi bi-dash-circle me-1"></i> Registrar Salida de Dinero (Gaveta)</h6>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-dash-circle me-2"></i> Registrar Salida de Dinero (Gaveta)</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <form action="/arqueos/movimiento" method="POST">
                 @csrf
-                <div class="modal-body p-4 text-start">
+                <div class="modal-body text-start">
                     <!-- Selector de Tipo de Egreso -->
                     <div class="mb-3">
                         <label class="form-label fw-bold text-dark small">Tipo de Salida *</label>
@@ -565,7 +565,7 @@
                         <label class="form-label fw-bold text-dark small">Monto de la salida ({{ $monedaSimbolo }}) *</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light fw-bold text-muted">{{ $monedaSimbolo }}</span>
-                            <input type="number" step="0.5" min="0.5" name="monto" class="form-control form-control-lg fw-bold text-danger" placeholder="0.00" required>
+                            <input type="number" step="0.01" min="0.50" name="monto" class="form-control form-control-lg fw-bold text-danger" placeholder="0.00" required>
                         </div>
                     </div>
 
@@ -587,9 +587,9 @@
                         <input type="text" name="nro_comprobante" class="form-control form-control-sm" placeholder="Ej: REC-102">
                     </div>
                 </div>
-                <div class="modal-footer bg-light border-0 py-3 justify-content-between">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-danger fw-bold px-4 rounded-pill">Registrar Salida</button>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4">Registrar Salida</button>
                 </div>
             </form>
         </div>
@@ -599,20 +599,20 @@
 {{-- Modal Ingreso Extra --}}
 <div class="modal fade" id="modalIngresoExtra" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow rounded-4">
-            <div class="modal-header bg-primary text-white border-0 py-3">
-                <h6 class="modal-title fw-bold m-0"><i class="bi bi-plus-circle me-1"></i> Registrar Ingreso Extra en Caja</h6>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i> Registrar Ingreso Extra en Caja</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <form action="/arqueos/movimiento" method="POST">
                 @csrf
                 <input type="hidden" name="tipo" value="ingreso_extra">
-                <div class="modal-body p-4 text-start">
+                <div class="modal-body text-start">
                     <div class="mb-3">
                         <label class="form-label fw-bold text-dark small">Monto que ingresa ({{ $monedaSimbolo }}) *</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light fw-bold text-muted">{{ $monedaSimbolo }}</span>
-                            <input type="number" step="0.5" min="0.5" name="monto" class="form-control form-control-lg fw-bold text-primary" placeholder="0.00" required>
+                            <input type="number" step="0.01" min="0.50" name="monto" class="form-control form-control-lg fw-bold text-primary" placeholder="0.00" required>
                         </div>
                     </div>
                     <div class="mb-3">
@@ -627,9 +627,9 @@
                         <textarea name="motivo" class="form-control" rows="2" placeholder="Ej. Aporte de cambio adicional, cobro misceláneo..." required></textarea>
                     </div>
                 </div>
-                <div class="modal-footer bg-light border-0 py-3 justify-content-between">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary fw-bold px-4 rounded-pill">Registrar Ingreso</button>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4">Registrar Ingreso</button>
                 </div>
             </form>
         </div>
@@ -637,60 +637,6 @@
 </div>
 
 {{-- Modal Cerrar Turno de Caja (Declaración Física Ciega o Auditada) --}}
-@if($sesion)
-<div class="modal fade" id="modalCierreCaja" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-            <div class="modal-header bg-dark text-white border-0 py-3">
-                <h6 class="modal-title fw-bold m-0"><i class="bi bi-lock-fill text-warning me-2"></i> Cerrar Turno de Caja #{{ $sesion->id }}</h6>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <form action="/arqueos/cerrar" method="POST">
-                @csrf
-                <div class="modal-body p-4 text-start">
-                    <div class="p-3 rounded-3 mb-3 border bg-light">
-                        <div class="d-flex justify-content-between align-items-center mb-1 text-muted small">
-                            <span>Efectivo según Sistema:</span>
-                            <strong class="text-dark">{{ $monedaSimbolo }} {{ number_format($sesion->efectivo_esperado, 2) }}</strong>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center text-muted small">
-                            <span>QR / Banco según Sistema:</span>
-                            <strong class="text-primary">{{ $monedaSimbolo }} {{ number_format($sesion->total_qr_sistema, 2) }}</strong>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-bold text-dark">Efectivo Físico Contado en Gaveta ({{ $monedaSimbolo }}) *</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light fw-bold text-muted">{{ $monedaSimbolo }}</span>
-                            <input type="number" step="0.5" min="0" name="monto_fisico_declarado" id="inputMontoDeclaradoCierre" class="form-control form-control-lg fw-bold text-primary" placeholder="0.00" required autofocus>
-                        </div>
-                        <small class="text-muted" style="font-size:0.75rem;">Cuenta tus billetes y monedas físicos en la gaveta y escribe el total exacto.</small>
-                    </div>
-
-                    <div id="cajaDiferenciaCierre" class="p-2.5 rounded-3 mb-3 border" style="display: none;">
-                        <div class="d-flex justify-content-between align-items-center small">
-                            <span class="fw-bold" id="lblDifCierre">Diferencia:</span>
-                            <span class="fs-5 fw-bold" id="txtDifCierre">{{ $monedaSimbolo }} 0.00</span>
-                        </div>
-                    </div>
-
-                    <div class="mb-2">
-                        <label class="form-label fw-bold text-dark small">Observaciones del Cierre (opcional)</label>
-                        <textarea name="observaciones" class="form-control" rows="2" placeholder="Notas sobre el cierre, faltantes o justificaciones..."></textarea>
-                    </div>
-                </div>
-                <div class="modal-footer bg-light border-0 py-3 justify-content-between">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-warning fw-bold text-dark px-4 rounded-pill shadow">
-                        <i class="bi bi-lock-fill me-1"></i> Confirmar Cierre de Caja
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
 <script>
 function toggleTipoSalida(tipo) {
     const campoCat = document.getElementById('campoCategoriaGasto');
@@ -713,7 +659,63 @@ function toggleTipoSalida(tipo) {
         if (helpRetiro) helpRetiro.classList.remove('d-none');
     }
 }
+</script>
 
+@if($sesion)
+<div class="modal fade" id="modalCierreCaja" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-lock-fill me-2"></i> Cerrar Turno de Caja #{{ $sesion->id }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form action="/arqueos/cerrar" method="POST">
+                @csrf
+                <div class="modal-body text-start">
+                    <div class="p-3 rounded-3 mb-3 border bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-1 text-muted small">
+                            <span>Efectivo según Sistema:</span>
+                            <strong class="text-dark">{{ $monedaSimbolo }} {{ number_format($sesion->efectivo_esperado, 2) }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center text-muted small">
+                            <span>QR / Banco según Sistema:</span>
+                            <strong class="text-primary">{{ $monedaSimbolo }} {{ number_format($sesion->total_qr_sistema, 2) }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-dark">Efectivo Físico Contado en Gaveta ({{ $monedaSimbolo }}) *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light fw-bold text-muted">{{ $monedaSimbolo }}</span>
+                            <input type="number" step="0.01" min="0" name="monto_fisico_declarado" id="inputMontoDeclaradoCierre" class="form-control form-control-lg fw-bold text-primary" placeholder="0.00" required autofocus>
+                        </div>
+                        <small class="text-muted" style="font-size:0.8125rem;">Cuenta tus billetes y monedas físicos en la gaveta y escribe el total exacto.</small>
+                    </div>
+
+                    <div id="cajaDiferenciaCierre" class="p-2.5 rounded-3 mb-3 border" style="display: none;">
+                        <div class="d-flex justify-content-between align-items-center small">
+                            <span class="fw-bold" id="lblDifCierre">Diferencia:</span>
+                            <span class="fs-5 fw-bold" id="txtDifCierre">{{ $monedaSimbolo }} 0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label fw-bold text-dark small">Observaciones del Cierre (opcional)</label>
+                        <textarea name="observaciones" class="form-control" rows="2" placeholder="Notas sobre el cierre, faltantes o justificaciones..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4 shadow-sm">
+                        <i class="bi bi-lock-fill me-1"></i> Confirmar Cierre de Caja
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
 document.addEventListener('DOMContentLoaded', function() {
     const monedaSimboloSesion = '{{ $monedaSimbolo ?? "Bs." }}';
     const esperado = {{ $sesion->efectivo_esperado }};
@@ -756,18 +758,18 @@ document.addEventListener('DOMContentLoaded', function() {
 {{-- MODAL: DETALLE DE TURNO CERRADO --}}
 <div class="modal fade" id="modalDetalleTurnoCerrado" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-            <div class="modal-header bg-dark text-white border-0 py-3">
+        <div class="modal-content">
+            <div class="modal-header">
                 <div>
-                    <h6 class="modal-title fw-bold m-0 d-flex align-items-center">
-                        <i class="bi bi-safe2-fill text-info me-2"></i>
+                    <h5 class="modal-title d-flex align-items-center">
+                        <i class="bi bi-safe2-fill me-2"></i>
                         <span id="detTurnoTitulo">Detalle de Turno Cerrado</span>
-                    </h6>
-                    <small class="text-white-50" id="detTurnoSubtitulo">Cargando información...</small>
+                    </h5>
+                    <small id="detTurnoSubtitulo">Cargando información...</small>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
-            <div class="modal-body p-4 text-start">
+            <div class="modal-body text-start">
                 <div id="detTurnoLoading" class="text-center py-5">
                     <div class="spinner-border text-primary" role="status"></div>
                     <div class="text-muted small mt-2">Cargando auditoría del turno...</div>
@@ -778,13 +780,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="row g-2 mb-3">
                         <div class="col-md-6">
                             <div class="p-2.5 rounded-3 bg-light border h-100">
-                                <div class="text-muted" style="font-size:0.7rem; font-weight:700; text-transform:uppercase;">Apertura del Turno</div>
+                                <div class="text-muted" style="font-size:0.78125rem; font-weight:700; text-transform:uppercase;">Apertura del Turno</div>
                                 <div class="fw-bold text-dark small" id="detTurnoApertura">—</div>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="p-2.5 rounded-3 bg-light border h-100">
-                                <div class="text-muted" style="font-size:0.7rem; font-weight:700; text-transform:uppercase;">Cierre del Turno</div>
+                                <div class="text-muted" style="font-size:0.78125rem; font-weight:700; text-transform:uppercase;">Cierre del Turno</div>
                                 <div class="fw-bold text-dark small" id="detTurnoCierre">—</div>
                             </div>
                         </div>
@@ -800,30 +802,30 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="row g-2 mb-4">
                         <div class="col-6 col-lg-3">
                             <div class="p-3 rounded-3 bg-light border h-100">
-                                <div class="text-muted" style="font-size:0.68rem; font-weight:700; text-transform:uppercase;">Fondo Inicial</div>
+                                <div class="text-muted" style="font-size:0.78125rem; font-weight:700; text-transform:uppercase;">Fondo Inicial</div>
                                 <div class="fs-5 fw-bold text-dark" id="detInicial">{{ $monedaSimbolo }} 0.00</div>
-                                <div class="text-muted" style="font-size:0.7rem;" id="detDesgloseMovs">Efec: {{ $monedaSimbolo }} 0.00 | QR: {{ $monedaSimbolo }} 0.00</div>
+                                <div class="text-muted" style="font-size:0.78125rem;" id="detDesgloseMovs">Efec: {{ $monedaSimbolo }} 0.00 | QR: {{ $monedaSimbolo }} 0.00</div>
                             </div>
                         </div>
                         <div class="col-6 col-lg-3">
                             <div class="p-3 rounded-3 bg-primary bg-opacity-10 border border-primary-subtle h-100">
-                                <div class="text-muted" style="font-size:0.68rem; font-weight:700; text-transform:uppercase;">Esperado en Gaveta</div>
+                                <div class="text-muted" style="font-size:0.78125rem; font-weight:700; text-transform:uppercase;">Esperado en Gaveta</div>
                                 <div class="fs-5 fw-bold text-primary" id="detEsperado">{{ $monedaSimbolo }} 0.00</div>
-                                <div class="text-danger" style="font-size:0.7rem;" id="detEgresosEfec">Egresos efec: - {{ $monedaSimbolo }} 0.00</div>
+                                <div class="text-danger" style="font-size:0.78125rem;" id="detEgresosEfec">Egresos efec: - {{ $monedaSimbolo }} 0.00</div>
                             </div>
                         </div>
                         <div class="col-6 col-lg-3">
                             <div class="p-3 rounded-3 bg-success bg-opacity-10 border border-success-subtle h-100">
-                                <div class="text-muted" style="font-size:0.68rem; font-weight:700; text-transform:uppercase;">Contado Físico</div>
+                                <div class="text-muted" style="font-size:0.78125rem; font-weight:700; text-transform:uppercase;">Contado Físico</div>
                                 <div class="fs-5 fw-bold text-success" id="detContado">{{ $monedaSimbolo }} 0.00</div>
-                                <div class="text-muted" style="font-size:0.7rem;" id="detQrInfo">QR Banco: {{ $monedaSimbolo }} 0.00</div>
+                                <div class="text-muted" style="font-size:0.78125rem;" id="detQrInfo">QR Banco: {{ $monedaSimbolo }} 0.00</div>
                             </div>
                         </div>
                         <div class="col-6 col-lg-3">
                             <div id="detDiferenciaCard" class="p-3 rounded-3 border h-100">
-                                <div class="text-muted" style="font-size:0.68rem; font-weight:700; text-transform:uppercase;">Diferencia (Cuadre)</div>
+                                <div class="text-muted" style="font-size:0.78125rem; font-weight:700; text-transform:uppercase;">Diferencia (Cuadre)</div>
                                 <div class="fs-5 fw-bold" id="detDiferencia">{{ $monedaSimbolo }} 0.00</div>
-                                <div style="font-size:0.7rem;" id="detDiferenciaEstado">—</div>
+                                <div style="font-size:0.78125rem;" id="detDiferenciaEstado">—</div>
                             </div>
                         </div>
                     </div>
@@ -847,7 +849,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             <div class="table-responsive border rounded-3" style="max-height: 300px; overflow-y: auto;">
                                 <table class="table table-sm table-hover align-middle m-0">
                                     <thead class="table-light sticky-top">
-                                        <tr style="font-size:0.72rem; text-transform:uppercase;">
+                                        <tr style="font-size:0.78125rem; text-transform:uppercase;">
                                             <th class="ps-3">Fecha / Hora</th>
                                             <th>N° Nota</th>
                                             <th>Cliente</th>
@@ -864,7 +866,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             <div class="table-responsive border rounded-3" style="max-height: 300px; overflow-y: auto;">
                                 <table class="table table-sm table-hover align-middle m-0">
                                     <thead class="table-light sticky-top">
-                                        <tr style="font-size:0.72rem; text-transform:uppercase;">
+                                        <tr style="font-size:0.78125rem; text-transform:uppercase;">
                                             <th class="ps-3">Fecha / Hora</th>
                                             <th>Tipo</th>
                                             <th>Método</th>
@@ -880,8 +882,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>
                 </div>
             </div>
-            <div class="modal-footer bg-light border-0 py-2.5">
-                <button type="button" class="btn btn-secondary fw-bold rounded-pill px-4" data-bs-dismiss="modal">Cerrar</button>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cerrar</button>
             </div>
         </div>
     </div>

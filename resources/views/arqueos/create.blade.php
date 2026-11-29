@@ -6,20 +6,20 @@
     /* ---- Estilos específicos para el formulario de creación de arqueo ---- */
     .table-custom-header th {
         background-color: #f1f5f9 !important;
-        font-size: 0.75rem; font-weight: 800; color: #64748b;
+        font-size: 0.78125rem; font-weight: 800; color: #475569;
         text-transform: uppercase; letter-spacing: 0.5px;
         padding: 13px 10px; border-bottom: none !important;
     }
     .table-custom-header th:first-child  { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
     .table-custom-header th:last-child   { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
     .table-custom tbody tr { border-bottom: 1px solid #f0f2f5; transition: background-color 0.15s; cursor: pointer; }
-    .table-custom tbody tr:hover { background-color: #eff6ff; }
+    .table-custom tbody tr:hover { background-color: #f0f9ff; }
     .table-custom td { vertical-align: middle; padding: 11px 10px; }
     .card { border: none !important; box-shadow: 0 .125rem .25rem rgba(0,0,0,.075) !important; border-radius: .5rem !important; }
 
     /* Fila seleccionada */
-    .fila-seleccionada { background-color: #dbeafe !important; }
-    .fila-seleccionada td { color: #1e40af; }
+    .fila-seleccionada { background-color: #e0f2fe !important; }
+    .fila-seleccionada td { color: #0369a1; }
 
     /* Panel derecho - Resumen en tiempo real */
     .resumen-card {
@@ -32,21 +32,21 @@
         font-size: 0.9rem;
     }
     .resumen-row:last-child { border-bottom: none; }
-    .resumen-label { color: #64748b; font-weight: 600; }
+    .resumen-label { color: #475569; font-weight: 600; }
     .resumen-value { font-weight: 800; }
 
     /* Badge de método de pago */
     .badge-efectivo { background-color: #dcfce7; color: #16a34a; font-weight: 700; border-radius: 20px; padding: 4px 12px; }
-    .badge-qr       { background-color: #dbeafe; color: #2563eb; font-weight: 700; border-radius: 20px; padding: 4px 12px; }
+    .badge-qr       { background-color: #e0f2fe; color: #0369a1; font-weight: 700; border-radius: 20px; padding: 4px 12px; }
 
     /* Tabs de período */
     .periodo-tabs .btn { border-radius: 20px; font-size: 0.82rem; font-weight: 600; }
-    .periodo-tabs .btn.active { background: #0ea5e9; color: white; border-color: #0ea5e9; }
+    .periodo-tabs .btn.active { background: #0284c7; color: white; border-color: #0284c7; }
 
     /* Conteo de selección */
     .seleccion-info {
-        background: linear-gradient(135deg, #eff6ff, #dbeafe);
-        border: 1px solid #bfdbfe;
+        background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+        border: 1px solid #bae6fd;
         border-radius: 10px;
         padding: 12px 20px;
         font-size: 0.88rem;
@@ -210,9 +210,9 @@
                                             <span class="badge bg-warning text-dark border">
                                                 <i class="bi bi-clock-history me-1"></i>Por Pagar
                                             </span>
-                                            <small class="text-danger fw-bold d-block mt-0.5" style="font-size:0.75rem;">Debe: {{ $monedaSimbolo }} {{ number_format($saldoPend, 2) }}</small>
+                                            <small class="text-danger fw-bold d-block mt-0.5" style="font-size:0.78125rem;">Debe: {{ $monedaSimbolo }} {{ number_format($saldoPend, 2) }}</small>
                                             @if(($venta->monto_pagado ?? 0) > 0)
-                                                <small class="text-muted d-block" style="font-size:0.70rem;">Abonado: {{ $monedaSimbolo }} {{ number_format($venta->monto_pagado, 2) }}</small>
+                                                <small class="text-muted d-block" style="font-size:0.78125rem;">Abonado: {{ $monedaSimbolo }} {{ number_format($venta->monto_pagado, 2) }}</small>
                                             @endif
                                         @else
                                             @if(strtolower($metodoCobro) === 'qr')
@@ -229,7 +229,7 @@
                                                 </span>
                                             @endif
                                             @if($venta->metodo_pago === 'Por Pagar')
-                                                <small class="text-success fw-bold d-block mt-0.5" style="font-size:0.72rem;">
+                                                <small class="text-success fw-bold d-block mt-0.5" style="font-size:0.78125rem;">
                                                     <i class="bi bi-check2-circle"></i> Al día (Saldado)
                                                 </small>
                                             @endif

@@ -116,15 +116,19 @@
     <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
         <div class="card-body p-3 p-md-4">
             <form action="{{ route('finanzas.cajachica.index') }}" method="GET" class="row g-2 align-items-end">
-                <div class="col-12 col-sm-6 col-md-3">
+                <div class="col-12 col-md-4">
+                    <label class="form-label small fw-semibold text-muted mb-1">Buscar</label>
+                    <input type="text" name="buscar" class="form-control form-control-sm rounded-3" placeholder="Motivo o comprobante..." value="{{ request('buscar') }}">
+                </div>
+                <div class="col-6 col-md-2">
                     <label class="form-label small fw-semibold text-muted mb-1">Fecha Desde</label>
                     <input type="date" name="fecha_desde" class="form-control form-control-sm rounded-3" value="{{ request('fecha_desde', $fechaDesde->format('Y-m-d')) }}">
                 </div>
-                <div class="col-12 col-sm-6 col-md-3">
+                <div class="col-6 col-md-2">
                     <label class="form-label small fw-semibold text-muted mb-1">Fecha Hasta</label>
                     <input type="date" name="fecha_hasta" class="form-control form-control-sm rounded-3" value="{{ request('fecha_hasta', $fechaHasta->format('Y-m-d')) }}">
                 </div>
-                <div class="col-12 col-sm-6 col-md-3">
+                <div class="col-12 col-sm-6 col-md-2">
                     <label class="form-label small fw-semibold text-muted mb-1">Tipo de Movimiento</label>
                     <select name="tipo" class="form-select form-select-sm rounded-3">
                         <option value="">Todos los tipos</option>
@@ -135,7 +139,7 @@
                         <option value="ajuste_egreso" {{ request('tipo') == 'ajuste_egreso' ? 'selected' : '' }}>Ajuste Egreso (-)</option>
                     </select>
                 </div>
-                <div class="col-12 col-md-3 d-flex gap-2">
+                <div class="col-12 col-sm-6 col-md-2 d-flex gap-2">
                     <button type="submit" class="btn btn-primary btn-sm rounded-3 w-100 fw-semibold d-flex align-items-center justify-content-center gap-1">
                         <i class="bi bi-funnel-fill"></i>
                         <span>Filtrar</span>
@@ -180,7 +184,7 @@
                         <tr>
                             <td class="ps-3 ps-md-4 text-dark fw-medium small">
                                 <div>{{ $m->fecha ? $m->fecha->format('d/m/Y') : '-' }}</div>
-                                <div class="text-muted" style="font-size: 0.72rem;">{{ $m->fecha ? $m->fecha->format('H:i') : '' }}</div>
+                                <div class="text-muted" style="font-size: 0.78125rem;">{{ $m->fecha ? $m->fecha->format('H:i') : '' }}</div>
                             </td>
                             <td>
                                 @if($m->tipo === 'apertura_o_reposicion')
@@ -208,7 +212,7 @@
                             <td style="max-width: 320px; white-space: normal;">
                                 <div class="fw-semibold text-dark">{{ $m->motivo }}</div>
                                 @if($m->gasto && $m->gasto->categoria)
-                                    <span class="badge rounded-pill small mt-1" style="background-color: {{ $m->gasto->categoria->color }}15; color: {{ $m->gasto->categoria->color }}; font-size: 0.7rem;">
+                                    <span class="badge rounded-pill mt-1" style="background-color: {{ $m->gasto->categoria->color }}15; color: {{ $m->gasto->categoria->color }}; font-size: 0.78125rem;">
                                         <i class="bi {{ $m->gasto->categoria->icono }} me-1"></i>{{ $m->gasto->categoria->nombre }}
                                     </span>
                                 @endif
@@ -273,26 +277,21 @@
 <!-- ============================================================ -->
 <div class="modal fade" id="modalReposicion" tabindex="-1" aria-labelledby="modalReposicionLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 border-0 shadow">
-            <div class="modal-header border-0 pb-0">
-                <div class="d-flex align-items-center gap-2">
-                    <div class="p-2 bg-success bg-opacity-10 text-success rounded-3">
-                        <i class="bi bi-plus-circle-fill fs-5"></i>
-                    </div>
-                    <h5 class="modal-title fw-bold" id="modalReposicionLabel">Reponer Saldo a Caja Chica</h5>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalReposicionLabel"><i class="bi bi-plus-circle-fill me-2"></i>Reponer Saldo a Caja Chica</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
 
             <form action="{{ route('finanzas.cajachica.reposicion') }}" method="POST">
                 @csrf
-                <div class="modal-body p-4">
+                <div class="modal-body">
                     <div class="row g-3">
                         <div class="col-12">
                             <label class="form-label small fw-semibold text-dark mb-1">Monto a Inyectar ({{ $monedaSimbolo }}) <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light border-end-0 fw-bold">{{ $monedaSimbolo }}</span>
-                                <input type="number" step="0.5" min="0.5" name="monto" class="form-control rounded-end-3" placeholder="0.00" required>
+                                <input type="number" step="0.01" min="0.50" name="monto" class="form-control rounded-end-3" placeholder="0.00" required>
                             </div>
                         </div>
 
@@ -323,9 +322,9 @@
                     </div>
                 </div>
 
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-light rounded-3 px-3" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-success rounded-3 px-4 fw-semibold">
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4">
                         <i class="bi bi-check-lg me-1"></i>Inyectar Saldo
                     </button>
                 </div>
@@ -339,20 +338,15 @@
 <!-- ============================================================ -->
 <div class="modal fade" id="modalGastoCajaChica" tabindex="-1" aria-labelledby="modalGastoCajaChicaLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 border-0 shadow">
-            <div class="modal-header border-0 pb-0">
-                <div class="d-flex align-items-center gap-2">
-                    <div class="p-2 bg-danger bg-opacity-10 text-danger rounded-3">
-                        <i class="bi bi-dash-circle-fill fs-5"></i>
-                    </div>
-                    <h5 class="modal-title fw-bold" id="modalGastoCajaChicaLabel">Pagar Gasto con Caja Chica</h5>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalGastoCajaChicaLabel"><i class="bi bi-dash-circle-fill me-2"></i>Pagar Gasto con Caja Chica</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
 
             <form action="{{ route('finanzas.cajachica.gasto') }}" method="POST">
                 @csrf
-                <div class="modal-body p-4">
+                <div class="modal-body">
                     <div class="alert alert-light border small text-muted d-flex align-items-center gap-2 mb-3">
                         <i class="bi bi-wallet2 text-success fs-5"></i>
                         <div>Saldo disponible en Caja Chica: <strong class="text-success fs-6">{{ $monedaSimbolo }} {{ number_format($saldoActual, 2) }}</strong></div>
@@ -394,9 +388,9 @@
                     </div>
                 </div>
 
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-light rounded-3 px-3" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-danger rounded-3 px-4 fw-semibold">
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4">
                         <i class="bi bi-check-lg me-1"></i>Pagar Gasto
                     </button>
                 </div>
@@ -410,20 +404,15 @@
 <!-- ============================================================ -->
 <div class="modal fade" id="modalAjuste" tabindex="-1" aria-labelledby="modalAjusteLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 border-0 shadow">
-            <div class="modal-header border-0 pb-0">
-                <div class="d-flex align-items-center gap-2">
-                    <div class="p-2 bg-secondary bg-opacity-10 text-secondary rounded-3">
-                        <i class="bi bi-sliders fs-5"></i>
-                    </div>
-                    <h5 class="modal-title fw-bold" id="modalAjusteLabel">Ajuste de Auditoría en Caja Chica</h5>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalAjusteLabel"><i class="bi bi-sliders me-2"></i>Ajuste de Auditoría en Caja Chica</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
 
             <form action="{{ route('finanzas.cajachica.ajuste') }}" method="POST">
                 @csrf
-                <div class="modal-body p-4">
+                <div class="modal-body">
                     <p class="text-muted small mb-3">
                         Utiliza este formulario para corregir discrepancias físicas detectadas en el conteo de Caja Chica. Quedará registrado en la auditoría con tu usuario.
                     </p>
@@ -457,9 +446,9 @@
                     </div>
                 </div>
 
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-light rounded-3 px-3" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary rounded-3 px-4 fw-semibold">
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4">
                         <i class="bi bi-check-lg me-1"></i>Aplicar Ajuste
                     </button>
                 </div>

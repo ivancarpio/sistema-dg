@@ -5,14 +5,33 @@
 @section('content')
 @php
     $esEdicion = $cotizacion !== null;
-    $monedaInicial = old('moneda', $cotizacion->moneda ?? ($monedaPrincipal ?? 'BOB'));
+    $origen = $cotizacionOrigen ?? null;
+    $basePrefill = $cotizacion ?? $origen;
+
+    $monedaInicial = $modalidadPeruActiva
+        ? old('moneda', $basePrefill->moneda ?? ($monedaPrincipal ?? 'BOB'))
+        : 'BOB';
     $simboloInicial = $monedaInicial === 'PEN' ? 'S/' : 'Bs.';
-    $tipoInicial = old('tipo_cotizacion', $cotizacion->tipo_cotizacion ?? 'cliente');
+    $tipoInicial = old('tipo_cotizacion', $basePrefill->tipo_cotizacion ?? 'cliente');
     $tasaDefault = floatval($tipoCambio->tasa_venta ?? 3.60);
-    $tasaInicial = old('tasa_cambio_aplicada', $cotizacion->tasa_cambio_aplicada ?? $tasaDefault);
-    $mostrarEquivInicial = old('mostrar_equivalente', $esEdicion ? ($cotizacion->mostrar_equivalente ? '1' : '0') : '1');
-    $validaHastaInicial = old('valida_hasta', ($cotizacion && $cotizacion->valida_hasta) ? $cotizacion->valida_hasta->format('Y-m-d') : now()->addDays(7)->format('Y-m-d'));
-    $descuentoInicial = old('descuento', $cotizacion->descuento ?? 0);
+    // Si estamos recotizando desde una anterior, pre-cargar el TC vivo de HOY
+    $tasaBaseParaForm = ($origen && !$esEdicion)
+        ? $tasaDefault
+        : ($cotizacion->tasa_cambio_aplicada ?? $tasaDefault);
+    $tasaInicial = old('tasa_cambio_aplicada', $tasaBaseParaForm);
+    $mostrarEquivInicial = $modalidadPeruActiva
+        ? old('mostrar_equivalente', $basePrefill ? ($basePrefill->mostrar_equivalente ? '1' : '0') : '1')
+        : '0';
+    $validaHastaInicial = old('valida_hasta', ($esEdicion && $cotizacion->valida_hasta) ? $cotizacion->valida_hasta->format('Y-m-d') : now()->addDays(7)->format('Y-m-d'));
+
+    $descuentoBase = floatval($basePrefill->descuento ?? 0);
+    if ($origen && !$esEdicion && floatval($origen->tasa_cambio_aplicada ?? 0) > 0 && abs($tasaDefault - floatval($origen->tasa_cambio_aplicada)) >= 0.0001) {
+        $factorDesc = ($origen->moneda === 'BOB')
+            ? ($tasaDefault / floatval($origen->tasa_cambio_aplicada))
+            : (floatval($origen->tasa_cambio_aplicada) / $tasaDefault);
+        $descuentoBase = round($descuentoBase * $factorDesc, 2);
+    }
+    $descuentoInicial = old('descuento', $descuentoBase);
 
     $itemsParaJs = old('items', $itemsIniciales ?? []);
     if (!is_array($itemsParaJs)) {
@@ -36,21 +55,43 @@
             'id'        => $c->id,
             'nombre'    => $c->nombre,
             'telefono'  => $c->telefono ?? '',
-            'ci_nit'    => $c->ci_nit ?? '',
+            'ci_nit'    => $c->numero_documento ?: ($c->ci_nit ?? ''),
             'direccion' => $c->direccion ?? '',
         ];
     })->values();
 @endphp
 
 <style>
+    @media (min-width: 992px) {
+        .main-content {
+            padding: 1rem 1.25rem !important;
+        }
+        .cot-sticky-catalog {
+            position: sticky;
+            top: 10px;
+        }
+        .cot-catalog-card {
+            max-height: calc(100vh - 28px);
+            display: flex;
+            flex-direction: column;
+        }
+        .catalog-scroll {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            min-height: 360px;
+            max-height: calc(100vh - 245px);
+        }
+    }
+    @media (max-width: 991.98px) {
+        .catalog-scroll {
+            max-height: 390px;
+            overflow-y: auto;
+        }
+    }
     .cot-header-card {
         background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);
         border-radius: 14px;
         color: #fff;
-    }
-    .catalog-scroll {
-        max-height: 560px;
-        overflow-y: auto;
     }
     .catalog-scroll::-webkit-scrollbar {
         width: 6px;
@@ -65,13 +106,32 @@
     .fila-catalogo-prod:hover {
         background-color: #f0f9ff !important;
     }
+    .prod-nombre-wrap {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        line-height: 1.25;
+        font-size: 13px;
+    }
+    .btn-agregar-cot {
+        white-space: nowrap !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px;
+        font-size: 12.5px !important;
+        padding: 5px 10px !important;
+        border-radius: 8px !important;
+    }
     .tipo-pill-btn {
         cursor: pointer;
         border: 2px solid #cbd5e1;
         border-radius: 10px;
-        padding: 10px 14px;
+        padding: 10px 12px;
         transition: all 0.15s ease;
         background: #fff;
+        height: 100%;
     }
     .tipo-pill-btn.active-cliente {
         border-color: #0284c7;
@@ -86,12 +146,13 @@
         box-shadow: 0 2px 8px rgba(124, 58, 237, 0.15);
     }
     .cot-table-items th {
-        font-size: 11px;
+        font-size: 12.5px;
         text-transform: uppercase;
         letter-spacing: 0.4px;
         color: #475569;
         background: #f8fafc;
         border-bottom: 2px solid #e2e8f0;
+        white-space: nowrap;
     }
     .cot-table-items td {
         vertical-align: middle;
@@ -113,20 +174,23 @@
     }
 </style>
 
-<div class="container-fluid py-3">
+<div class="container-fluid px-0 px-md-1 py-1">
     <!-- ENCABEZADO -->
-    <div class="cot-header-card p-3 px-4 mb-3 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="cot-header-card p-3 px-3 px-md-4 mb-3 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-                <span class="badge bg-info text-dark fw-bold">{{ $esEdicion ? 'EDICIÓN' : 'NUEVA COTIZACIÓN' }}</span>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="badge bg-info text-dark fw-bold">{{ $esEdicion ? 'EDICIÓN' : ($origen ? 'RECOTIZACIÓN CON TC DE HOY' : 'NUEVA COTIZACIÓN') }}</span>
                 <span class="badge bg-white bg-opacity-25 text-white fw-semibold">{{ $numeroSugerido }}</span>
+                <span class="badge bg-white bg-opacity-25 text-white fw-semibold">
+                    <i class="bi bi-currency-exchange me-1"></i>TC Hoy: 1 S/ = Bs. {{ number_format($tasaDefault, 2) }}
+                </span>
             </div>
             <h4 class="fw-bold mb-0">
                 <i class="bi bi-file-earmark-text-fill me-2"></i>
-                {{ $esEdicion ? 'Editar Cotización ' . $cotizacion->numero_cotizacion : 'Nueva Cotización y Proforma' }}
+                {{ $esEdicion ? 'Editar Cotización ' . $cotizacion->numero_cotizacion : ($origen ? 'Recotizar Proforma (' . $origen->numero_cotizacion . ')' : 'Nueva Cotización y Proforma') }}
             </h4>
-            <div class="small text-white-50 mt-1">
-                Agrega productos de tu catálogo o conceptos libres, cotiza en Soles o Bolivianos y genera de inmediato el PDF o envío por WhatsApp.
+            <div class="small mt-1" style="color: #cbd5e1;">
+                Agrega productos de tu catálogo o conceptos libres, guarda el historial del tipo de cambio del día y genera PDF o WhatsApp al instante.
             </div>
         </div>
         <div class="d-flex flex-wrap gap-2">
@@ -140,6 +204,17 @@
             @endif
         </div>
     </div>
+
+    @if($origen && !$esEdicion)
+        <div class="alert alert-warning border border-warning-subtle shadow-sm rounded-3 py-2.5 px-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="small text-dark">
+                <i class="bi bi-arrow-repeat text-warning-emphasis fs-6 me-1"></i>
+                <strong>Recotización basada en {{ $origen->numero_cotizacion }}</strong>
+                (cotizada el {{ $origen->fecha?->format('d/m/Y H:i') }} con tasa <strong>1 S/ = Bs. {{ number_format(floatval($origen->tasa_cambio_aplicada ?? $tasaDefault), 2) }}</strong>).
+                Los precios han sido ajustados automáticamente a la tasa de hoy (<strong>1 S/ = Bs. {{ number_format($tasaDefault, 2) }}</strong>). Revisa y guarda para crear la nueva cotización conservando la anterior como respaldo.
+            </div>
+        </div>
+    @endif
 
     @if(session('error'))
         <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0 rounded-3" role="alert">
@@ -160,29 +235,29 @@
     @endif
 
     <div class="row g-3 align-items-start">
-        <!-- COLUMNA IZQUIERDA: CATÁLOGO DE PRODUCTOS (RENDERIZADO INMEDIATO) -->
-        <div class="col-lg-5">
-            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-                <div class="card-header bg-white border-bottom py-3">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
+        <!-- COLUMNA IZQUIERDA: CATÁLOGO DE PRODUCTOS (STICKY Y PROPORCIONAL) -->
+        <div class="col-12 col-lg-6 cot-sticky-catalog">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden cot-catalog-card">
+                <div class="card-header bg-white border-bottom py-2.5 px-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                         <h6 class="fw-bold text-dark mb-0">
                             <i class="bi bi-box-seam-fill text-primary me-2"></i>Catálogo de Productos
                             <span class="badge bg-secondary-subtle text-secondary border ms-1" id="badgeTotalCatalogo">{{ count($productos) }}</span>
                         </h6>
-                        <button type="button" class="btn btn-outline-primary btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#modalItemExterno">
-                            <i class="bi bi-plus-lg me-1"></i> + Ítem Libre / Externo
+                        <button type="button" class="btn btn-outline-primary btn-sm fw-bold text-nowrap" data-bs-toggle="modal" data-bs-target="#modalItemExterno">
+                            <i class="bi bi-plus-lg me-1"></i> Ítem Libre / Externo
                         </button>
                     </div>
 
                     <!-- Buscador y Categoría -->
                     <div class="row g-2 mb-2">
-                        <div class="col-7">
+                        <div class="col-12 col-sm-7">
                             <div class="input-group input-group-sm">
                                 <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
                                 <input type="text" id="buscarCatalogo" class="form-control border-start-0" placeholder="Buscar producto, código o marca..." autofocus>
                             </div>
                         </div>
-                        <div class="col-5">
+                        <div class="col-12 col-sm-5">
                             <select id="filtroCategoriaCatalogo" class="form-select form-select-sm">
                                 <option value="">Todas las categorías</option>
                                 @foreach($categorias as $cat)
@@ -193,7 +268,7 @@
                     </div>
 
                     <!-- Tarifa por defecto al agregar -->
-                    <div class="d-flex align-items-center justify-content-between bg-light rounded-3 px-2 py-1 border">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 bg-light rounded-3 px-2.5 py-1.5 border">
                         <span class="small fw-semibold text-muted"><i class="bi bi-tag-fill me-1"></i>Tarifa:</span>
                         <div class="btn-group btn-group-sm" role="group">
                             <input type="radio" class="btn-check" name="tarifa_catalogo" id="tarifaVenta" value="venta" checked>
@@ -210,17 +285,16 @@
                     </div>
                 </div>
 
-                <!-- Tabla de productos del catálogo (visible al 100% desde la primera carga) -->
+                <!-- Tabla de productos del catálogo (4 columnas nítidas, sin cortes ni saltos) -->
                 <div class="card-body p-0 catalog-scroll" id="contenedorCatalogo">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0" id="tablaCatalogoProductos">
                             <thead class="table-light sticky-top small" style="z-index: 2;">
                                 <tr>
-                                    <th class="ps-3" style="width: 18%;">CÓDIGO</th>
-                                    <th>PRODUCTO</th>
-                                    <th class="text-center" style="width: 14%;">STOCK</th>
-                                    <th class="text-end" style="width: 22%;">PRECIO</th>
-                                    <th class="text-center pe-3" style="width: 18%;">ACCIÓN</th>
+                                    <th class="ps-3">PRODUCTO / CÓDIGO</th>
+                                    <th class="text-center" style="width: 62px;">STOCK</th>
+                                    <th class="text-end text-nowrap" style="width: 96px;">PRECIO</th>
+                                    <th class="text-center pe-3 text-nowrap" style="width: 106px;">ACCIÓN</th>
                                 </tr>
                             </thead>
                             <tbody id="tbodyCatalogo">
@@ -252,12 +326,12 @@
                                     data-pventa-sec="{{ $pVentaSec }}"
                                     data-pcliente-sec="{{ $pClienteSec }}">
                                     <td class="ps-3">
-                                        <span class="badge bg-light text-dark border small" style="font-size: 10px;">{{ $p->codigo ?: '—' }}</span>
-                                    </td>
-                                    <td>
-                                        <div class="fw-bold text-dark text-truncate" style="max-width: 190px;" title="{{ $p->nombre }}">{{ $p->nombre }}</div>
-                                        <div class="text-muted" style="font-size: 11px;">
-                                            {{ optional($p->marca)->nombre ?? '' }} • {{ $unidadBase }}
+                                        <div class="fw-bold text-dark prod-nombre-wrap" title="{{ $p->nombre }}">{{ $p->nombre }}</div>
+                                        <div class="d-flex flex-wrap align-items-center gap-1 mt-1" style="font-size: 12.5px;">
+                                            @if($p->codigo)
+                                                <span class="badge bg-light text-dark border px-1.5 py-0" style="font-size: 12.5px;">{{ $p->codigo }}</span>
+                                            @endif
+                                            <span class="text-muted">{{ optional($p->marca)->nombre ?? 'Genérico' }} • <strong>{{ $unidadBase }}</strong></span>
                                         </div>
                                     </td>
                                     <td class="text-center">
@@ -267,18 +341,18 @@
                                             <span class="badge bg-danger-subtle text-danger border border-danger-subtle">0</span>
                                         @endif
                                     </td>
-                                    <td class="text-end">
-                                        <div class="fw-bold text-primary precio-visible-catalogo" data-pventa="{{ $pVentaBase }}" data-pcliente="{{ $pClienteBase }}">
+                                    <td class="text-end text-nowrap">
+                                        <div class="fw-bold text-primary precio-visible-catalogo text-nowrap" style="font-size: 14px;" data-pventa="{{ $pVentaBase }}" data-pcliente="{{ $pClienteBase }}">
                                             <span class="lbl-simbolo-moneda">{{ $simboloInicial }}</span> <span class="val-num-catalogo">{{ number_format($pVentaBase, 2) }}</span>
                                         </div>
-                                        <small class="text-muted tarifa-lbl-catalogo" style="font-size: 10px;">P. Venta</small>
+                                        <small class="text-muted tarifa-lbl-catalogo d-block" style="font-size: 12.5px;">P. Venta</small>
                                     </td>
-                                    <td class="text-center pe-3">
-                                        <button type="button" class="btn btn-sm btn-primary fw-bold px-2 py-1" onclick="agregarProductoDesdeFila(this, false)">
-                                            <i class="bi bi-plus-lg"></i> Agregar
+                                    <td class="text-center pe-3 text-nowrap">
+                                        <button type="button" class="btn btn-sm btn-primary fw-bold btn-agregar-cot" onclick="agregarProductoDesdeFila(this, false)">
+                                            <i class="bi bi-plus-lg"></i><span>Agregar</span>
                                         </button>
                                         @if($tieneSec && $unidadSec)
-                                            <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold mt-1 py-0 px-1 d-block w-100" style="font-size: 10px;" onclick="agregarProductoDesdeFila(this, true)" title="Agregar por {{ $unidadSec }}">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold mt-1 py-0 px-1.5 d-block w-100 text-truncate" style="font-size: 12.5px;" onclick="agregarProductoDesdeFila(this, true)" title="Agregar por {{ $unidadSec }}">
                                                 + {{ $unidadSec }}
                                             </button>
                                         @endif
@@ -286,7 +360,7 @@
                                 </tr>
                                 @empty
                                 <tr>
-                                    <td colspan="5" class="text-center py-4 text-muted">
+                                    <td colspan="4" class="text-center py-4 text-muted">
                                         No hay productos registrados en el inventario.
                                     </td>
                                 </tr>
@@ -303,17 +377,18 @@
         </div>
 
         <!-- COLUMNA DERECHA: FORMULARIO Y DETALLE DE LA COTIZACIÓN -->
-        <div class="col-lg-7">
+        <div class="col-12 col-lg-6">
             <form id="formCotizacion" method="POST" action="{{ $esEdicion ? route('cotizaciones.update', $cotizacion->id) : route('cotizaciones.store') }}">
                 @csrf
                 @if($esEdicion)
                     @method('PUT')
                 @endif
                 <input type="hidden" name="accion_post" id="accionPostInput" value="guardar">
-                <input type="hidden" name="id_cliente" id="idClienteInput" value="{{ old('id_cliente', $cotizacion->id_cliente ?? '') }}">
+                <input type="hidden" name="id_cliente" id="idClienteInput" value="{{ old('id_cliente', $basePrefill->id_cliente ?? '') }}">
+                <input type="hidden" name="cotizacion_origen_id" value="{{ old('cotizacion_origen_id', $origen->id ?? ($cotizacion->cotizacion_origen_id ?? '')) }}">
 
                 <div class="card border-0 shadow-sm rounded-4 mb-3">
-                    <div class="card-body p-3 p-md-4">
+                    <div class="card-body p-3">
                         <!-- SECCIÓN 1: TIPO DE COTIZACIÓN -->
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                             <h6 class="fw-bold text-dark mb-0">
@@ -322,30 +397,30 @@
                             <div class="d-flex align-items-center gap-2">
                                 <label class="small text-muted fw-semibold mb-0">N° Cotización:</label>
                                 <input type="text" name="numero_cotizacion" class="form-control form-control-sm fw-bold text-primary text-center"
-                                       style="width: 140px;" value="{{ old('numero_cotizacion', $numeroSugerido) }}"
+                                       style="width: 135px;" value="{{ old('numero_cotizacion', $numeroSugerido) }}"
                                        {{ $esEdicion ? 'readonly' : '' }}>
                             </div>
                         </div>
 
                         <div class="row g-2 mb-3">
-                            <div class="col-6">
+                            <div class="col-12 col-sm-6">
                                 <div class="tipo-pill-btn {{ $tipoInicial === 'cliente' ? 'active-cliente' : '' }}" id="pillTipoCliente" onclick="seleccionarTipoCotizacion('cliente')">
                                     <div class="d-flex align-items-center gap-2">
                                         <i class="bi bi-person-fill fs-4 text-primary"></i>
                                         <div>
                                             <div class="fw-bold small">Para un Cliente</div>
-                                            <div class="text-muted" style="font-size: 11px;">Cliente final, obra o frecuente</div>
+                                            <div class="text-muted" style="font-size: 12.5px;">Cliente final, obra o frecuente</div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-6">
+                            <div class="col-12 col-sm-6">
                                 <div class="tipo-pill-btn {{ $tipoInicial === 'tienda_externa' ? 'active-tienda' : '' }}" id="pillTipoTienda" onclick="seleccionarTipoCotizacion('tienda_externa')">
                                     <div class="d-flex align-items-center gap-2">
                                         <i class="bi bi-shop-window fs-4" style="color: #7c3aed;"></i>
                                         <div>
                                             <div class="fw-bold small">Tienda Externa / Ferretería</div>
-                                            <div class="text-muted" style="font-size: 11px;">Cotización comercial o proveedor</div>
+                                            <div class="text-muted" style="font-size: 12.5px;">Cotización comercial o proveedor</div>
                                         </div>
                                     </div>
                                 </div>
@@ -356,20 +431,20 @@
                         <!-- Selector rápido de clientes / ferreterías registrados -->
                         <div class="bg-light border rounded-3 p-2.5 mb-3">
                             <div class="row g-2 align-items-center">
-                                <div class="col-md-8">
+                                <div class="col-12 col-sm-8">
                                     <label class="form-label small fw-bold text-muted mb-1">
-                                        <i class="bi bi-people-fill text-primary me-1"></i>Autocompletar con Cliente / Ferretería Registrada:
+                                        <i class="bi bi-people-fill text-primary me-1"></i>Autocompletar con Cliente Registrado:
                                     </label>
                                     <select id="selectorClienteRegistrado" class="form-select form-select-sm">
-                                        <option value="">-- Seleccionar cliente para autocompletar WhatsApp y datos --</option>
+                                        <option value="">-- Seleccionar cliente para autocompletar datos --</option>
                                         @foreach($clientes as $cli)
-                                            <option value="{{ $cli->id }}" {{ old('id_cliente', $cotizacion->id_cliente ?? '') == $cli->id ? 'selected' : '' }}>
+                                            <option value="{{ $cli->id }}" {{ old('id_cliente', $basePrefill->id_cliente ?? '') == $cli->id ? 'selected' : '' }}>
                                                 {{ $cli->nombre }} {{ $cli->telefono ? '— Tel: ' . $cli->telefono : '' }} {{ $cli->ci_nit ? '(NIT: ' . $cli->ci_nit . ')' : '' }}
                                             </option>
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-12 col-sm-4">
                                     <label class="form-label small fw-bold text-muted mb-1">Válida Hasta</label>
                                     <input type="date" name="valida_hasta" class="form-control form-control-sm" value="{{ $validaHastaInicial }}">
                                 </div>
@@ -378,73 +453,89 @@
 
                         <!-- Campos del destinatario -->
                         <div class="row g-2">
-                            <div class="col-md-6">
+                            <div class="col-12 col-sm-6">
                                 <label class="form-label small fw-bold mb-1" id="lblDestinatarioNombre">
                                     {{ $tipoInicial === 'tienda_externa' ? 'Contacto / Encargado de Tienda *' : 'Nombre del Cliente *' }}
                                 </label>
                                 <input type="text" name="destinatario_nombre" id="destinatarioNombre" class="form-control form-control-sm"
-                                       placeholder="Ej. Juan Pérez" value="{{ old('destinatario_nombre', $cotizacion->destinatario_nombre ?? '') }}" required>
+                                       placeholder="Ej. Juan Pérez" value="{{ old('destinatario_nombre', $basePrefill->destinatario_nombre ?? '') }}" required>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-12 col-sm-6">
                                 <label class="form-label small fw-bold mb-1" id="lblDestinatarioEmpresa">
                                     {{ $tipoInicial === 'tienda_externa' ? 'Nombre de la Tienda Externa / Ferretería' : 'Empresa / Proyecto / Ferretería (Opcional)' }}
                                 </label>
                                 <input type="text" name="destinatario_empresa" id="destinatarioEmpresa" class="form-control form-control-sm"
-                                       placeholder="Ej. Ferretería Central S.R.L." value="{{ old('destinatario_empresa', $cotizacion->destinatario_empresa ?? '') }}">
+                                       placeholder="Ej. Ferretería Central S.R.L." value="{{ old('destinatario_empresa', $basePrefill->destinatario_empresa ?? '') }}">
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-12 col-sm-4">
                                 <label class="form-label small fw-bold mb-1">
                                     <i class="bi bi-whatsapp text-success me-1"></i>WhatsApp / Teléfono
                                 </label>
                                 <input type="text" name="destinatario_telefono" id="destinatarioTelefono" class="form-control form-control-sm"
-                                       placeholder="Ej. 987654321 ó 78003571" value="{{ old('destinatario_telefono', $cotizacion->destinatario_telefono ?? '') }}">
+                                       placeholder="Ej. 987654321 ó 78003571" value="{{ old('destinatario_telefono', $basePrefill->destinatario_telefono ?? '') }}">
                             </div>
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold mb-1">NIT / RUC / CI</label>
+                            <div class="col-6 col-sm-4">
+                                <label class="form-label small fw-bold mb-1">{{ $modalidadPeruActiva ? 'NIT / RUC / CI' : 'NIT / CI' }}</label>
                                 <input type="text" name="destinatario_nit" id="destinatarioNit" class="form-control form-control-sm"
-                                       placeholder="Documento o RUC" value="{{ old('destinatario_nit', $cotizacion->destinatario_nit ?? '') }}">
+                                       placeholder="{{ $modalidadPeruActiva ? 'Documento o RUC' : 'NIT o Carnet' }}" value="{{ old('destinatario_nit', $basePrefill->destinatario_nit ?? '') }}">
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-6 col-sm-4">
                                 <label class="form-label small fw-bold mb-1">Dirección / Ciudad</label>
                                 <input type="text" name="destinatario_direccion" id="destinatarioDireccion" class="form-control form-control-sm"
-                                       placeholder="Dirección de entrega" value="{{ old('destinatario_direccion', $cotizacion->destinatario_direccion ?? '') }}">
+                                       placeholder="Dirección de entrega" value="{{ old('destinatario_direccion', $basePrefill->destinatario_direccion ?? '') }}">
                             </div>
                         </div>
 
+                        @if($modalidadPeruActiva)
                         <hr class="my-3">
 
-                        <!-- SECCIÓN 2: MONEDA Y CONVERSIÓN -->
-                        <div class="row g-2 align-items-center bg-light border rounded-3 p-2">
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold mb-1 text-dark">
-                                    <i class="bi bi-currency-exchange text-primary me-1"></i>Moneda de la Cotización
-                                </label>
-                                <select name="moneda" id="selectMonedaCotizacion" class="form-select form-select-sm fw-bold">
-                                    <option value="BOB" {{ $monedaInicial === 'BOB' ? 'selected' : '' }}>🇧🇴 Bolivianos (Bs.)</option>
-                                    <option value="PEN" {{ $monedaInicial === 'PEN' ? 'selected' : '' }}>🇵🇪 Soles Peruanos (S/)</option>
-                                </select>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold mb-1 text-dark">
-                                    Tasa Ref. Ragnar (1 S/ = Bs.)
-                                </label>
-                                <div class="input-group input-group-sm">
-                                    <span class="input-group-text">Bs.</span>
-                                    <input type="number" step="0.0001" min="0.01" name="tasa_cambio_aplicada" id="inputTasaCambio"
-                                           class="form-control fw-bold" value="{{ number_format(floatval($tasaInicial), 2, '.', '') }}">
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-check form-switch mt-3 pt-1">
-                                    <input type="hidden" name="mostrar_equivalente" value="0">
-                                    <input class="form-check-input" type="checkbox" role="switch" name="mostrar_equivalente" id="chkMostrarEquivalente" value="1"
-                                           {{ $mostrarEquivInicial == '1' ? 'checked' : '' }}>
-                                    <label class="form-check-label small fw-semibold" for="chkMostrarEquivalente">
-                                        Mostrar equivalente en PDF y WA
+                        <!-- SECCIÓN 2: MONEDA, TIPO DE CAMBIO E HISTORIAL -->
+                        <div class="bg-light border rounded-3 p-2.5">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-12 col-sm-4">
+                                    <label class="form-label small fw-bold mb-1 text-dark">
+                                        <i class="bi bi-currency-exchange text-primary me-1"></i>Moneda Cotización
                                     </label>
+                                    <select name="moneda" id="selectMonedaCotizacion" class="form-select form-select-sm fw-bold">
+                                        <option value="BOB" {{ $monedaInicial === 'BOB' ? 'selected' : '' }}>🇧🇴 Bolivianos (Bs.)</option>
+                                        <option value="PEN" {{ $monedaInicial === 'PEN' ? 'selected' : '' }}>🇵🇪 Soles Peruanos (S/)</option>
+                                    </select>
                                 </div>
+                                <div class="col-12 col-sm-5">
+                                    <label class="form-label small fw-bold mb-1 text-dark d-flex justify-content-between align-items-center">
+                                        <span>Tasa Ref. (1 S/ = Bs.)</span>
+                                        <button type="button" class="btn btn-link p-0 text-decoration-none fw-bold" style="font-size: 12.5px;"
+                                                onclick="usarTcHoyForm({{ number_format($tasaDefault, 4, '.', '') }})" title="Aplicar tipo de cambio vigente hoy">
+                                            TC Hoy: {{ number_format($tasaDefault, 2) }}
+                                        </button>
+                                    </label>
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text">Bs.</span>
+                                        <input type="number" step="0.0001" min="0.01" name="tasa_cambio_aplicada" id="inputTasaCambio"
+                                               class="form-control fw-bold" value="{{ number_format(floatval($tasaInicial), 2, '.', '') }}">
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-3">
+                                    <div class="form-check form-switch mb-1">
+                                        <input type="hidden" name="mostrar_equivalente" value="0">
+                                        <input class="form-check-input" type="checkbox" role="switch" name="mostrar_equivalente" id="chkMostrarEquivalente" value="1"
+                                               {{ $mostrarEquivInicial == '1' ? 'checked' : '' }}>
+                                        <label class="form-check-label small fw-semibold" for="chkMostrarEquivalente">
+                                            Ver equiv.
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="small text-muted mt-1.5 d-flex align-items-center gap-1" style="font-size: 12.5px;">
+                                <i class="bi bi-clock-history text-primary"></i>
+                                <span>El tipo de cambio del día quedará guardado en el respaldo histórico para comparar subidas/bajadas a futuro.</span>
                             </div>
                         </div>
+                        @else
+                        <input type="hidden" name="moneda" id="selectMonedaCotizacion" value="BOB">
+                        <input type="hidden" name="tasa_cambio_aplicada" id="inputTasaCambio" value="{{ number_format(floatval($tasaInicial), 4, '.', '') }}">
+                        <input type="hidden" name="mostrar_equivalente" value="0">
+                        @endif
                     </div>
                 </div>
 
@@ -494,10 +585,10 @@
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold mb-1">Condiciones Comerciales y Validez</label>
                                 <textarea name="condiciones" id="inputCondiciones" rows="3" class="form-control form-control-sm mb-2"
-                                          placeholder="Ej. Precios válidos por 7 días. Sujeto a disponibilidad de stock.">{{ old('condiciones', $cotizacion->condiciones ?? 'Precios vigentes hasta la fecha indicada. Sujeto a disponibilidad de stock.') }}</textarea>
+                                          placeholder="Ej. Precios válidos por 7 días. Sujeto a disponibilidad de stock.">{{ old('condiciones', $basePrefill->condiciones ?? 'Precios vigentes hasta la fecha indicada. Sujeto a disponibilidad de stock.') }}</textarea>
                                 <label class="form-label small fw-bold mb-1">Observaciones para el Cliente o Internas</label>
                                 <textarea name="observaciones" rows="2" class="form-control form-control-sm"
-                                          placeholder="Notas adicionales, tiempo de entrega, datos bancarios...">{{ old('observaciones', $cotizacion->observaciones ?? '') }}</textarea>
+                                          placeholder="Notas adicionales, tiempo de entrega, datos bancarios...">{{ old('observaciones', $basePrefill->observaciones ?? '') }}</textarea>
                             </div>
 
                             <div class="col-md-6">
@@ -520,10 +611,12 @@
                                             <span class="fw-extrabold text-primary fs-6">TOTAL COTIZADO</span>
                                             <span class="fw-extrabold text-primary fs-4" id="lblTotalCot">{{ $simboloInicial }} 0.00</span>
                                         </div>
+                                        @if($modalidadPeruActiva)
                                         <div class="d-flex justify-content-between align-items-center mt-1 small text-secondary" id="boxEquivalenteLive">
                                             <span>Equivalente ref.:</span>
                                             <strong id="lblEquivalenteCot" class="text-dark"></strong>
                                         </div>
+                                        @endif
                                     </div>
 
                                     <!-- BOTÓN DE GUARDADO PRINCIPAL CLARO Y DIRECTO -->
@@ -549,14 +642,14 @@
 <!-- MODAL: AGREGAR ÍTEM EXTERNO O PERSONALIZADO -->
 <div class="modal fade" id="modalItemExterno" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg rounded-4">
-            <div class="modal-header border-0 bg-primary text-white rounded-top-4">
-                <h6 class="modal-title fw-bold mb-0">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
                     <i class="bi bi-plus-square-dotted me-2"></i>Agregar Producto Externo o Concepto Libre
-                </h6>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
-            <div class="modal-body p-4">
+            <div class="modal-body">
                 <p class="small text-muted mb-3">
                     Útil para cotizar productos de terceros, servicios, fletes o artículos que no están en tu inventario.
                 </p>
@@ -585,8 +678,8 @@
                     </div>
                 </div>
             </div>
-            <div class="modal-footer border-0 bg-light rounded-bottom-4">
-                <button type="button" class="btn btn-light fw-semibold" data-bs-dismiss="modal">Cancelar</button>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
                 <button type="button" class="btn btn-primary fw-bold px-4" onclick="agregarItemExterno()">
                     <i class="bi bi-plus-circle me-1"></i> Agregar a Cotización
                 </button>
@@ -759,15 +852,8 @@
 
         renderizarItems();
 
-        if (typeof Swal !== 'undefined') {
-            Swal.fire({
-                toast: true,
-                position: 'top-end',
-                icon: 'success',
-                title: `Agregado: ${nombre}`,
-                showConfirmButton: false,
-                timer: 1200
-            });
+        if (typeof window.mostrarAlertaFlotante === 'function') {
+            window.mostrarAlertaFlotante(`Agregado: ${nombre}`, 'success', 1500);
         }
     }
 
@@ -779,11 +865,19 @@
         const precio = parseFloat(document.getElementById('extPrecio').value) || 0;
 
         if (!nombre) {
-            Swal.fire({ icon: 'warning', title: 'Falta descripción', text: 'Ingresa el nombre del producto o concepto.' });
+            if (typeof window.mostrarAlertaFlotante === 'function') {
+                window.mostrarAlertaFlotante('Ingresa el nombre del producto o concepto.', 'warning', 4000);
+            } else {
+                alert('Ingresa el nombre del producto o concepto.');
+            }
             return;
         }
         if (cantidad <= 0) {
-            Swal.fire({ icon: 'warning', title: 'Cantidad inválida', text: 'La cantidad debe ser mayor a 0.' });
+            if (typeof window.mostrarAlertaFlotante === 'function') {
+                window.mostrarAlertaFlotante('La cantidad debe ser mayor a 0.', 'warning', 4000);
+            } else {
+                alert('La cantidad debe ser mayor a 0.');
+            }
             return;
         }
 
@@ -881,8 +975,8 @@
                         <input type="hidden" name="items[${idx}][codigo]" value="${escHtml(it.codigo)}">
                         <input type="hidden" name="items[${idx}][es_externo]" value="${it.es_externo ? 1 : 0}">
                         <div class="d-flex align-items-center gap-1 mb-1">
-                            ${it.codigo ? `<span class="badge bg-light text-dark border" style="font-size:10px;">${escHtml(it.codigo)}</span>` : ''}
-                            ${it.es_externo ? `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" style="font-size:10px;">Externo</span>` : ''}
+                            ${it.codigo ? `<span class="badge bg-light text-dark border" style="font-size:12.5px;">${escHtml(it.codigo)}</span>` : ''}
+                            ${it.es_externo ? `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" style="font-size:12.5px;">Externo</span>` : ''}
                         </div>
                         <input type="text" name="items[${idx}][nombre]" class="form-control form-control-sm fw-semibold"
                                value="${escHtml(it.nombre)}" onchange="actualizarCampoItem(${idx}, 'nombre', this.value)" required>
@@ -938,13 +1032,22 @@
 
         const equivBox = document.getElementById('boxEquivalenteLive');
         const equivLbl = document.getElementById('lblEquivalenteCot');
-        if (document.getElementById('chkMostrarEquivalente').checked && tasa > 0) {
+        const chkEquiv = document.getElementById('chkMostrarEquivalente');
+        if (equivBox && equivLbl && chkEquiv && chkEquiv.checked && tasa > 0) {
             const equiv = mon === 'PEN' ? (total * tasa) : (total / tasa);
             equivLbl.textContent = `${simboloOpuesto()} ${equiv.toFixed(2)} (1 S/ = Bs. ${tasa.toFixed(2)})`;
             equivBox.classList.remove('d-none');
-        } else {
+        } else if (equivBox) {
             equivBox.classList.add('d-none');
         }
+    }
+
+    function usarTcHoyForm(tasa) {
+        const input = document.getElementById('inputTasaCambio');
+        if (!input) return;
+        input.value = Number(tasa).toFixed(4);
+        actualizarPreciosCatalogo();
+        recalcularTotales();
     }
 
     function seleccionarTipoCotizacion(tipo) {
@@ -971,20 +1074,20 @@
     function guardarCotizacionDirecta() {
         const nombre = document.getElementById('destinatarioNombre').value.trim();
         if (!nombre) {
-            Swal.fire({
-                icon: 'warning',
-                title: 'Falta Destinatario',
-                text: 'Ingresa el nombre del cliente o contacto de la tienda.'
-            });
+            if (typeof window.mostrarAlertaFlotante === 'function') {
+                window.mostrarAlertaFlotante('Ingresa el nombre del cliente o contacto de la tienda.', 'warning', 4500);
+            } else {
+                alert('Ingresa el nombre del cliente o contacto de la tienda.');
+            }
             document.getElementById('destinatarioNombre').focus();
             return;
         }
         if (itemsCotizacion.length === 0) {
-            Swal.fire({
-                icon: 'warning',
-                title: 'Cotización Vacía',
-                text: 'Agrega al menos un producto del catálogo o un ítem libre antes de guardar.'
-            });
+            if (typeof window.mostrarAlertaFlotante === 'function') {
+                window.mostrarAlertaFlotante('Agrega al menos un producto del catálogo o un ítem libre antes de guardar.', 'warning', 4500);
+            } else {
+                alert('Agrega al menos un producto del catálogo o un ítem libre antes de guardar.');
+            }
             return;
         }
 
@@ -1019,6 +1122,7 @@
         if (chkEquiv) chkEquiv.addEventListener('change', recalcularTotales);
 
         const selCli = document.getElementById('selectorClienteRegistrado');
+        const destNomInput = document.getElementById('destinatarioNombre');
         if (selCli) {
             selCli.addEventListener('change', function () {
                 const idSel = parseInt(this.value);
@@ -1026,10 +1130,22 @@
                 if (!idSel) return;
                 const cli = CLIENTES_LISTA.find(c => c.id === idSel);
                 if (!cli) return;
-                document.getElementById('destinatarioNombre').value = cli.nombre || '';
+                if (destNomInput) destNomInput.value = cli.nombre || '';
                 document.getElementById('destinatarioTelefono').value = cli.telefono || '';
                 document.getElementById('destinatarioNit').value = cli.ci_nit || '';
                 document.getElementById('destinatarioDireccion').value = cli.direccion || '';
+            });
+        }
+        if (destNomInput) {
+            destNomInput.addEventListener('input', function () {
+                const idAct = document.getElementById('idClienteInput')?.value;
+                if (idAct) {
+                    const cli = CLIENTES_LISTA.find(c => String(c.id) === String(idAct));
+                    if (!cli || this.value.trim().toLowerCase() !== (cli.nombre || '').trim().toLowerCase()) {
+                        document.getElementById('idClienteInput').value = '';
+                        if (selCli) selCli.value = '';
+                    }
+                }
             });
         }
 
@@ -1044,23 +1160,29 @@
 
                 if (itemsCotizacion.length > 0 && monOrig !== monNueva) {
                     const tasa = tasaCambioActual();
-                    Swal.fire({
-                        title: `Moneda cambiada a ${monNueva === 'PEN' ? 'Soles (S/)' : 'Bolivianos (Bs.)'}`,
-                        text: `¿Deseas convertir automáticamente los precios de los ${itemsCotizacion.length} ítem(s) usando la tasa 1 S/ = Bs. ${tasa.toFixed(2)}?`,
-                        icon: 'question',
-                        showCancelButton: true,
-                        confirmButtonText: 'Sí, convertir',
-                        cancelButtonText: 'No, mantener números'
-                    }).then(res => {
-                        if (res.isConfirmed) {
-                            const factor = (monOrig === 'PEN' && monNueva === 'BOB') ? tasa : (1 / tasa);
-                            itemsCotizacion = itemsCotizacion.map(it => ({
-                                ...it,
-                                precio_unitario: Math.round((parseFloat(it.precio_unitario) || 0) * factor * 100) / 100
-                            }));
-                        }
+                    const convertirConfirmado = () => {
+                        const factor = (monOrig === 'PEN' && monNueva === 'BOB') ? tasa : (1 / tasa);
+                        itemsCotizacion = itemsCotizacion.map(it => ({
+                            ...it,
+                            precio_unitario: Math.round((parseFloat(it.precio_unitario) || 0) * factor * 100) / 100
+                        }));
+                    };
+                    if (typeof window.mostrarModalConfirmacion === 'function') {
+                        window.mostrarModalConfirmacion({
+                            title: `Moneda cambiada a ${monNueva === 'PEN' ? 'Soles (S/)' : 'Bolivianos (Bs.)'}`,
+                            text: `¿Deseas convertir automáticamente los precios de los ${itemsCotizacion.length} ítem(s) usando la tasa 1 S/ = Bs. ${tasa.toFixed(4)}?`,
+                            confirmText: 'Sí, convertir',
+                            cancelText: 'No, mantener números'
+                        }).then(ok => {
+                            if (ok) convertirConfirmado();
+                            renderizarItems();
+                        });
+                    } else if (confirm(`¿Convertir precios de ${itemsCotizacion.length} ítem(s) con tasa 1 S/ = Bs. ${tasa.toFixed(4)}?`)) {
+                        convertirConfirmado();
                         renderizarItems();
-                    });
+                    } else {
+                        renderizarItems();
+                    }
                 } else {
                     renderizarItems();
                 }

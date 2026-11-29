@@ -23,8 +23,10 @@ class ConfiguracionController extends Controller
         $productos = Producto::with('categoria')->orderBy('nombre', 'asc')->get();
         
         $configuraciones = Configuracion::all()->pluck('valor', 'clave')->toArray();
+        $configFiscal = \App\Models\ConfiguracionFiscal::datos();
+        $seriesComprobantes = \App\Models\SerieComprobante::orderBy('tipo_documento')->get();
 
-        return view('configuracion.index', compact('marcas', 'unidades', 'categorias', 'configuraciones', 'productos'));
+        return view('configuracion.index', compact('marcas', 'unidades', 'categorias', 'configuraciones', 'productos', 'configFiscal', 'seriesComprobantes'));
     }
 
     // ==========================================
@@ -67,12 +69,15 @@ class ConfiguracionController extends Controller
     }
     public function storeCategoria(Request $request)
     {
+        $request->merge(['nombre' => trim(strtoupper((string) $request->nombre))]);
         $request->validate([
-            'nombre' => 'required|string|max:100',
+            'nombre' => 'required|string|max:100|unique:categorias,nombre',
+        ], [
+            'nombre.unique' => 'Ya existe una categoría registrada con ese nombre.',
         ]);
 
         $categoria = new Categoria();
-        $categoria->nombre = trim(strtoupper($request->nombre));
+        $categoria->nombre = $request->nombre;
         $categoria->descripcion = $request->descripcion ?? null;
         $categoria->save();
 
@@ -81,12 +86,15 @@ class ConfiguracionController extends Controller
 
     public function updateCategoria(Request $request, $id)
     {
+        $request->merge(['nombre' => trim(strtoupper((string) $request->nombre))]);
         $request->validate([
-            'nombre' => 'required|string|max:100',
+            'nombre' => 'required|string|max:100|unique:categorias,nombre,' . $id,
+        ], [
+            'nombre.unique' => 'Ya existe otra categoría con ese nombre.',
         ]);
 
         $categoria = Categoria::findOrFail($id);
-        $categoria->nombre = trim(strtoupper($request->nombre));
+        $categoria->nombre = $request->nombre;
         if ($request->has('descripcion')) {
             $categoria->descripcion = $request->descripcion;
         }
@@ -117,12 +125,15 @@ class ConfiguracionController extends Controller
     // ==========================================
     public function storeMarca(Request $request)
     {
+        $request->merge(['nombre' => trim(strtoupper((string) $request->nombre))]);
         $request->validate([
-            'nombre' => 'required|string|max:100',
+            'nombre' => 'required|string|max:100|unique:marcas,nombre',
+        ], [
+            'nombre.unique' => 'Ya existe una marca registrada con ese nombre.',
         ]);
 
         $marca = new Marca();
-        $marca->nombre = trim(strtoupper($request->nombre));
+        $marca->nombre = $request->nombre;
         $marca->save();
 
         return back()->with('success', "Marca '{$marca->nombre}' agregada exitosamente.");
@@ -130,12 +141,15 @@ class ConfiguracionController extends Controller
 
     public function updateMarca(Request $request, $id)
     {
+        $request->merge(['nombre' => trim(strtoupper((string) $request->nombre))]);
         $request->validate([
-            'nombre' => 'required|string|max:100',
+            'nombre' => 'required|string|max:100|unique:marcas,nombre,' . $id,
+        ], [
+            'nombre.unique' => 'Ya existe otra marca registrada con ese nombre.',
         ]);
 
         $marca = Marca::findOrFail($id);
-        $marca->nombre = trim(strtoupper($request->nombre));
+        $marca->nombre = $request->nombre;
         $marca->save();
 
         return back()->with('success', "Marca '{$marca->nombre}' actualizada exitosamente.");
@@ -163,12 +177,15 @@ class ConfiguracionController extends Controller
     // ==========================================
     public function storeUnidad(Request $request)
     {
+        $request->merge(['nombre' => trim((string) $request->nombre)]);
         $request->validate([
-            'nombre' => 'required|string|max:100',
+            'nombre' => 'required|string|max:100|unique:unidades,nombre',
+        ], [
+            'nombre.unique' => 'Ya existe una unidad de medida con ese nombre.',
         ]);
 
         $unidad = new Unidad();
-        $unidad->nombre = trim($request->nombre);
+        $unidad->nombre = $request->nombre;
         $unidad->save();
 
         return back()->with('success', "Unidad de medida '{$unidad->nombre}' agregada exitosamente.");
@@ -176,12 +193,15 @@ class ConfiguracionController extends Controller
 
     public function updateUnidad(Request $request, $id)
     {
+        $request->merge(['nombre' => trim((string) $request->nombre)]);
         $request->validate([
-            'nombre' => 'required|string|max:100',
+            'nombre' => 'required|string|max:100|unique:unidades,nombre,' . $id,
+        ], [
+            'nombre.unique' => 'Ya existe otra unidad de medida con ese nombre.',
         ]);
 
         $unidad = Unidad::findOrFail($id);
-        $unidad->nombre = trim($request->nombre);
+        $unidad->nombre = $request->nombre;
         $unidad->save();
 
         return back()->with('success', "Unidad de medida '{$unidad->nombre}' actualizada exitosamente.");
@@ -190,11 +210,13 @@ class ConfiguracionController extends Controller
     public function destroyUnidad($id)
     {
         $unidad = Unidad::findOrFail($id);
-        $conteo = Producto::where('id_unidad', $id)->count();
+        $conteo = Producto::where('id_unidad', $id)
+            ->orWhere('id_unidad_secundaria', $id)
+            ->count();
 
         if ($conteo > 0) {
             return back()->withErrors([
-                "No se puede eliminar la unidad '{$unidad->nombre}' porque está asignada a {$conteo} producto(s)."
+                "No se puede eliminar la unidad '{$unidad->nombre}' porque está asignada (como principal o secundaria) a {$conteo} producto(s)."
             ]);
         }
 
@@ -215,7 +237,8 @@ class ConfiguracionController extends Controller
 
         // Configuración de País y Moneda Base
         if ($request->has('pais_operacion')) {
-            $this->aplicarPaisMoneda($request->input('pais_operacion'));
+            $paisSolicitado = Configuracion::modalidadPeruActiva() ? $request->input('pais_operacion') : 'BO';
+            $this->aplicarPaisMoneda($paisSolicitado);
         }
 
         // Datos del negocio
@@ -237,6 +260,27 @@ class ConfiguracionController extends Controller
         if ($request->has('stock_minimo_defecto')) {
             Configuracion::set('stock_minimo_defecto', $request->input('stock_minimo_defecto', '5'));
         }
+
+        // Mantener sincronizados nombre, dirección y teléfono en configuracion_fiscal
+        try {
+            $cf = \App\Models\ConfiguracionFiscal::first();
+            if ($cf) {
+                if ($request->filled('nombre_empresa')) {
+                    $cf->nombre_comercial = trim($request->input('nombre_empresa'));
+                    if (str_contains((string)$cf->razon_social, 'GUADALUPE')) {
+                        $cf->razon_social = strtoupper(trim($request->input('nombre_empresa')));
+                    }
+                }
+                if ($request->has('direccion_empresa') && trim((string)$request->input('direccion_empresa')) !== '') {
+                    $cf->direccion_fiscal = trim($request->input('direccion_empresa'));
+                }
+                if ($request->has('telefono_empresa') && trim((string)$request->input('telefono_empresa')) !== '') {
+                    $cf->telefono = trim($request->input('telefono_empresa'));
+                }
+                $cf->save();
+                \App\Models\ConfiguracionFiscal::limpiarCache();
+            }
+        } catch (\Throwable $e) {}
 
         return back()->with('success', 'Ajustes del sistema actualizados con éxito.');
     }
@@ -260,6 +304,17 @@ class ConfiguracionController extends Controller
             Configuracion::set('moneda_secundaria', 'PEN', 'Código ISO moneda secundaria');
             Configuracion::set('moneda_secundaria_simbolo', 'S/', 'Símbolo moneda secundaria');
         }
+
+        // Mantener sincronizada la tabla configuracion_fiscal con la moneda activa del negocio
+        try {
+            $cf = \App\Models\ConfiguracionFiscal::first();
+            if ($cf) {
+                $cf->moneda_simbolo = $pais === 'PE' ? 'S/' : 'Bs.';
+                $cf->moneda_codigo  = $pais === 'PE' ? 'PEN' : 'BOB';
+                $cf->save();
+                \App\Models\ConfiguracionFiscal::limpiarCache();
+            }
+        } catch (\Throwable $e) {}
     }
 
     /**
@@ -279,6 +334,14 @@ class ConfiguracionController extends Controller
         ]);
 
         $pais = $request->input('pais_operacion');
+        if ($pais === 'PE' && !Configuracion::modalidadPeruActiva()) {
+            $msg = 'Para operar en Soles (Perú) primero debes habilitar la modalidad de Perú en Configuración.';
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 403);
+            }
+            return back()->with('error', $msg);
+        }
+
         $this->aplicarPaisMoneda($pais);
 
         $simbolo = $pais === 'PE' ? 'S/' : 'Bs.';
@@ -294,6 +357,45 @@ class ConfiguracionController extends Controller
         }
 
         return back()->with('success', "Moneda del sistema actualizada a {$nombreMoneda}.");
+    }
+
+    /**
+     * Habilita o deshabilita globalmente las modalidades para Perú (SUNAT, Soles S/, Tipo de Cambio Perú ↔ Bolivia).
+     */
+    public function updateModalidadPeru(Request $request)
+    {
+        if (!auth()->check() || !auth()->user()->tienePermiso('configuracion')) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'No tienes permiso para modificar esta configuración.'], 403);
+            }
+            return back()->with('error', 'Acceso denegado.');
+        }
+
+        $activar = $request->boolean('modalidad_peru_activa');
+        Configuracion::set(
+            'modalidad_peru_activa',
+            $activar ? '1' : '0',
+            'Habilitar modalidades para Perú (Facturación SUNAT y Multimoneda PEN)'
+        );
+
+        // Si se deshabilita Perú, forzar operación base en Bolivia (Bs.)
+        if (!$activar) {
+            $this->aplicarPaisMoneda('BO');
+        }
+
+        $mensaje = $activar
+            ? 'Modalidades de Perú y Facturación SUNAT habilitadas en todo el sistema.'
+            : 'Modalidades de Perú deshabilitadas: el sistema opera ahora en Modo Solo Bolivia (Bs.).';
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'modalidad_peru_activa' => $activar,
+                'mensaje' => $mensaje,
+            ]);
+        }
+
+        return back()->with('success', $mensaje);
     }
 
     public function toggleQrModal(Request $request)
@@ -430,5 +532,106 @@ class ConfiguracionController extends Controller
         } catch (\Throwable $e) {}
 
         return back()->with('success', '¡Logo oficial actualizado con éxito! Se aplicará automáticamente en notas de venta, notas de cotización en PDF, login, barra lateral y en todo el sistema.');
+    }
+
+    // ==========================================
+    // MÉTODOS PARA FACTURACIÓN ELECTRÓNICA Y SUNAT
+    // ==========================================
+    public function updateFiscal(Request $request)
+    {
+        if (!Configuracion::modalidadPeruActiva()) {
+            return back()->with('error', 'La modalidad de Perú y Facturación SUNAT está deshabilitada. Habilítala primero desde Configuración.');
+        }
+
+        $request->validate([
+            'ruc'                => 'required|digits:11',
+            'razon_social'       => 'required|string|max:255',
+            'nombre_comercial'   => 'nullable|string|max:255',
+            'direccion_fiscal'   => 'nullable|string|max:255',
+            'ubigeo'             => 'nullable|string|max:6',
+            'regimen_tributario' => 'required|in:NRUS,RER,RMT,RG',
+            'porcentaje_igv'     => 'nullable|numeric|min:0|max:50',
+            'sunat_entorno'      => 'required|in:SIMULADO,BETA,PRODUCCION',
+            'certificado'        => 'nullable|file|max:5120', // máx 5MB
+        ], [
+            'ruc.required'          => 'El RUC es obligatorio.',
+            'ruc.digits'            => 'El RUC debe tener exactamente 11 dígitos numéricos.',
+            'razon_social.required' => 'La Razón Social es obligatoria.',
+        ]);
+
+        $config = \App\Models\ConfiguracionFiscal::datos();
+        $config->ruc                   = $request->ruc;
+        $config->razon_social          = $request->razon_social;
+        $config->nombre_comercial      = $request->nombre_comercial ?: $request->razon_social;
+        $config->direccion_fiscal      = $request->direccion_fiscal;
+        $config->ubigeo                = $request->ubigeo ?: '230101';
+        $config->codigo_establecimiento= $request->codigo_establecimiento ?: '0000';
+        $config->telefono              = $request->telefono;
+        $config->regimen_tributario    = $request->regimen_tributario;
+        $config->aplica_igv            = $request->boolean('aplica_igv');
+        if ($request->filled('porcentaje_igv')) {
+            $config->porcentaje_igv = round(floatval($request->porcentaje_igv), 2);
+        }
+        $config->permite_notas_venta   = $request->boolean('permite_notas_venta');
+        $config->permite_boletas       = $request->boolean('permite_boletas');
+        $config->permite_facturas      = $request->boolean('permite_facturas');
+        $config->sunat_entorno         = $request->sunat_entorno;
+        $config->sunat_usuario_sol     = $request->sunat_usuario_sol;
+
+        if ($request->filled('sunat_clave_sol')) {
+            $config->sunat_clave_sol = $request->sunat_clave_sol;
+        }
+
+        if ($request->filled('certificado_clave')) {
+            $config->certificado_clave = $request->certificado_clave;
+        }
+
+        // Subida de Certificado Digital .p12 / .pfx
+        if ($request->hasFile('certificado')) {
+            $file = $request->file('certificado');
+            $dir = storage_path('app/sunat/certificados');
+            if (!file_exists($dir)) {
+                @mkdir($dir, 0755, true);
+            }
+            $certName = 'certificado_' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move($dir, $certName);
+            $config->certificado_path = 'sunat/certificados/' . $certName;
+        }
+
+        $config->save();
+        \App\Models\ConfiguracionFiscal::limpiarCache();
+
+        return back()->with('success', '¡Configuración fiscal y tributaria actualizada correctamente!');
+    }
+
+    public function updateSerie(Request $request, $id)
+    {
+        if (!Configuracion::modalidadPeruActiva()) {
+            return back()->with('error', 'La modalidad de Perú y Facturación SUNAT está deshabilitada. Habilítala primero desde Configuración.');
+        }
+
+        $serie = \App\Models\SerieComprobante::findOrFail($id);
+
+        $request->validate([
+            'serie'              => 'required|string|max:10|unique:series_comprobantes,serie,' . $serie->id,
+            'correlativo_actual' => 'required|integer|min:0',
+        ]);
+
+        $nuevoCorrelativo = intval($request->correlativo_actual);
+        $nuevaSerieNombre = strtoupper(trim($request->serie));
+        $maxEmitido = intval(\App\Models\Venta::where('serie', $serie->serie)->max('correlativo') ?? 0);
+
+        if ($nuevoCorrelativo < $maxEmitido) {
+            return back()->withErrors([
+                "No puedes reducir el correlativo de {$serie->serie} a {$nuevoCorrelativo} porque ya existen comprobantes emitidos hasta el correlativo #{$maxEmitido}."
+            ]);
+        }
+
+        $serie->serie = $nuevaSerieNombre;
+        $serie->correlativo_actual = $nuevoCorrelativo;
+        $serie->activo = $request->boolean('activo');
+        $serie->save();
+
+        return back()->with('success', "Serie {$serie->serie} actualizada correctamente.");
     }
 }

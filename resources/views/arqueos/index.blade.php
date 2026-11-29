@@ -6,7 +6,7 @@
     /* ---- Estilos propios del módulo Arqueo (misma línea visual que el sistema) ---- */
     .table-custom-header th {
         background-color: #f1f5f9 !important;
-        font-size: 0.75rem; font-weight: 800; color: #64748b;
+        font-size: 0.78125rem; font-weight: 800; color: #475569;
         text-transform: uppercase; letter-spacing: 0.5px;
         padding: 13px 10px; border-bottom: none !important;
     }
@@ -20,13 +20,13 @@
     /* Stat cards del panel de control */
     .stat-card { border-radius: 12px; border: none; transition: transform 0.15s; }
     .stat-card:hover { transform: translateY(-2px); }
-    .stat-label { font-size: 0.72rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+    .stat-label { font-size: 0.78125rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.8px; }
     .stat-value { font-size: 1.75rem; font-weight: 800; color: #1e293b; }
-    .stat-value.text-money { color: #0ea5e9; }
+    .stat-value.text-money { color: #0284c7; }
 
     /* Panel de control header */
     .panel-header {
-        background: linear-gradient(135deg, #1e40af 0%, #0ea5e9 100%);
+        background: linear-gradient(135deg, #0b1a2d 0%, #0369a1 100%);
         border-radius: 10px 10px 0 0;
         padding: 12px 20px;
     }
@@ -36,7 +36,7 @@
         width: 32px; height: 32px;
         border-radius: 50%;
         display: inline-flex; align-items: center; justify-content: center;
-        font-size: 0.75rem; font-weight: 800; color: #fff;
+        font-size: 0.78125rem; font-weight: 800; color: #fff;
     }
 
     /* ===== RESPONSIVE MÓVIL — Arqueo de Caja ===== */
@@ -50,7 +50,7 @@
             font-size: 1.1rem !important;
         }
         .header-arq-left small {
-            font-size: 0.72rem !important;
+            font-size: 0.78125rem !important;
         }
         .header-arq-icon {
             width: 36px !important;
@@ -74,7 +74,7 @@
         .header-arq-actions .btn {
             width: 100% !important;
             padding: 8px 6px !important;
-            font-size: 0.78rem !important;
+            font-size: 0.8125rem !important;
             border-radius: 10px !important;
             display: flex !important;
             align-items: center !important;
@@ -90,7 +90,7 @@
             border-radius: 10px !important;
         }
         .stat-label {
-            font-size: 0.64rem !important;
+            font-size: 0.78125rem !important;
             letter-spacing: 0.2px !important;
             line-height: 1.2 !important;
             margin-bottom: 2px !important;
@@ -113,32 +113,32 @@
         /* Tabla de arqueos */
         .table-custom-header th {
             padding: 7px 6px !important;
-            font-size: 0.65rem !important;
+            font-size: 0.78125rem !important;
             letter-spacing: 0.3px !important;
         }
         .table-custom td {
             padding: 6px 6px !important;
-            font-size: 0.78rem !important;
+            font-size: 0.875rem !important;
         }
         .table-custom td .fw-bold {
-            font-size: 0.80rem !important;
+            font-size: 0.875rem !important;
             line-height: 1.25 !important;
         }
         .table-custom td small {
-            font-size: 0.68rem !important;
+            font-size: 0.78125rem !important;
         }
         .user-avatar {
             width: 24px !important;
             height: 24px !important;
-            font-size: 0.65rem !important;
+            font-size: 0.78125rem !important;
         }
         .table-custom td .badge {
-            font-size: 0.70rem !important;
+            font-size: 0.78125rem !important;
             padding: 2px 6px !important;
         }
         .table-custom td .btn-sm {
             padding: 3px 8px !important;
-            font-size: 0.74rem !important;
+            font-size: 0.78125rem !important;
         }
     }
 </style>

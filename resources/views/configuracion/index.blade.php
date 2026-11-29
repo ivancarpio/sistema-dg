@@ -7,7 +7,7 @@
     }
     .nav-tabs-custom .nav-link {
         border: none;
-        color: #64748b;
+        color: #475569;
         font-weight: 700;
         padding: 12px 20px;
         border-bottom: 3px solid transparent;
@@ -76,7 +76,7 @@
         background-color: #f8fafc;
     }
     .badge-count {
-        font-size: 0.75rem;
+        font-size: 0.78125rem;
         font-weight: 700;
         padding: 5px 10px;
         border-radius: 20px;
@@ -165,7 +165,7 @@
             padding: 8px 10px !important;
         }
         #modalAsignacionMasiva .info-banner-paso1 {
-            font-size: 0.73rem !important;
+            font-size: 0.78125rem !important;
             padding: 6px 8px !important;
             line-height: 1.35;
         }
@@ -175,23 +175,23 @@
         }
         .table-masiva th {
             padding: 6px 6px !important;
-            font-size: 0.72rem !important;
+            font-size: 0.78125rem !important;
         }
         .table-masiva td {
             padding: 7px 6px !important;
-            font-size: 0.80rem !important;
+            font-size: 0.875rem !important;
             line-height: 1.25;
         }
         .table-masiva .prod-code {
-            font-size: 0.72rem !important;
+            font-size: 0.78125rem !important;
             white-space: nowrap;
         }
         .table-masiva .prod-name {
-            font-size: 0.82rem !important;
+            font-size: 0.875rem !important;
             line-height: 1.25 !important;
         }
         .table-masiva .cat-badge {
-            font-size: 0.68rem !important;
+            font-size: 0.78125rem !important;
             padding: 2px 5px !important;
             white-space: normal !important;
             display: inline-block;
@@ -234,6 +234,53 @@
     </div>
 </div>
 
+<!-- CONTROL MAESTRO: MODALIDADES DE PERÚ Y FACTURACIÓN SUNAT -->
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-3 px-md-4 d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+        <div class="d-flex align-items-start align-items-sm-center gap-3">
+            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0 {{ $modalidadPeruActiva ? 'bg-primary bg-opacity-10 text-primary' : 'bg-secondary bg-opacity-10 text-secondary' }}" style="width: 46px; height: 46px;">
+                <i class="bi bi-globe-americas fs-4"></i>
+            </div>
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h6 class="fw-bold m-0 text-dark">Modalidades para Perú y Facturación Electrónica (SUNAT)</h6>
+                    @if($modalidadPeruActiva)
+                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-0.5 fw-bold" style="font-size: 0.78125rem;">
+                            <i class="bi bi-check-circle-fill me-1"></i> Habilitada
+                        </span>
+                    @else
+                        <span class="badge bg-secondary bg-opacity-15 text-dark border rounded-pill px-2.5 py-0.5 fw-bold" style="font-size: 0.78125rem;">
+                            <i class="bi bi-slash-circle me-1"></i> Deshabilitada (Solo Bolivia Bs.)
+                        </span>
+                    @endif
+                </div>
+                <p class="text-muted small m-0" style="font-size: 0.875rem;">
+                    @if($modalidadPeruActiva)
+                        Actualmente se muestran Boletas/Facturas SUNAT, Consolidación, IGV, equivalencias en Soles (S/) y Tipo de Cambio Perú ↔ Bolivia.
+                    @else
+                        Todo lo relacionado a Perú, Facturación SUNAT, Boletas/Facturas, IGV, Soles (S/) y Tipo de Cambio está oculto para operar exclusivamente en Bolivia (Bs.).
+                    @endif
+                </p>
+            </div>
+        </div>
+        <form action="{{ route('configuracion.modalidadPeru') }}" method="POST" class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
+            @csrf
+            <button type="submit"
+                    name="modalidad_peru_activa"
+                    value="1"
+                    class="btn btn-sm fw-bold px-3 py-2 rounded-3 {{ $modalidadPeruActiva ? 'btn-primary text-white shadow-sm' : 'btn-outline-primary' }}">
+                <i class="bi bi-toggle-on me-1"></i> Habilitar Perú
+            </button>
+            <button type="submit"
+                    name="modalidad_peru_activa"
+                    value="0"
+                    class="btn btn-sm fw-bold px-3 py-2 rounded-3 {{ !$modalidadPeruActiva ? 'btn-dark text-white shadow-sm' : 'btn-outline-secondary' }}">
+                <i class="bi bi-toggle-off me-1"></i> Deshabilitar (Solo Bolivia)
+            </button>
+        </form>
+    </div>
+</div>
+
 <!-- CONTENEDOR PRINCIPAL CON PESTAÑAS -->
 <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
     
@@ -265,6 +312,13 @@
                     <i class="bi bi-building-gear me-2 text-secondary"></i> Datos de Empresa
                 </button>
             </li>
+            @if($modalidadPeruActiva)
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="fiscal-tab" data-bs-toggle="tab" data-bs-target="#tab-fiscal" type="button" role="tab">
+                    <i class="bi bi-receipt-cutoff me-2 text-primary"></i> Facturación y SUNAT
+                </button>
+            </li>
+            @endif
         </ul>
     </div>
 
@@ -669,10 +723,10 @@
                                         @csrf
                                         <label class="form-label text-dark small fw-bold mb-1 d-flex align-items-center justify-content-between">
                                             <span><i class="bi bi-image text-primary me-1"></i> Subir Nuevo Logo</span>
-                                            <span class="text-muted fw-normal" style="font-size: 0.7rem;">PNG, JPG, WEBP</span>
+                                            <span class="text-muted fw-normal" style="font-size: 0.78125rem;">PNG, JPG, WEBP</span>
                                         </label>
                                         <input type="file" name="logo" class="form-control form-control-sm mb-2" accept="image/png,image/jpeg,image/jpg,image/webp" required onchange="previewSelectedLogo(this)">
-                                        <div id="logoFileInfo" class="small text-muted mb-2 d-none" style="font-size: 0.72rem;">
+                                        <div id="logoFileInfo" class="small text-muted mb-2 d-none" style="font-size: 0.78125rem;">
                                             <i class="bi bi-check-circle-fill text-success me-1"></i> Archivo seleccionado listo para guardar
                                         </div>
                                         <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold shadow-sm py-2">
@@ -700,36 +754,46 @@
                                     @csrf
                                     <div class="row g-3">
                                         <div class="col-12">
-                                            @php
-                                                $paisCfg = $configuraciones['pais_operacion'] ?? 'BO';
-                                            @endphp
-                                            <div class="p-3 rounded-3 border bg-light d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
-                                                <div>
-                                                    <label class="form-label text-dark small fw-bold mb-1 d-flex align-items-center gap-1.5">
-                                                        <i class="bi bi-globe-americas text-primary fs-6"></i> País de Operación y Moneda Base
-                                                    </label>
-                                                    <p class="text-muted small m-0" style="font-size: 0.78rem;">
-                                                        Cambia al instante la moneda en <strong>todo el sistema</strong> (POS, productos, finanzas, reportes y PDFs) con cotización en vivo.
-                                                    </p>
-                                                </div>
-                                                <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                                                    <input type="hidden" name="pais_operacion" id="inputPaisOperacionHidden" value="{{ $paisCfg }}">
-                                                    <div class="btn-group shadow-sm bg-white p-1 rounded-3 border" role="group" aria-label="Selector de moneda global">
-                                                        <button type="button"
-                                                                id="btnMonedaBO"
-                                                                onclick="cambiarMonedaGlobalRapido('BO')"
-                                                                class="btn btn-sm fw-bold px-3 rounded-2 {{ $paisCfg === 'BO' ? 'btn-primary text-white shadow-sm' : 'btn-light text-secondary border-0' }}">
-                                                            🇧🇴 Bolivia (Bs.)
-                                                        </button>
-                                                        <button type="button"
-                                                                id="btnMonedaPE"
-                                                                onclick="cambiarMonedaGlobalRapido('PE')"
-                                                                class="btn btn-sm fw-bold px-3 rounded-2 {{ $paisCfg === 'PE' ? 'btn-primary text-white shadow-sm' : 'btn-light text-secondary border-0' }}">
-                                                            🇵🇪 Perú (S/)
-                                                        </button>
+                                            @if($modalidadPeruActiva)
+                                                @php
+                                                    $paisCfg = $configuraciones['pais_operacion'] ?? 'BO';
+                                                @endphp
+                                                <div class="p-3 rounded-3 border bg-light d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                                                    <div>
+                                                        <label class="form-label text-dark small fw-bold mb-1 d-flex align-items-center gap-1.5">
+                                                            <i class="bi bi-globe-americas text-primary fs-6"></i> País de Operación y Moneda Base
+                                                        </label>
+                                                        <p class="text-muted small m-0" style="font-size: 0.78rem;">
+                                                            Cambia al instante la moneda en <strong>todo el sistema</strong> (POS, productos, finanzas, reportes y PDFs) con cotización en vivo.
+                                                        </p>
+                                                    </div>
+                                                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                                        <input type="hidden" name="pais_operacion" id="inputPaisOperacionHidden" value="{{ $paisCfg }}">
+                                                        <div class="btn-group shadow-sm bg-white p-1 rounded-3 border" role="group" aria-label="Selector de moneda global">
+                                                            <button type="button"
+                                                                    id="btnMonedaBO"
+                                                                    onclick="cambiarMonedaGlobalRapido('BO')"
+                                                                    class="btn btn-sm fw-bold px-3 rounded-2 {{ $paisCfg === 'BO' ? 'btn-primary text-white shadow-sm' : 'btn-light text-secondary border-0' }}">
+                                                                🇧🇴 Bolivia (Bs.)
+                                                            </button>
+                                                            <button type="button"
+                                                                    id="btnMonedaPE"
+                                                                    onclick="cambiarMonedaGlobalRapido('PE')"
+                                                                    class="btn btn-sm fw-bold px-3 rounded-2 {{ $paisCfg === 'PE' ? 'btn-primary text-white shadow-sm' : 'btn-light text-secondary border-0' }}">
+                                                                🇵🇪 Perú (S/)
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
+                                            @else
+                                                <input type="hidden" name="pais_operacion" value="BO">
+                                                <div class="p-2.5 px-3 rounded-3 border bg-light d-flex align-items-center justify-content-between">
+                                                    <span class="small fw-semibold text-dark">
+                                                        <i class="bi bi-geo-alt-fill text-primary me-1"></i> Operación activa: <strong>Bolivia (Bs.)</strong>
+                                                    </span>
+                                                    <span class="badge bg-secondary bg-opacity-10 text-dark border" style="font-size: 0.78125rem;">Modo Solo Bolivia</span>
+                                                </div>
+                                            @endif
                                         </div>
 
                                         <div class="col-md-8">
@@ -783,6 +847,314 @@
                 </div>
             </div>
 
+            @if($modalidadPeruActiva)
+            <!-- ======================================================== -->
+            <!-- PESTAÑA 6: FACTURACIÓN ELECTRÓNICA Y SUNAT (UBL 2.1)     -->
+            <!-- ======================================================== -->
+            <div class="tab-pane fade" id="tab-fiscal" role="tabpanel">
+                <div class="row g-4">
+                    
+                    <!-- Formulario Principal Fiscal -->
+                    <div class="col-12 col-xl-8">
+                        <form action="{{ route('configuracion.fiscal') }}" method="POST" enctype="multipart/form-data">
+                            @csrf
+
+                            <!-- BANNER DE ENTORNO ACTIVO -->
+                            <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden" 
+                                 style="background: linear-gradient(135deg, {{ $configFiscal->esModoSimulado() ? '#0284c7' : ($configFiscal->esModoBeta() ? '#0369a1' : '#b45309') }} 0%, #0b1a2d 100%);">
+                                <div class="card-body p-4 text-white">
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                                        <div>
+                                            <div class="badge bg-white text-dark fw-bold mb-1 px-3 py-1 text-uppercase" style="letter-spacing: 0.5px;">
+                                                Modo Actual: {{ $configFiscal->sunat_entorno }}
+                                            </div>
+                                            <h5 class="fw-bold mb-0">Facturación Electrónica SUNAT (UBL 2.1)</h5>
+                                                <small style="color: #cbd5e1;">
+                                                    @if($configFiscal->esModoSimulado())
+                                                        <i class="bi bi-info-circle me-1"></i> Emisión simulada activa: genera XML, calcula Hash y QR válido para pruebas locales sin requerir credenciales reales.
+                                                    @elseif($configFiscal->esModoBeta())
+                                                        <i class="bi bi-lightning-charge me-1"></i> Conectado al entorno de pruebas BETA de SUNAT (WebService oficial homologado).
+                                                    @else
+                                                        <i class="bi bi-exclamation-triangle me-1"></i> Entorno de PRODUCCIÓN: comprobantes oficiales con validez tributaria ante SUNAT.
+                                                    @endif
+                                                </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- CARD 1: REGLAS DE NEGOCIO Y "DOS MUNDOS" -->
+                            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                                <div class="card-header bg-white py-3 px-4 border-0">
+                                    <h6 class="fw-bold m-0 text-dark">
+                                        <i class="bi bi-toggles me-2 text-primary"></i> 1. Modo de Operación y Régimen Tributario
+                                    </h6>
+                                    <small class="text-muted">Configura si tu negocio desglosa IGV y los tipos de comprobantes autorizados</small>
+                                </div>
+                                <div class="card-body px-4 pb-4 pt-1">
+                                    <div class="row g-3">
+                                        
+                                        <!-- Entorno SUNAT -->
+                                        <div class="col-12 col-md-5">
+                                            <label class="form-label text-dark fw-bold small">Entorno de Emisión *</label>
+                                            <select name="sunat_entorno" class="form-select fw-semibold" required>
+                                                <option value="SIMULADO" {{ $configFiscal->sunat_entorno === 'SIMULADO' ? 'selected' : '' }}>
+                                                    SIMULADO (Recomendado para pruebas sin certificado)
+                                                </option>
+                                                <option value="BETA" {{ $configFiscal->sunat_entorno === 'BETA' ? 'selected' : '' }}>
+                                                    BETA SUNAT (Pruebas con Servidor Oficial)
+                                                </option>
+                                                <option value="PRODUCCION" {{ $configFiscal->sunat_entorno === 'PRODUCCION' ? 'selected' : '' }}>
+                                                    PRODUCCIÓN (Validez tributaria real)
+                                                </option>
+                                            </select>
+                                        </div>
+
+                                        <!-- Régimen Tributario -->
+                                        <div class="col-12 col-md-5">
+                                            <label class="form-label text-dark fw-bold small">Régimen Tributario *</label>
+                                            <select name="regimen_tributario" class="form-select fw-semibold" required>
+                                                <option value="NRUS" {{ $configFiscal->regimen_tributario === 'NRUS' ? 'selected' : '' }}>
+                                                    NRUS (Nuevo RUS - Persona Natural / Sin IGV)
+                                                </option>
+                                                <option value="RER" {{ $configFiscal->regimen_tributario === 'RER' ? 'selected' : '' }}>
+                                                    RER (Régimen Especial de Renta)
+                                                </option>
+                                                <option value="RMT" {{ $configFiscal->regimen_tributario === 'RMT' ? 'selected' : '' }}>
+                                                    RMT (Régimen MYPE Tributario)
+                                                </option>
+                                                <option value="RG" {{ $configFiscal->regimen_tributario === 'RG' ? 'selected' : '' }}>
+                                                    RG (Régimen General)
+                                                </option>
+                                            </select>
+                                        </div>
+
+                                        <!-- Porcentaje IGV -->
+                                        <div class="col-12 col-md-2">
+                                            <label class="form-label text-dark fw-bold small">IGV / IVA (%)</label>
+                                            <input type="number" step="0.01" min="0" max="50" name="porcentaje_igv"
+                                                   class="form-control fw-bold text-center"
+                                                   value="{{ number_format(floatval($configFiscal->porcentaje_igv ?? 18), 2, '.', '') }}">
+                                        </div>
+
+                                        <!-- Switches de Comprobantes ("Dos Mundos") -->
+                                        <div class="col-12 pt-2">
+                                            <div class="p-3 bg-light rounded-3 border">
+                                                <div class="row g-3">
+                                                    
+                                                    <!-- Switch Facturas -->
+                                                    <div class="col-12 col-md-6">
+                                                        <div class="form-check form-switch">
+                                                            <input class="form-check-input" type="checkbox" role="switch" id="switchPermiteFacturas" name="permite_facturas" value="1" {{ $configFiscal->permite_facturas ? 'checked' : '' }}>
+                                                            <label class="form-check-label fw-bold text-dark small" for="switchPermiteFacturas">
+                                                                Habilitar Facturas Electrónicas (F001)
+                                                            </label>
+                                                        </div>
+                                                        <small class="text-muted d-block ps-4" style="font-size: 0.8125rem;">
+                                                            Permite emitir facturas con RUC de 11 dígitos. Mantén apagado si operas como Persona Natural o solo emites Boletas.
+                                                        </small>
+                                                    </div>
+
+                                                    <!-- Switch Desglose IGV -->
+                                                    <div class="col-12 col-md-6">
+                                                        <div class="form-check form-switch">
+                                                            <input class="form-check-input" type="checkbox" role="switch" id="switchAplicaIgv" name="aplica_igv" value="1" {{ $configFiscal->aplica_igv ? 'checked' : '' }}>
+                                                            <label class="form-check-label fw-bold text-dark small" for="switchAplicaIgv">
+                                                                Desglosar 18% de IGV (Op. Gravadas)
+                                                            </label>
+                                                        </div>
+                                                        <small class="text-muted d-block ps-4" style="font-size: 0.8125rem;">
+                                                            Si está activo, separa Op. Gravada + IGV (18%). Si está inactivo, el comprobante se emite por el total sin desglose (NRUS).
+                                                        </small>
+                                                    </div>
+
+                                                    <!-- Switch Boletas -->
+                                                    <div class="col-12 col-md-6">
+                                                        <div class="form-check form-switch">
+                                                            <input class="form-check-input" type="checkbox" role="switch" id="switchPermiteBoletas" name="permite_boletas" value="1" {{ $configFiscal->permite_boletas ? 'checked' : '' }}>
+                                                            <label class="form-check-label fw-bold text-dark small" for="switchPermiteBoletas">
+                                                                Habilitar Boletas de Venta (B001)
+                                                            </label>
+                                                        </div>
+                                                        <small class="text-muted d-block ps-4" style="font-size: 0.8125rem;">
+                                                            Comprobantes oficiales para consumidores finales.
+                                                        </small>
+                                                    </div>
+
+                                                    <!-- Switch Notas de Venta -->
+                                                    <div class="col-12 col-md-6">
+                                                        <div class="form-check form-switch">
+                                                            <input class="form-check-input" type="checkbox" role="switch" id="switchPermiteNotas" name="permite_notas_venta" value="1" {{ $configFiscal->permite_notas_venta ? 'checked' : '' }}>
+                                                            <label class="form-check-label fw-bold text-dark small" for="switchPermiteNotas">
+                                                                Habilitar Notas de Venta internas (T001)
+                                                            </label>
+                                                        </div>
+                                                        <small class="text-muted d-block ps-4" style="font-size: 0.8125rem;">
+                                                            Documento interno sin valor tributario para despachos rápidos.
+                                                        </small>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- CARD 2: DATOS FISCALES DEL EMISOR -->
+                            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                                <div class="card-header bg-white py-3 px-4 border-0">
+                                    <h6 class="fw-bold m-0 text-dark">
+                                        <i class="bi bi-building me-2 text-primary"></i> 2. Datos del Emisor ante SUNAT
+                                    </h6>
+                                    <small class="text-muted">Identificación tributaria que aparecerá en los comprobantes y XML</small>
+                                </div>
+                                <div class="card-body px-4 pb-4 pt-1">
+                                    <div class="row g-3">
+                                        <div class="col-12 col-md-4">
+                                            <label class="form-label text-dark fw-bold small">RUC del Negocio *</label>
+                                            <input type="text" name="ruc" class="form-control fw-bold" value="{{ $configFiscal->ruc }}" maxlength="11" placeholder="Ej. 20123456789" required>
+                                        </div>
+                                        <div class="col-12 col-md-8">
+                                            <label class="form-label text-dark fw-bold small">Razón Social Oficial *</label>
+                                            <input type="text" name="razon_social" class="form-control fw-bold" value="{{ $configFiscal->razon_social }}" placeholder="Ej. DISTRIBUIDORA GUADALUPE S.A.C." required>
+                                        </div>
+                                        <div class="col-12 col-md-6">
+                                            <label class="form-label text-dark fw-bold small">Nombre Comercial</label>
+                                            <input type="text" name="nombre_comercial" class="form-control" value="{{ $configFiscal->nombre_comercial }}" placeholder="Ej. Distribuidora Guadalupe">
+                                        </div>
+                                        <div class="col-12 col-md-6">
+                                            <label class="form-label text-dark fw-bold small">Dirección Fiscal</label>
+                                            <input type="text" name="direccion_fiscal" class="form-control" value="{{ $configFiscal->direccion_fiscal }}" placeholder="Ej. Av. Principal 123 - Tacna">
+                                        </div>
+                                        <div class="col-6 col-md-4">
+                                            <label class="form-label text-dark fw-bold small">Ubigeo (6 dígitos)</label>
+                                            <input type="text" name="ubigeo" class="form-control" value="{{ $configFiscal->ubigeo }}" maxlength="6" placeholder="Ej. 230101">
+                                        </div>
+                                        <div class="col-6 col-md-4">
+                                            <label class="form-label text-dark fw-bold small">Cód. Establecimiento</label>
+                                            <input type="text" name="codigo_establecimiento" class="form-control" value="{{ $configFiscal->codigo_establecimiento }}" maxlength="4" placeholder="0000">
+                                        </div>
+                                        <div class="col-12 col-md-4">
+                                            <label class="form-label text-dark fw-bold small">Teléfono / Celular</label>
+                                            <input type="text" name="telefono" class="form-control" value="{{ $configFiscal->telefono }}" placeholder="987654321">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- CARD 3: CREDENCIALES SOL Y CERTIFICADO DIGITAL -->
+                            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                                <div class="card-header bg-white py-3 px-4 border-0">
+                                    <h6 class="fw-bold m-0 text-dark">
+                                        <i class="bi bi-key-fill me-2 text-primary"></i> 3. Credenciales SOL y Certificado Digital
+                                    </h6>
+                                    <small class="text-muted">Se utilizan únicamente cuando cambies a modo BETA o PRODUCCIÓN</small>
+                                </div>
+                                <div class="card-body px-4 pb-4 pt-1">
+                                    <div class="row g-3">
+                                        <div class="col-12 col-md-6">
+                                            <label class="form-label text-dark fw-bold small">Usuario Secundario SOL</label>
+                                            <input type="text" name="sunat_usuario_sol" class="form-control fw-semibold" value="{{ $configFiscal->sunat_usuario_sol }}" placeholder="Ej. MODDATOS">
+                                            <small class="text-muted" style="font-size: 0.78125rem;">En Beta SUNAT usa MODDATOS</small>
+                                        </div>
+                                        <div class="col-12 col-md-6">
+                                            <label class="form-label text-dark fw-bold small">Clave SOL</label>
+                                            <input type="password" name="sunat_clave_sol" class="form-control fw-semibold" placeholder="{{ $configFiscal->sunat_clave_sol ? '•••••••••• (Registrada)' : 'Contraseña SOL' }}">
+                                            <small class="text-muted" style="font-size: 0.78125rem;">En Beta SUNAT usa moddatos</small>
+                                        </div>
+                                        <div class="col-12 col-md-6">
+                                            <label class="form-label text-dark fw-bold small">Certificado Digital (.p12 / .pfx)</label>
+                                            <input type="file" name="certificado" class="form-control" accept=".p12,.pfx,.bin">
+                                            @if($configFiscal->certificado_path)
+                                                <div class="mt-1">
+                                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1">
+                                                        <i class="bi bi-file-earmark-check-fill me-1"></i> Certificado cargado en sistema
+                                                    </span>
+                                                </div>
+                                            @else
+                                                <small class="text-muted" style="font-size: 0.78125rem;">No necesario en modo SIMULADO</small>
+                                            @endif
+                                        </div>
+                                        <div class="col-12 col-md-6">
+                                            <label class="form-label text-dark fw-bold small">Contraseña del Certificado</label>
+                                            <input type="password" name="certificado_clave" class="form-control fw-semibold" placeholder="{{ $configFiscal->certificado_clave ? '•••••••••• (Registrada)' : 'Clave del .p12' }}">
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-4 pt-3 border-top text-end">
+                                        <button type="submit" class="btn btn-primary fw-bold px-4 py-2 shadow-sm">
+                                            <i class="bi bi-save me-1"></i> Guardar Configuración Fiscal
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </form>
+                    </div>
+
+                    <!-- Columna Lateral: Series y Correlativos -->
+                    <div class="col-12 col-xl-4">
+                        <div class="card border-0 shadow-sm rounded-4 sticky-top" style="top: 20px;">
+                            <div class="card-header bg-white py-3 px-4 border-0 d-flex align-items-center justify-content-between">
+                                <div>
+                                    <h6 class="fw-bold m-0 text-dark">
+                                        <i class="bi bi-123 me-2 text-primary"></i> Series y Correlativos
+                                    </h6>
+                                    <small class="text-muted">Control transaccional concurrente</small>
+                                </div>
+                            </div>
+                            <div class="card-body p-3">
+                                
+                                @foreach($seriesComprobantes as $serie)
+                                <div class="p-3 bg-light rounded-3 border mb-3">
+                                    <form action="{{ route('configuracion.series', $serie->id) }}" method="POST">
+                                        @csrf @method('PUT')
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <div>
+                                                <span class="badge {{ $serie->tipo_documento === 'T' ? 'bg-secondary' : ($serie->tipo_documento === '03' ? 'bg-primary' : 'bg-dark') }} px-2 py-1">
+                                                    {{ $serie->descripcion }}
+                                                </span>
+                                            </div>
+                                            <div class="form-check form-switch m-0">
+                                                <input class="form-check-input" type="checkbox" name="activo" value="1" {{ $serie->activo ? 'checked' : '' }} onchange="this.form.submit()">
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-2">
+                                            <div class="col-5">
+                                                <label class="text-muted small fw-bold" style="font-size: 0.78125rem;">SERIE:</label>
+                                                <input type="text" name="serie" class="form-control form-control-sm fw-bold font-monospace" value="{{ $serie->serie }}" maxlength="10" required>
+                                            </div>
+                                            <div class="col-7">
+                                                <label class="text-muted small fw-bold" style="font-size: 0.78125rem;">CORRELATIVO ACTUAL:</label>
+                                                <input type="number" name="correlativo_actual" class="form-control form-control-sm fw-bold" value="{{ $serie->correlativo_actual }}" min="0" required>
+                                            </div>
+                                        </div>
+
+                                        <div class="mt-2 text-end">
+                                            <button type="submit" class="btn btn-xs btn-outline-primary fw-semibold py-1 px-3" style="font-size: 0.78125rem;">
+                                                <i class="bi bi-arrow-repeat me-1"></i> Actualizar Serie
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                                @endforeach
+
+                                <div class="p-3 bg-primary bg-opacity-10 rounded-3 text-primary" style="font-size: 0.78rem;">
+                                    <i class="bi bi-shield-lock-fill me-1"></i>
+                                    <strong>Protección Concurrente:</strong> Cada venta incrementa el correlativo mediante candado atómico (`lockForUpdate`), previniendo saltos o duplicidades.
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            @endif
+
         </div>
     </div>
 </div>
@@ -794,22 +1166,17 @@
 <!-- 1. MODAL: ADMINISTRACIÓN MASIVA DE CATEGORÍAS -->
 <div class="modal fade" id="modalAsignacionMasiva" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <form action="/configuracion/categorias/asignar-masivo" method="POST" class="modal-content modal-content-clean border-0 shadow-lg rounded-4 overflow-hidden">
+        <form action="/configuracion/categorias/asignar-masivo" method="POST" class="modal-content">
             @csrf
-            <div class="modal-header border-0 py-3 px-4" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);">
-                <div class="d-flex align-items-center">
-                    <div class="d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(4px);">
-                        <i class="bi bi-grid-3x3-gap-fill fs-4 text-white"></i>
-                    </div>
-                    <div>
-                        <h5 class="modal-title fw-bold m-0 text-white" style="font-size: 1.15rem; letter-spacing: -0.2px;">Administración Masiva de Categorías</h5>
-                        <small class="text-white-50" style="font-size: 0.8rem;">Organiza, reasigna o desvincula productos por lote rápidamente</small>
-                    </div>
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title"><i class="bi bi-grid-3x3-gap-fill me-2"></i>Administración Masiva de Categorías</h5>
+                    <small>Organiza, reasigna o desvincula productos por lote rápidamente</small>
                 </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
 
-            <div class="modal-body p-3 p-md-4 bg-white">
+            <div class="modal-body">
                 
                 <!-- PASO 1: CATEGORÍA DESTINO O ACCIÓN -->
                 <div class="card border border-primary border-opacity-20 rounded-4 mb-3 p-3 shadow-sm paso-1-card" style="background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);">
@@ -818,7 +1185,7 @@
                             <span class="badge bg-primary text-white rounded-circle p-1 d-inline-flex align-items-center justify-content-center" style="width: 22px; height: 22px; font-size: 0.78rem;">1</span>
                             <span style="font-size: 0.94rem;">Selecciona la Categoría de Destino</span>
                         </label>
-                        <span class="badge bg-light text-secondary border px-2 py-0.5 rounded-pill" style="font-size: 0.72rem;">
+                        <span class="badge bg-light text-secondary border px-2 py-0.5 rounded-pill" style="font-size: 0.78125rem;">
                             Opcional si vas a Quitar
                         </span>
                     </div>
@@ -840,7 +1207,7 @@
                         </select>
                     </div>
 
-                    <div class="d-flex align-items-center gap-2 mt-2 p-2 px-2.5 rounded-3 info-banner-paso1" style="background: rgba(2, 132, 199, 0.06); border: 1px solid rgba(2, 132, 199, 0.15); font-size: 0.76rem; color: #0284c7;">
+                    <div class="d-flex align-items-center gap-2 mt-2 p-2 px-2.5 rounded-3 info-banner-paso1" style="background: rgba(2, 132, 199, 0.06); border: 1px solid rgba(2, 132, 199, 0.15); font-size: 0.8125rem; color: #0284c7;">
                         <i class="bi bi-info-circle-fill fs-6 flex-shrink-0"></i>
                         <span>Para asignar, selecciona la categoría arriba. Si deseas quitar la categoría a los productos seleccionados, pulsa el botón rojo inferior.</span>
                     </div>
@@ -953,9 +1320,9 @@
 
             </div>
 
-            <div class="modal-footer border-0 bg-light p-3 px-4 d-flex justify-content-between align-items-center">
+            <div class="modal-footer d-flex justify-content-between align-items-center">
                 <div>
-                    <button type="button" class="btn btn-light border px-4 fw-semibold" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
                 </div>
                 <div class="d-flex align-items-center gap-2">
                     <!-- Botón Quitar Categoría -->
@@ -978,30 +1345,25 @@
     <!-- Modal Editar Categoría -->
     <div class="modal fade" id="modalEditarCat{{ $cat->id }}" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-            <form action="/configuracion/categorias/{{ $cat->id }}" method="POST" class="modal-content modal-content-clean">
+            <form action="/configuracion/categorias/{{ $cat->id }}" method="POST" class="modal-content">
                 @csrf @method('PUT')
-                <div class="modal-header bg-warning bg-opacity-25 border-0 py-3 px-4">
-                    <div class="d-flex align-items-center">
-                        <div class="d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 36px; height: 36px; border-radius: 8px; background: rgba(245, 158, 11, 0.2); color: #b45309;">
-                            <i class="bi bi-pencil-square fs-5"></i>
-                        </div>
-                        <h6 class="modal-title fw-bold text-dark m-0">Editar Categoría</h6>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Editar Categoría</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
-                <div class="modal-body p-4 bg-white">
+                <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold">Nombre de la Categoría *</label>
+                        <label class="form-label">Nombre de la Categoría *</label>
                         <input type="text" name="nombre" class="form-control text-uppercase fw-bold" value="{{ $cat->nombre }}" required>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold">Descripción</label>
+                    <div class="mb-0">
+                        <label class="form-label">Descripción</label>
                         <textarea name="descripcion" class="form-control" rows="2">{{ $cat->descripcion }}</textarea>
                     </div>
                 </div>
-                <div class="modal-footer border-0 bg-light p-3 px-4">
-                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-warning fw-bold px-4">Actualizar</button>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4">Actualizar</button>
                 </div>
             </form>
         </div>
@@ -1010,19 +1372,22 @@
     <!-- Modal Eliminar Categoría -->
     <div class="modal fade" id="modalEliminarCat{{ $cat->id }}" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content modal-content-clean">
-                <div class="modal-body p-4 text-center bg-white">
-                    <i class="bi bi-exclamation-circle text-danger mb-3" style="font-size: 2.8rem;"></i>
-                    <h6 class="fw-bold">¿Eliminar Categoría?</h6>
-                    <p class="text-muted small mb-4">Se eliminará la categoría <strong>"{{ $cat->nombre }}"</strong>. Esta acción no se puede deshacer.</p>
-                    <form action="/configuracion/categorias/{{ $cat->id }}" method="POST">
-                        @csrf @method('DELETE')
-                        <div class="d-flex justify-content-center gap-2">
-                            <button type="button" class="btn btn-light border w-50" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="submit" class="btn btn-danger w-50 fw-bold">Eliminar</button>
-                        </div>
-                    </form>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-trash3 me-2"></i>¿Eliminar Categoría?</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
+                <form action="/configuracion/categorias/{{ $cat->id }}" method="POST">
+                    @csrf @method('DELETE')
+                    <div class="modal-body text-center">
+                        <i class="bi bi-exclamation-circle text-danger mb-3 d-block" style="font-size: 2.5rem;"></i>
+                        <p class="text-muted mb-0">Se eliminará la categoría <strong>"{{ $cat->nombre }}"</strong>. Esta acción no se puede deshacer.</p>
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-danger fw-bold px-4">Eliminar</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -1033,20 +1398,20 @@
     <!-- Modal Editar Marca -->
     <div class="modal fade" id="editarMarca{{ $marca->id }}" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content modal-content-clean">
+            <div class="modal-content">
                 <form action="/configuracion/marcas/{{ $marca->id }}" method="POST">
                     @csrf @method('PUT')
-                    <div class="modal-header bg-warning bg-opacity-25 border-0 py-3 px-4">
-                        <h6 class="modal-title fw-bold text-dark m-0"><i class="bi bi-pencil-fill me-1"></i> Editar Marca</h6>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="bi bi-pencil-fill me-2"></i>Editar Marca</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                     </div>
-                    <div class="modal-body p-4 bg-white">
-                        <label class="form-label text-muted small fw-bold">Nombre de la Marca *</label>
+                    <div class="modal-body">
+                        <label class="form-label">Nombre de la Marca *</label>
                         <input type="text" name="nombre" class="form-control text-uppercase fw-bold" value="{{ $marca->nombre }}" required>
                     </div>
-                    <div class="modal-footer border-0 bg-light p-3">
-                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-warning fw-bold px-3">Actualizar</button>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary fw-bold px-4">Actualizar</button>
                     </div>
                 </form>
             </div>
@@ -1056,19 +1421,22 @@
     <!-- Modal Eliminar Marca -->
     <div class="modal fade" id="eliminarMarca{{ $marca->id }}" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content modal-content-clean">
-                <div class="modal-body p-4 text-center bg-white">
-                    <i class="bi bi-exclamation-circle text-danger mb-3" style="font-size: 2.5rem;"></i>
-                    <h6 class="fw-bold">¿Eliminar Marca?</h6>
-                    <p class="text-muted small mb-4">Se eliminará la marca <strong>"{{ $marca->nombre }}"</strong>.</p>
-                    <form action="/configuracion/marcas/{{ $marca->id }}" method="POST">
-                        @csrf @method('DELETE')
-                        <div class="d-flex justify-content-center gap-2">
-                            <button type="button" class="btn btn-light border w-50" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="submit" class="btn btn-danger w-50 fw-bold">Eliminar</button>
-                        </div>
-                    </form>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-trash3 me-2"></i>¿Eliminar Marca?</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
+                <form action="/configuracion/marcas/{{ $marca->id }}" method="POST">
+                    @csrf @method('DELETE')
+                    <div class="modal-body text-center">
+                        <i class="bi bi-exclamation-circle text-danger mb-3 d-block" style="font-size: 2.5rem;"></i>
+                        <p class="text-muted mb-0">Se eliminará la marca <strong>"{{ $marca->nombre }}"</strong>.</p>
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-danger fw-bold px-4">Eliminar</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -1079,20 +1447,20 @@
     <!-- Modal Editar Unidad -->
     <div class="modal fade" id="editarUnidad{{ $unidad->id }}" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content modal-content-clean">
+            <div class="modal-content">
                 <form action="/configuracion/unidades/{{ $unidad->id }}" method="POST">
                     @csrf @method('PUT')
-                    <div class="modal-header bg-warning bg-opacity-25 border-0 py-3 px-4">
-                        <h6 class="modal-title fw-bold text-dark m-0"><i class="bi bi-pencil-fill me-1"></i> Editar Unidad</h6>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="bi bi-pencil-fill me-2"></i>Editar Unidad</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                     </div>
-                    <div class="modal-body p-4 bg-white">
-                        <label class="form-label text-muted small fw-bold">Nombre de la Unidad *</label>
+                    <div class="modal-body">
+                        <label class="form-label">Nombre de la Unidad *</label>
                         <input type="text" name="nombre" class="form-control fw-bold" value="{{ $unidad->nombre }}" required>
                     </div>
-                    <div class="modal-footer border-0 bg-light p-3">
-                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-warning fw-bold px-3">Actualizar</button>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary fw-bold px-4">Actualizar</button>
                     </div>
                 </form>
             </div>
@@ -1102,19 +1470,22 @@
     <!-- Modal Eliminar Unidad -->
     <div class="modal fade" id="eliminarUnidad{{ $unidad->id }}" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content modal-content-clean">
-                <div class="modal-body p-4 text-center bg-white">
-                    <i class="bi bi-exclamation-circle text-danger mb-3" style="font-size: 2.5rem;"></i>
-                    <h6 class="fw-bold">¿Eliminar Unidad?</h6>
-                    <p class="text-muted small mb-4">Se eliminará la unidad <strong>"{{ $unidad->nombre }}"</strong>.</p>
-                    <form action="/configuracion/unidades/{{ $unidad->id }}" method="POST">
-                        @csrf @method('DELETE')
-                        <div class="d-flex justify-content-center gap-2">
-                            <button type="button" class="btn btn-light border w-50" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="submit" class="btn btn-danger w-50 fw-bold">Eliminar</button>
-                        </div>
-                    </form>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-trash3 me-2"></i>¿Eliminar Unidad?</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
+                <form action="/configuracion/unidades/{{ $unidad->id }}" method="POST">
+                    @csrf @method('DELETE')
+                    <div class="modal-body text-center">
+                        <i class="bi bi-exclamation-circle text-danger mb-3 d-block" style="font-size: 2.5rem;"></i>
+                        <p class="text-muted mb-0">Se eliminará la unidad <strong>"{{ $unidad->nombre }}"</strong>.</p>
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-danger fw-bold px-4">Eliminar</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -1309,16 +1680,18 @@ function cambiarMonedaGlobalRapido(pais) {
                 btnBO.className = 'btn btn-sm fw-bold px-3 rounded-2 ' + (pais === 'BO' ? 'btn-primary text-white shadow-sm' : 'btn-light text-secondary border-0');
                 btnPE.className = 'btn btn-sm fw-bold px-3 rounded-2 ' + (pais === 'PE' ? 'btn-primary text-white shadow-sm' : 'btn-light text-secondary border-0');
             }
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    toast: true,
-                    position: 'top-end',
-                    icon: 'success',
-                    title: data.mensaje,
-                    showConfirmButton: false,
-                    timer: 1800
-                });
+            if (typeof window.mostrarAlertaFlotante === 'function') {
+                window.mostrarAlertaFlotante(data.mensaje || 'Moneda actualizada.', 'success', 2500);
             }
+        } else {
+            if (typeof window.mostrarAlertaFlotante === 'function') {
+                window.mostrarAlertaFlotante(data.message || 'No se pudo actualizar la moneda.', 'danger', 4000);
+            }
+        }
+    })
+    .catch(() => {
+        if (typeof window.mostrarAlertaFlotante === 'function') {
+            window.mostrarAlertaFlotante('Error de conexión al cambiar la moneda.', 'danger', 4000);
         }
     })
     .finally(() => {

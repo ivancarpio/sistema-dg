@@ -21,13 +21,13 @@
     display: flex; align-items: center; justify-content: center;
     font-size: 1.3rem; flex-shrink: 0;
 }
-.fin-kpi-label { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; }
+.fin-kpi-label { font-size: 0.78125rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; }
 .fin-kpi-value { font-size: 1.55rem; font-weight: 800; line-height: 1.15; margin-top: 4px; }
-.fin-kpi-sub   { font-size: 0.74rem; margin-top: 6px; }
+.fin-kpi-sub   { font-size: 0.8125rem; margin-top: 6px; }
 
-.kpi-ingresos { background: linear-gradient(135deg, #eff6ff, #dbeafe); border-color: #bfdbfe; }
-.kpi-ingresos .fin-kpi-icon { background: rgba(37, 99, 235, 0.15); color: #2563eb; }
-.kpi-ingresos .fin-kpi-value, .kpi-ingresos .fin-kpi-label { color: #1e40af; }
+.kpi-ingresos { background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border-color: #bae6fd; }
+.kpi-ingresos .fin-kpi-icon { background: rgba(2, 132, 199, 0.14); color: #0284c7; }
+.kpi-ingresos .fin-kpi-value, .kpi-ingresos .fin-kpi-label { color: #0369a1; }
 
 .kpi-gastos { background: linear-gradient(135deg, #fef2f2, #fee2e2); border-color: #fecaca; }
 .kpi-gastos .fin-kpi-icon { background: rgba(220, 38, 38, 0.14); color: #dc2626; }
@@ -52,7 +52,7 @@
 .rank-badge {
     width: 24px; height: 24px; border-radius: 7px;
     display: inline-flex; align-items: center; justify-content: center;
-    font-size: 0.72rem; font-weight: 800; color: #fff; flex-shrink: 0;
+    font-size: 0.78125rem; font-weight: 800; color: #fff; flex-shrink: 0;
 }
 
 @media (max-width: 767.98px) {
@@ -96,7 +96,7 @@
             <input type="hidden" name="periodo" id="inputPeriodoFinanzas" value="{{ $periodo }}">
             <div class="row g-2 align-items-end">
                 <div class="col-12 col-lg-auto">
-                    <label class="text-muted fw-bold d-block mb-1" style="font-size:0.72rem; text-transform:uppercase; letter-spacing:1px;">
+                    <label class="text-muted fw-bold d-block mb-1" style="font-size:0.78125rem; text-transform:uppercase; letter-spacing:1px;">
                         <i class="bi bi-calendar3 me-1"></i>Período de Análisis
                     </label>
                     <div class="d-flex gap-2 flex-wrap">
@@ -237,20 +237,20 @@
                         @foreach($gastosPorCategoria as $idx => $cat)
                             @php
                                 $pct = $totalGastos > 0 ? round(($cat->total_monto / $totalGastos) * 100, 1) : 0;
-                                $color = $cat->chart_color ?? '#2563eb';
+                                $color = $cat->chart_color ?? '#0284c7';
                             @endphp
                             <div class="d-flex align-items-center justify-content-between p-2 rounded-3 bg-light border">
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="rank-badge" style="background-color: {{ $color }};">#{{ $idx + 1 }}</span>
                                     <i class="bi {{ $cat->icono }}" style="color: {{ $color }};"></i>
                                     <span class="fw-bold text-dark small">{{ $cat->nombre }}</span>
-                                    <span class="badge bg-white text-muted border fw-semibold" style="font-size: 0.68rem;">
+                                    <span class="badge bg-white text-muted border fw-semibold" style="font-size: 0.78125rem;">
                                         {{ $cat->total_cantidad }} reg.
                                     </span>
                                 </div>
                                 <div class="text-end">
                                     <span class="fw-bold text-danger small">{{ $monedaSimbolo }} {{ number_format($cat->total_monto, 2) }}</span>
-                                    <span class="badge rounded-pill ms-1 fw-bold" style="background-color: {{ $color }}18; color: {{ $color }}; font-size: 0.72rem;">
+                                    <span class="badge rounded-pill ms-1 fw-bold" style="background-color: {{ $color }}18; color: {{ $color }}; font-size: 0.78125rem;">
                                         {{ $pct }}%
                                     </span>
                                 </div>
@@ -285,7 +285,7 @@
             <div class="card-body p-4 d-flex flex-column justify-content-between">
                 {{-- Bloque A: De dónde salió el dinero --}}
                 <div class="mb-4">
-                    <div class="text-muted fw-bold text-uppercase mb-2" style="font-size:0.7rem; letter-spacing:0.6px;">
+                    <div class="text-muted fw-bold text-uppercase mb-2" style="font-size:0.78125rem; letter-spacing:0.6px;">
                         Flujo de Salidas por Origen del Dinero
                     </div>
                     <div class="row g-2">
@@ -324,7 +324,7 @@
 
                 {{-- Bloque B: Top 5 Gastos Individuales más grandes --}}
                 <div class="pt-3 border-top">
-                    <div class="text-muted fw-bold text-uppercase mb-2" style="font-size:0.7rem; letter-spacing:0.6px;">
+                    <div class="text-muted fw-bold text-uppercase mb-2" style="font-size:0.78125rem; letter-spacing:0.6px;">
                         <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Top Desembolsos Puntuales Más Altos
                     </div>
                     @forelse($topGastosIndividuales as $idx => $gTop)
@@ -333,10 +333,10 @@
                                 <div class="fw-bold text-dark small text-truncate">
                                     {{ $idx + 1 }}. {{ $gTop->descripcion }}
                                 </div>
-                                <div class="text-muted" style="font-size: 0.72rem;">
+                                <div class="text-muted" style="font-size: 0.78125rem;">
                                     {{ $gTop->fecha ? $gTop->fecha->format('d/m/Y H:i') : '—' }}
                                     &bull; {{ optional($gTop->categoria)->nombre ?? 'Sin categoría' }}
-                                    &bull; {{ $gTop->origen_pago === 'gaveta' ? 'Gaveta #' . $gTop->turno_caja_id : ($gTop->origen_pago === 'caja_chica' ? 'Caja Chica' : 'Banco/QR') }}
+                                    &bull; {{ $gTop->origen_pago === 'gaveta' ? 'Gaveta #' . $gTop->turno_caja_id : ($gTop->origen_pago === 'caja_chica' ? 'Caja Chica' : ($gTop->origen_pago === 'gerencia' ? 'Aporte Gerencia' : 'Banco/QR')) }}
                                 </div>
                             </div>
                             <span class="fw-bold text-danger small flex-shrink-0">{{ $monedaSimbolo }} {{ number_format($gTop->monto, 2) }}</span>
@@ -392,7 +392,7 @@
             <div class="table-responsive">
                 <table class="table table-hover align-middle m-0">
                     <thead class="table-light">
-                        <tr style="font-size:0.74rem; text-transform:uppercase;">
+                        <tr style="font-size:0.78125rem; text-transform:uppercase;">
                             <th class="ps-4">Fecha y Hora</th>
                             <th>Turno Gaveta</th>
                             <th>Método</th>
@@ -442,7 +442,7 @@
             <div class="table-responsive">
                 <table class="table table-hover align-middle m-0">
                     <thead class="table-light">
-                        <tr style="font-size:0.74rem; text-transform:uppercase;">
+                        <tr style="font-size:0.78125rem; text-transform:uppercase;">
                             <th class="ps-4">Fecha y Hora</th>
                             <th>Categoría</th>
                             <th>Descripción</th>
@@ -496,7 +496,7 @@
             <div class="table-responsive">
                 <table class="table table-hover align-middle m-0">
                     <thead class="table-light">
-                        <tr style="font-size:0.74rem; text-transform:uppercase;">
+                        <tr style="font-size:0.78125rem; text-transform:uppercase;">
                             <th class="ps-4">Turno</th>
                             <th>Estado</th>
                             <th>Cajero</th>

@@ -24,18 +24,18 @@
 }
 
 /* Borde izquierdo de color por tipo */
-.report-card.tipo-ventas    { border-left: 6px solid #1e40af; }
+.report-card.tipo-ventas    { border-left: 6px solid #0369a1; }
 .report-card.tipo-finanzas  { border-left: 6px solid #7c3aed; }
 .report-card.tipo-cierre    { border-left: 6px solid #16a34a; }
 .report-card.tipo-productos { border-left: 6px solid #0284c7; }
 
 /* Badge de categoría */
 .cat-badge {
-    font-size: 0.72rem; font-weight: 700;
+    font-size: 0.78125rem; font-weight: 700;
     letter-spacing: 0.5px; border-radius: 20px;
     padding: 5px 14px; display: inline-block;
 }
-.badge-ventas    { background-color: #1e3a8a; color: #fff; }
+.badge-ventas    { background-color: #0369a1; color: #fff; }
 .badge-finanzas  { background-color: #6d28d9; color: #fff; }
 .badge-cierre    { background-color: #16a34a; color: #fff; }
 .badge-productos { background-color: #0284c7; color: #fff; }
@@ -46,22 +46,22 @@
     display: flex; align-items: center; justify-content: center;
     font-size: 1.7rem; flex-shrink: 0;
 }
-.icon-ventas    { background: #eff6ff; color: #1e40af; }
+.icon-ventas    { background: #e0f2fe; color: #0369a1; }
 .icon-finanzas  { background: #f5f3ff; color: #7c3aed; }
 .icon-cierre    { background: #f0fdf4; color: #16a34a; }
 .icon-productos { background: #f0f9ff; color: #0284c7; }
 
 .report-title { font-size: 1.15rem; font-weight: 800; color: #0f172a; margin: 14px 0 6px; }
-.report-desc  { font-size: 0.85rem; color: #64748b; line-height: 1.5; margin: 0; }
+.report-desc  { font-size: 0.875rem; color: #475569; line-height: 1.5; margin: 0; }
 
 .report-footer {
     margin-top: 20px; padding-top: 14px;
     border-top: 1px dashed #e2e8f0;
     display: flex; align-items: center;
     justify-content: space-between;
-    font-size: 0.8rem; font-weight: 700;
+    font-size: 0.8125rem; font-weight: 700;
 }
-.report-footer-ventas    { color: #1e40af; }
+.report-footer-ventas    { color: #0369a1; }
 .report-footer-finanzas  { color: #7c3aed; }
 .report-footer-cierre    { color: #16a34a; }
 .report-footer-productos { color: #0284c7; }
@@ -111,13 +111,13 @@
     @endif
 </div>
 
-{{-- ===== LAS CUATRO TARJETAS DE REPORTE ===== --}}
+{{-- ===== TARJETAS DE REPORTE ===== --}}
 <div class="row g-4">
 
     {{-- ========================================== --}}
     {{-- TARJETA 1: REPORTE DE VENTAS              --}}
     {{-- ========================================== --}}
-    <div class="col-lg-6 col-md-6">
+    <div class="col-lg-4 col-md-6">
         <a href="/reportes/ventas" class="report-card tipo-ventas p-4 h-100 d-flex flex-column justify-content-between">
             <div>
                 <div class="d-flex align-items-start gap-3">
@@ -135,10 +135,10 @@
                     detallado por nota y cliente.
                 </p>
                 <div class="d-flex flex-wrap gap-2 mt-3">
-                    <div style="background:#eff6ff; border-radius:8px; padding:6px 12px; font-size:0.75rem; font-weight:700; color:#1e40af;">
+                    <div style="background:#e0f2fe; border-radius:8px; padding:6px 12px; font-size:0.78125rem; font-weight:700; color:#0369a1;">
                         <i class="bi bi-calendar-day me-1"></i> {{ $ventasMes }} ventas en el mes
                     </div>
-                    <div style="background:#f0fdf4; border-radius:8px; padding:6px 12px; font-size:0.75rem; font-weight:700; color:#16a34a;">
+                    <div style="background:#f0fdf4; border-radius:8px; padding:6px 12px; font-size:0.78125rem; font-weight:700; color:#16a34a;">
                         <i class="bi bi-cash me-1"></i> {{ $monedaSimbolo }} {{ number_format($totalRecaudadoMes, 2) }}
                     </div>
                 </div>
@@ -153,7 +153,7 @@
     {{-- ========================================== --}}
     {{-- TARJETA 2: REPORTE DE CAJA Y FINANZAS     --}}
     {{-- ========================================== --}}
-    <div class="col-lg-6 col-md-6">
+    <div class="col-lg-4 col-md-6">
         <a href="/reportes/finanzas" class="report-card tipo-finanzas p-4 h-100 d-flex flex-column justify-content-between">
             <div>
                 <div class="d-flex align-items-start gap-3">
@@ -170,10 +170,10 @@
                     y control de cuánto efectivo se saca de la gaveta para <strong>depósitos al banco</strong>.
                 </p>
                 <div class="d-flex flex-wrap gap-2 mt-3">
-                    <div style="background:#fef2f2; border-radius:8px; padding:6px 12px; font-size:0.75rem; font-weight:700; color:#dc2626;">
+                    <div style="background:#fef2f2; border-radius:8px; padding:6px 12px; font-size:0.78125rem; font-weight:700; color:#dc2626;">
                         <i class="bi bi-receipt me-1"></i> Gastos mes: {{ $monedaSimbolo }} {{ number_format($gastosMes ?? 0, 2) }}
                     </div>
-                    <div style="background:#f5f3ff; border-radius:8px; padding:6px 12px; font-size:0.75rem; font-weight:700; color:#7c3aed;">
+                    <div style="background:#f5f3ff; border-radius:8px; padding:6px 12px; font-size:0.78125rem; font-weight:700; color:#7c3aed;">
                         <i class="bi bi-bank me-1"></i> Retiros banco: {{ $monedaSimbolo }} {{ number_format($retirosBancoMes ?? 0, 2) }}
                     </div>
                 </div>
@@ -186,45 +186,9 @@
     </div>
 
     {{-- ========================================== --}}
-    {{-- TARJETA 3: REPORTE GENERAL DE PRODUCTOS   --}}
+    {{-- TARJETA 3: REPORTE DE CIERRE DE MES       --}}
     {{-- ========================================== --}}
-    <div class="col-lg-6 col-md-6">
-        <a href="/reportes/productos" class="report-card tipo-productos p-4 h-100 d-flex flex-column justify-content-between">
-            <div>
-                <div class="d-flex align-items-start gap-3">
-                    <div class="report-icon icon-productos">
-                        <i class="bi bi-boxes"></i>
-                    </div>
-                    <div class="flex-grow-1">
-                        <span class="cat-badge badge-productos">Catálogo</span>
-                        <div class="report-title">Productos e Inventario</div>
-                    </div>
-                </div>
-                <p class="report-desc mt-3">
-                    Auditoría completa del catálogo: códigos, marcas, unidades, existencias físicas,
-                    precios de <strong>Venta</strong>, <strong>Costo</strong> y <strong>Cliente Regular</strong>,
-                    con exportación completa a Excel.
-                </p>
-                <div class="d-flex flex-wrap gap-2 mt-3">
-                    <div style="background:#f0f9ff; border-radius:8px; padding:6px 12px; font-size:0.75rem; font-weight:700; color:#0284c7;">
-                        <i class="bi bi-box-seam me-1"></i> {{ $totalProductos }} productos
-                    </div>
-                    <div style="background:#f8fafc; border-radius:8px; padding:6px 12px; font-size:0.75rem; font-weight:700; color:#475569;">
-                        <i class="bi bi-tag me-1"></i> Todos los precios
-                    </div>
-                </div>
-            </div>
-            <div class="report-footer report-footer-productos">
-                <span><i class="bi bi-file-earmark-excel-fill me-1"></i> Exportar a Excel</span>
-                <span class="fw-bold">Ver Catálogo <i class="bi bi-arrow-right ms-1"></i></span>
-            </div>
-        </a>
-    </div>
-
-    {{-- ========================================== --}}
-    {{-- TARJETA 4: REPORTE DE CIERRE DE MES       --}}
-    {{-- ========================================== --}}
-    <div class="col-lg-6 col-md-6">
+    <div class="col-lg-4 col-md-6">
         <a href="/reportes/cierre-mes" class="report-card tipo-cierre p-4 h-100 d-flex flex-column justify-content-between">
             <div>
                 <div class="d-flex align-items-start gap-3">
@@ -241,7 +205,7 @@
                     para auditar el <strong>total en tienda</strong> físico. Verificación casilla por casilla y Excel formal.
                 </p>
                 <div class="mt-3">
-                    <div class="d-flex justify-content-between mb-1" style="font-size:0.75rem; font-weight:700; color:#16a34a;">
+                    <div class="d-flex justify-content-between mb-1" style="font-size:0.78125rem; font-weight:700; color:#16a34a;">
                         <span><i class="bi bi-check2-circle me-1"></i> {{ $checksMes }} de {{ $totalProductos }} listos</span>
                         <span>{{ $porcentajeCierre }}%</span>
                     </div>

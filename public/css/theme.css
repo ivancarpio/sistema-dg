@@ -1,0 +1,439 @@
+/* ==========================================================================
+   SISTEMA DG — THEME GLOBAL Y DESIGN SYSTEM (Extraído del Dashboard Real)
+   Fuente oficial: Inter (400, 500, 600, 700)
+   Estándares de contraste, legibilidad >=14px y modales unificados.
+   ========================================================================== */
+
+:root {
+    /* 1. Superficies y Fondos */
+    --bg-body: #f4f7fb;
+    --surface-card: #ffffff;
+    --surface-subtle: #f8fafc;
+    --border-subtle: #e2e8f0;
+    --border-divider: #f1f5f9;
+    --border-input: #cbd5e1;
+
+    /* 2. Azul Marino Institucional (Sidebar + KPIs + Modales Header) */
+    --sidebar-bg: #0b1a2d;
+    --sidebar-bg-end: #071322;
+    --sidebar-surface: #0f233d;
+    --sidebar-footer-bg: #071220;
+    --navy-900: #0b1a2d;
+    --navy-950: #071322;
+    --navy-surface: #0f233d;
+    --navy-gradient: linear-gradient(180deg, #0b1a2d 0%, #071322 100%);
+    --navy-header-gradient: linear-gradient(135deg, #0b1a2d 0%, #0f233d 100%);
+    --kpi-bg-start: #0d233a;
+    --kpi-bg-end: #081626;
+    --kpi-gradient: linear-gradient(145deg, #0d233a 0%, #081626 100%);
+
+    /* Dimensions Sidebar */
+    --sidebar-width: 260px;
+    --sidebar-collapsed-width: 82px;
+    --sidebar-mobile-width: 285px;
+    --mobile-nav-height: 60px;
+
+    /* 3. Azul de Acento Unificado (Único azul activo del sistema) */
+    --color-primary: #0284c7;
+    --color-primary-hover: #0369a1;
+    --color-primary-mid: #0ea5e9;
+    --color-primary-light: #38bdf8;
+    --color-primary-lighter: #7dd3fc;
+    --color-primary-subtle: #e0f2fe;
+    --color-primary-border: #bae6fd;
+    --primary-gradient: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+    --primary-gradient-hover: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+
+    /* 4. Textos con Contraste Accesible */
+    --text-primary: #0f172a;
+    --text-body: #1e293b;
+    --text-secondary: #475569;       /* Mínimo permitido sobre fondo claro */
+    --text-on-navy: #ffffff;
+    --text-on-navy-muted: #cbd5e1;   /* Mínimo permitido sobre azul marino */
+
+    /* 5. Semánticos */
+    --color-success: #16a34a;
+    --color-success-text: #15803d;
+    --color-success-bg: #f0fdf4;
+    --color-success-border: #bbf7d0;
+    --color-warning: #d97706;
+    --color-warning-text: #b45309;
+    --color-warning-bg: #fef3c7;
+    --color-warning-border: #fde68a;
+    --color-danger: #dc2626;
+    --color-danger-hover: #b91c1c;
+    --color-danger-text: #b91c1c;
+    --color-danger-bg: #fee2e2;
+    --color-danger-border: #fecaca;
+    --color-danger-on-navy: #f87171;
+
+    /* 6. Tipografía */
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    --font-size-base: 0.875rem;      /* 14px */
+    --font-size-label: 0.875rem;     /* 14px */
+    --font-size-secondary: 0.8125rem;/* 13px */
+    --font-size-micro: 0.78125rem;   /* 12.5px mínimo absoluto */
+    --font-size-modal-title: 1.125rem;/* 18px */
+
+    /* 7. Radios y Sombras */
+    --radius-card: 20px;
+    --radius-modal: 16px;
+    --radius-control: 10px;
+    --card-radius: 20px;
+    --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+    --shadow-card-hover: 0 10px 28px -4px rgba(15, 23, 42, 0.08);
+    --shadow-kpi: 0 8px 24px -4px rgba(7, 20, 36, 0.25);
+    --shadow-kpi-hover: 0 16px 36px -4px rgba(2, 132, 199, 0.28);
+    --shadow-sidebar: 6px 0 30px rgba(7, 19, 34, 0.22);
+    --shadow-modal: 0 20px 45px rgba(15, 23, 42, 0.22);
+    --shadow-primary: 0 4px 14px rgba(2, 132, 199, 0.28);
+    --shadow-primary-hover: 0 6px 18px rgba(2, 132, 199, 0.38);
+
+    /* Sobrescritura de tokens Bootstrap 5 para unificar el azul de acento */
+    --bs-primary: #0284c7;
+    --bs-primary-rgb: 2, 132, 199;
+    --bs-primary-text-emphasis: #0369a1;
+    --bs-primary-bg-subtle: #e0f2fe;
+    --bs-primary-border-subtle: #bae6fd;
+    --bs-info: #0ea5e9;
+    --bs-info-rgb: 14, 165, 233;
+    --bs-info-text-emphasis: #0369a1;
+    --bs-info-bg-subtle: #e0f2fe;
+    --bs-info-border-subtle: #bae6fd;
+    --bs-success: #16a34a;
+    --bs-success-rgb: 22, 163, 74;
+    --bs-success-text-emphasis: #15803d;
+    --bs-success-bg-subtle: #f0fdf4;
+    --bs-success-border-subtle: #bbf7d0;
+    --bs-warning: #d97706;
+    --bs-warning-rgb: 217, 119, 6;
+    --bs-warning-text-emphasis: #b45309;
+    --bs-warning-bg-subtle: #fef3c7;
+    --bs-warning-border-subtle: #fde68a;
+    --bs-danger: #dc2626;
+    --bs-danger-rgb: 220, 38, 38;
+    --bs-danger-text-emphasis: #b91c1c;
+    --bs-danger-bg-subtle: #fee2e2;
+    --bs-danger-border-subtle: #fecaca;
+    --bs-link-color: #0284c7;
+    --bs-link-color-rgb: 2, 132, 199;
+    --bs-link-hover-color: #0369a1;
+    --bs-link-hover-color-rgb: 3, 105, 161;
+    --bs-body-font-family: var(--font-sans);
+    --bs-body-font-size: 0.875rem;
+    --bs-body-color: #0f172a;
+    --bs-body-bg: #f4f7fb;
+    --bs-secondary-color: #475569;
+}
+
+/* ==========================================================================
+   TIPOGRAFÍA GLOBAL Y LEGIBILIDAD (>=14px + Tabular Numbers)
+   ========================================================================== */
+html,
+body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Montos, cifras y tablas perfectamente alineadas */
+.tabular-nums,
+table,
+.table,
+.kpi-ems-amount,
+.stat-val-venta,
+input[type="number"],
+.font-monospace {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Mínimo 14px en textos normales, tablas, formularios y botones */
+.main-content,
+.main-content p,
+.main-content td,
+.main-content th,
+.main-content .form-control,
+.main-content .form-select,
+.main-content .input-group-text,
+.modal-body,
+.modal-body .form-control,
+.modal-body .form-select {
+    font-size: max(0.875rem, 14px);
+}
+
+.main-content .form-label,
+.modal-body .form-label,
+.form-label-custom {
+    font-size: 0.875rem; /* 14px */
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Mínimo 12.5px-13px en textos secundarios, badges y subtítulos */
+.main-content small,
+.main-content .small,
+.main-content .form-text,
+.main-content .badge,
+.modal small,
+.modal .small,
+.modal .badge {
+    font-size: max(0.78125rem, 12.5px);
+}
+
+/* Contraste seguro sobre fondo claro */
+.text-muted,
+.text-secondary,
+.form-text {
+    color: var(--text-secondary) !important;
+}
+
+/* Contraste seguro sobre fondos azul marino */
+.sidebar-custom .text-white-50,
+.sidebar-custom .nav-subtitle,
+.sidebar-custom .subnav-subtitle,
+.card-kpi-ems .kpi-ems-sub,
+.card-kpi-ems .text-white-50,
+.modal-header .text-white-50 {
+    color: var(--text-on-navy-muted) !important;
+    font-size: 0.78125rem !important; /* 12.5px mínimo */
+}
+
+.sidebar-section-title span {
+    color: var(--text-on-navy-muted) !important;
+    font-size: 0.78125rem !important;
+}
+
+/* ==========================================================================
+   UNIFICACIÓN DEL AZUL DE ACENTO EN BOTONES, BADGES Y VARIANTES TRANSLÚCIDAS
+   REGLA CRÍTICA: .bg-primary DEBE usar rgba(var(--bs-primary-rgb), var(--bs-bg-opacity, 1))
+   para nunca romper .bg-opacity-10/-15/-20/-25 en íconos y pills.
+   ========================================================================== */
+.text-primary {
+    color: var(--color-primary) !important;
+}
+
+/* Soporte completo de opacidad Bootstrap 5 (incluye pasos intermedios 15 y 20) */
+.bg-opacity-10 { --bs-bg-opacity: 0.1; }
+.bg-opacity-15 { --bs-bg-opacity: 0.15; }
+.bg-opacity-20 { --bs-bg-opacity: 0.2; }
+.bg-opacity-25 { --bs-bg-opacity: 0.25; }
+.bg-opacity-50 { --bs-bg-opacity: 0.5; }
+.bg-opacity-75 { --bs-bg-opacity: 0.75; }
+.bg-opacity-100 { --bs-bg-opacity: 1; }
+
+.border-opacity-10 { --bs-border-opacity: 0.1; }
+.border-opacity-15 { --bs-border-opacity: 0.15; }
+.border-opacity-20 { --bs-border-opacity: 0.2; }
+.border-opacity-25 { --bs-border-opacity: 0.25; }
+.border-opacity-50 { --bs-border-opacity: 0.5; }
+
+.bg-primary {
+    background-color: rgba(var(--bs-primary-rgb), var(--bs-bg-opacity, 1)) !important;
+}
+
+.text-bg-primary {
+    color: #ffffff !important;
+    background-color: rgba(var(--bs-primary-rgb), var(--bs-bg-opacity, 1)) !important;
+}
+
+/* Badges o bloques sólidos .bg-primary mantienen texto blanco legible */
+.badge.bg-primary:not([class*="bg-opacity-"]):not([class*="text-"]),
+.bg-primary:not([class*="bg-opacity-"]).text-white {
+    color: #ffffff !important;
+}
+
+/* Contenedores de íconos y pills translúcidas (.bg-primary.bg-opacity-*) */
+.bg-primary[class*="bg-opacity-"].text-primary {
+    color: var(--color-primary) !important;
+}
+
+.badge.bg-primary[class*="bg-opacity-"].text-primary,
+.badge.bg-primary[class*="bg-opacity-"]:not([class*="text-"]),
+.btn.bg-primary[class*="bg-opacity-"].text-primary {
+    color: var(--color-primary-hover) !important;
+}
+
+.btn.bg-primary[class*="bg-opacity-"]:hover {
+    background-color: var(--color-primary-subtle) !important;
+    color: var(--color-primary-hover) !important;
+}
+
+.bg-primary-subtle,
+.bg-primary-subtle.text-primary,
+.badge.bg-primary-subtle:not([class*="text-"]) {
+    background-color: var(--color-primary-subtle) !important;
+    color: var(--color-primary-hover) !important;
+}
+
+/* Contraste legible en badges e íconos .bg-info / .bg-warning sutiles o translúcidos */
+.bg-info-subtle.text-info,
+.bg-info-subtle.text-info-emphasis,
+.bg-info[class*="bg-opacity-"].text-info,
+.bg-info[class*="bg-opacity-"].text-info-emphasis {
+    color: var(--color-primary-hover) !important;
+}
+
+.bg-warning-subtle.text-warning,
+.bg-warning-subtle.text-warning-emphasis,
+.bg-warning[class*="bg-opacity-"].text-warning,
+.bg-warning[class*="bg-opacity-"].text-warning-emphasis {
+    color: var(--color-warning-text) !important;
+}
+
+.border-primary {
+    border-color: rgba(var(--bs-primary-rgb), var(--bs-border-opacity, 1)) !important;
+}
+
+.border-primary-subtle {
+    border-color: var(--color-primary-border) !important;
+}
+
+.btn-primary {
+    background: var(--primary-gradient) !important;
+    background-color: var(--color-primary) !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: var(--shadow-primary) !important;
+    font-weight: 700;
+    border-radius: var(--radius-control);
+    font-size: 0.875rem;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background: var(--primary-gradient-hover) !important;
+    background-color: var(--color-primary-hover) !important;
+    color: #ffffff !important;
+    box-shadow: var(--shadow-primary-hover) !important;
+    transform: translateY(-1px);
+}
+
+.btn-outline-primary {
+    color: var(--color-primary) !important;
+    border-color: var(--color-primary) !important;
+    font-weight: 600;
+    border-radius: var(--radius-control);
+}
+
+.btn-outline-primary:hover,
+.btn-check:checked + .btn-outline-primary {
+    background-color: var(--color-primary) !important;
+    border-color: var(--color-primary) !important;
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+   ESTÁNDAR ÚNICO OBLIGATORIO DE MODALES (SISTEMA DG)
+   Cabecera: Azul marino del sidebar (#0b1a2d -> #0f233d), título blanco 18px (600)
+   Cuerpo: Blanco #FFFFFF con padding amplio y labels 14px semibold
+   Footer: #F8FAFC con borde superior #E2E8F0, Cancelar neutro y acción #0284C7 (o rojo eliminar/anular)
+   ========================================================================== */
+.modal .modal-content {
+    background-color: var(--surface-card) !important;
+    border: none !important;
+    border-radius: var(--radius-modal) !important;
+    box-shadow: var(--shadow-modal) !important;
+    overflow: hidden;
+}
+
+.modal .modal-header {
+    background: var(--navy-header-gradient) !important;
+    background-color: var(--navy-900) !important;
+    color: var(--text-on-navy) !important;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.18) !important;
+    padding: 16px 24px !important;
+    align-items: center;
+}
+
+.modal .modal-header .modal-title,
+.modal .modal-header h5,
+.modal .modal-header h6 {
+    color: var(--text-on-navy) !important;
+    font-size: var(--font-size-modal-title) !important; /* 18px */
+    font-weight: 600 !important;
+    line-height: 1.3;
+    margin: 0;
+}
+
+.modal .modal-header .modal-title i,
+.modal .modal-header h5 i,
+.modal .modal-header h6 i {
+    color: var(--color-primary-light) !important;
+}
+
+.modal .modal-header small,
+.modal .modal-header .small {
+    color: var(--text-on-navy-muted) !important;
+    font-size: 0.8125rem !important; /* 13px */
+}
+
+.modal .modal-header .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%) !important;
+    opacity: 0.85 !important;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.modal .modal-header .btn-close:hover {
+    opacity: 1 !important;
+    transform: scale(1.06);
+}
+
+.modal .modal-body {
+    background-color: var(--surface-card) !important;
+    color: var(--text-primary);
+    padding: 24px !important;
+    font-size: 0.875rem; /* 14px */
+}
+
+.modal .modal-body label,
+.modal .modal-body .form-label {
+    font-size: 0.875rem !important; /* 14px */
+    font-weight: 600 !important;
+    color: var(--text-primary) !important;
+}
+
+.modal .modal-footer {
+    background-color: var(--surface-subtle) !important;
+    border-top: 1px solid var(--border-subtle) !important;
+    padding: 16px 24px !important;
+    gap: 10px;
+}
+
+/* Botón Cancelar neutro estándar dentro de modales */
+.modal .modal-footer .btn-modal-cancel,
+.modal .modal-footer .btn-light,
+.modal .modal-footer .btn-secondary {
+    background-color: #ffffff !important;
+    border: 1px solid var(--border-input) !important;
+    color: #334155 !important;
+    font-weight: 600;
+    border-radius: var(--radius-control);
+    padding: 8px 18px;
+}
+
+.modal .modal-footer .btn-modal-cancel:hover,
+.modal .modal-footer .btn-light:hover,
+.modal .modal-footer .btn-secondary:hover {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+    border-color: #94a3b8 !important;
+}
+
+/* Acción destructiva permitida únicamente para Eliminar / Anular */
+.modal .modal-footer .btn-danger,
+.btn-danger {
+    background-color: var(--color-danger) !important;
+    border-color: var(--color-danger) !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    border-radius: var(--radius-control);
+}
+
+.modal .modal-footer .btn-danger:hover,
+.btn-danger:hover {
+    background-color: var(--color-danger-hover) !important;
+    border-color: var(--color-danger-hover) !important;
+}

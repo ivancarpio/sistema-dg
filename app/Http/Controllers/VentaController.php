@@ -9,6 +9,7 @@ use App\Models\Movimiento;
 use App\Models\User;
 use App\Models\Cliente;
 use App\Models\Configuracion;
+use App\Models\ConfiguracionFiscal;
 use App\Models\ArqueoCaja;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +20,7 @@ class VentaController extends Controller
     // 1. Mostrar el historial de ventas y análisis de compradores
     public function index(Request $request)
     {
-        $query = Venta::with(['usuario', 'usuarioAnulacion', 'pagos', 'ventaOrigen']);
+        $query = Venta::with(['usuario', 'usuarioAnulacion', 'pagos', 'ventaOrigen', 'comprobanteConsolidado', 'notasConsolidadas', 'clienteRelacionado']);
 
         // --- FILTROS ---
         if ($request->filled('buscar')) {
@@ -30,9 +31,14 @@ class VentaController extends Controller
                     $q->where(function($sub) use ($p) {
                         $sub->where('cliente', 'LIKE', "%{$p}%")
                             ->orWhere('numero_nota', 'LIKE', "%{$p}%")
+                            ->orWhere('numero_completo', 'LIKE', "%{$p}%")
                             ->orWhereHas('detalles.producto', function($qp) use ($p) {
                                 $qp->where('nombre', 'LIKE', "%{$p}%")
                                    ->orWhere('codigo', 'LIKE', "%{$p}%");
+                            })
+                            ->orWhereHas('clienteRelacionado', function($qc) use ($p) {
+                                $qc->where('numero_documento', 'LIKE', "%{$p}%")
+                                   ->orWhere('ci_nit', 'LIKE', "%{$p}%");
                             });
                     });
                 }
@@ -53,14 +59,25 @@ class VentaController extends Controller
             } elseif ($ft === 'anuladas') {
                 $query->where('estado', 'Anulada');
             } elseif ($ft === 'fisicas') {
-                $query->where('numero_nota', 'NOT LIKE', 'SYS-%');
+                $query->whereNull('serie')
+                      ->where(function ($s) {
+                          $s->where('tipo_documento', 'T')->orWhereNull('tipo_documento');
+                      })
+                      ->where('numero_nota', 'NOT LIKE', 'SYS-%');
             } elseif ($ft === 'sistema') {
-                $query->where('numero_nota', 'LIKE', 'SYS-%');
+                $query->where(function ($s) {
+                    $s->where('numero_nota', 'LIKE', 'SYS-%')
+                      ->orWhereNotNull('serie');
+                });
             }
         } else {
             // Compatibilidad
             if ($request->has('notas_fisicas')) {
-                $query->where('numero_nota', 'NOT LIKE', 'SYS-%');
+                $query->whereNull('serie')
+                      ->where(function ($s) {
+                          $s->where('tipo_documento', 'T')->orWhereNull('tipo_documento');
+                      })
+                      ->where('numero_nota', 'NOT LIKE', 'SYS-%');
             }
             if ($request->filled('estado')) {
                 $query->where('estado', $request->estado);
@@ -73,23 +90,31 @@ class VentaController extends Controller
         $allowedSorts = ['numero_nota', 'fecha', 'cliente', 'total'];
         
         if (in_array($sortBy, $allowedSorts)) {
-            $query->orderBy($sortBy, $sortOrder);
+            $query->orderBy($sortBy, $sortOrder)->orderBy('id', 'desc');
         } else {
-            $query->orderBy('fecha', 'desc');
+            $query->orderBy('fecha', 'desc')->orderBy('id', 'desc');
         }
 
         $ventas = $query->get();
         $cajeros = User::orderBy('name')->get();
 
-        // Métricas superiores para el panel
+        // Métricas superiores para el panel (excluyendo notas T001 absorbidas en un comprobante consolidado para no duplicar ingresos)
         $totalVentasCount = Venta::count();
-        $totalFacturado = Venta::where('estado', '!=', 'Anulada')->sum('total');
-        $totalCompletadas = Venta::where('estado', '!=', 'Anulada')->count();
-        $totalFisicas = Venta::where('estado', '!=', 'Anulada')->where('numero_nota', 'NOT LIKE', 'SYS-%')->count();
+        $totalFacturado = Venta::where('estado', '!=', 'Anulada')->whereNull('comprobante_consolidado_id')->sum('total');
+        $totalCompletadas = Venta::where('estado', '!=', 'Anulada')->whereNull('comprobante_consolidado_id')->count();
+        $totalFisicas = Venta::where('estado', '!=', 'Anulada')
+            ->whereNull('comprobante_consolidado_id')
+            ->whereNull('serie')
+            ->where(function ($s) {
+                $s->where('tipo_documento', 'T')->orWhereNull('tipo_documento');
+            })
+            ->where('numero_nota', 'NOT LIKE', 'SYS-%')
+            ->count();
         $totalAnuladas = Venta::where('estado', 'Anulada')->count();
 
         // Compradores Recurrentes / Análisis de Clientes de Mostrador
         $compradores = Venta::where('estado', '!=', 'Anulada')
+            ->whereNull('comprobante_consolidado_id')
             ->whereNotNull('cliente')
             ->where('cliente', '!=', '')
             ->where('cliente', '!=', 'Cliente Ocasional')
@@ -114,9 +139,14 @@ class VentaController extends Controller
     }
 
     // 2. Generar el PDF
-    public function pdf($id)
+    public function pdf(Request $request, $id)
     {
-        $venta = Venta::with(['detalles.producto', 'usuario'])->findOrFail($id);
+        $venta = Venta::with(['detalles.producto', 'usuario', 'pagos', 'clienteRelacionado'])->findOrFail($id);
+
+        // Si es Boleta (03) o Factura (01) electrónica, mostrar SIEMPRE su formato oficial (nunca decir "Nota de Venta")
+        if ($venta->es_comprobante_electronico) {
+            return app(ComprobanteController::class)->imprimir($request, $id, 'a4');
+        }
 
         $empresa = [
             'nombre'    => Configuracion::get('nombre_empresa', 'Distribuidora Guadalupe'),
@@ -137,7 +167,7 @@ class VentaController extends Controller
         }
 
         $pdf = Pdf::loadView('ventas.pdf', compact('venta', 'empresa', 'logoBase64'));
-        return $pdf->stream('Nota_Venta_' . $venta->numero_nota . '.pdf');
+        return $pdf->stream('Nota_Venta_' . ($venta->numero_nota ?: $venta->id) . '.pdf');
     }
 
     // 3. Anular venta con registro de auditoría (motivo, usuario y fecha)
@@ -154,57 +184,119 @@ class VentaController extends Controller
             'motivo.min'      => 'El motivo debe tener al menos 3 caracteres.',
         ]);
 
-        $venta = Venta::with('detalles')->findOrFail($id);
-
-        if ($venta->estado == 'Anulada') {
-            return back()->with('error', 'Esta venta ya fue anulada anteriormente.');
-        }
-
         DB::beginTransaction();
         try {
-            $motivoTexto = trim($request->motivo);
-            $usuarioId   = Auth::id() ?? 1;
+            $venta = Venta::with(['detalles', 'notasConsolidadas', 'pagos'])->lockForUpdate()->findOrFail($id);
 
-            // 1. Recorrer los productos de esta venta
-            foreach ($venta->detalles as $detalle) {
-                $producto = Producto::find($detalle->id_producto ?? $detalle->producto_id); 
-                
-                if ($producto) {
-                    $stockAnterior = intval($producto->stock ?? 0);
-                    $factor = (!empty($detalle->factor_conversion) && floatval($detalle->factor_conversion) > 0)
-                        ? floatval($detalle->factor_conversion)
-                        : 1.0;
-                    $cantidadDevuelta = intval(ceil(floatval($detalle->cantidad) * $factor));
-                    $stockNuevo = $stockAnterior + $cantidadDevuelta;
+            if ($venta->estado == 'Anulada') {
+                DB::rollBack();
+                return back()->with('error', 'Esta venta ya fue anulada anteriormente.');
+            }
 
-                    // A. Devolvemos el stock físico al módulo de Productos
-                    $producto->stock = $stockNuevo; 
-                    $producto->save();
-                    
-                    // B. Registramos la auditoría en el módulo de Inventario (Kardex de Devolución)
-                    $textoUnidad = !empty($detalle->unidad_medida) ? " ({$detalle->cantidad} {$detalle->unidad_medida})" : "";
-                    $movimiento = new Movimiento();
-                    $movimiento->id_producto    = $producto->id;
-                    $movimiento->tipo           = 'Devolución';
-                    $movimiento->cantidad       = $cantidadDevuelta;
-                    $movimiento->stock_anterior = $stockAnterior;
-                    $movimiento->stock_nuevo    = $stockNuevo;
-                    $movimiento->motivo         = 'Devolución por Anulación #' . ($venta->numero_nota ?? ('SYS-'.str_pad($venta->id, 6, '0', STR_PAD_LEFT))) . $textoUnidad . ' (Motivo: ' . $motivoTexto . ')';
-                    $movimiento->id_usuario     = $usuarioId;
-                    $movimiento->fecha          = now();
-                    $movimiento->save();
+            if (!empty($venta->comprobante_consolidado_id)) {
+                DB::rollBack();
+                return back()->with('error', "Esta nota ya fue consolidada en el comprobante #{$venta->comprobante_consolidado_id}. Para anularla, debes anular primero el comprobante consolidado.");
+            }
+
+            $esConsolidado = $venta->notasConsolidadas && $venta->notasConsolidadas->count() > 0;
+            $motivoTexto   = trim($request->motivo);
+            $usuarioId     = Auth::id() ?? 1;
+
+            if ($esConsolidado) {
+                // Si anulamos un comprobante consolidado, NO devolvemos stock físico (las notas T001 siguen siendo válidas)
+                // y liberamos las notas originales para que puedan volver a facturarse/consolidarse si se desea.
+                Venta::where('comprobante_consolidado_id', $venta->id)->update([
+                    'comprobante_consolidado_id' => null
+                ]);
+            } else {
+                // Venta normal o Boleta/Factura emitida directamente desde POS -> devolver stock con bloqueo concurrente
+                foreach ($venta->detalles as $detalle) {
+                    $producto = Producto::lockForUpdate()->find($detalle->id_producto ?? $detalle->producto_id);
+
+                    if ($producto) {
+                        $stockAnterior = intval($producto->stock ?? 0);
+                        $factor = (!empty($detalle->factor_conversion) && floatval($detalle->factor_conversion) > 0)
+                            ? floatval($detalle->factor_conversion)
+                            : 1.0;
+                        $cantidadDevuelta = intval(ceil(floatval($detalle->cantidad) * $factor));
+                        $stockNuevo = $stockAnterior + $cantidadDevuelta;
+
+                        $producto->stock = $stockNuevo;
+                        $producto->save();
+
+                        $textoUnidad = !empty($detalle->unidad_medida) ? " ({$detalle->cantidad} {$detalle->unidad_medida})" : "";
+                        $movimiento = new Movimiento();
+                        $movimiento->id_producto    = $producto->id;
+                        $movimiento->tipo           = 'Devolución';
+                        $movimiento->cantidad       = $cantidadDevuelta;
+                        $movimiento->stock_anterior = $stockAnterior;
+                        $movimiento->stock_nuevo    = $stockNuevo;
+                        $movimiento->motivo         = 'Devolución por Anulación #' . ($venta->numero_nota ?? ('SYS-' . str_pad($venta->id, 6, '0', STR_PAD_LEFT))) . $textoUnidad . ' (Motivo: ' . $motivoTexto . ')';
+                        $movimiento->id_usuario     = $usuarioId;
+                        $movimiento->fecha          = now();
+                        $movimiento->save();
+                    }
+                }
+
+                // Revertir montos en el turno de caja ABIERTO si hubo pagos registrados en esta sesión activa
+                $arqueoActivo = ArqueoCaja::sesionActivaLocked();
+                if ($arqueoActivo) {
+                    $pagosEnTurno = $venta->pagos->where('arqueo_caja_id', $arqueoActivo->id);
+                    $montoEfectivoTurno = round((float) $pagosEnTurno->where('metodo_pago', '!=', 'QR')->sum('monto'), 2);
+                    $montoQrTurno       = round((float) $pagosEnTurno->where('metodo_pago', 'QR')->sum('monto'), 2);
+                    $sim = Configuracion::monedaSimbolo();
+
+                    if ($montoEfectivoTurno > 0) {
+                        if ($arqueoActivo->efectivo_esperado < $montoEfectivoTurno) {
+                            throw new \RuntimeException("Efectivo insuficiente en Gaveta para devolver {$sim} " . number_format($montoEfectivoTurno, 2) . " por anulación (Disponible: {$sim} " . number_format($arqueoActivo->efectivo_esperado, 2) . ").");
+                        }
+                        \App\Models\MovimientoCaja::create([
+                            'arqueo_caja_id' => $arqueoActivo->id,
+                            'id_usuario'     => $usuarioId,
+                            'id_venta'       => $venta->id,
+                            'tipo'           => 'egreso_devolucion',
+                            'metodo_pago'    => 'Efectivo',
+                            'monto'          => $montoEfectivoTurno,
+                            'motivo'         => 'Devolución por anulación #' . $venta->numero_identificador . ' (' . $motivoTexto . ')',
+                            'fecha'          => now(),
+                        ]);
+                        $arqueoActivo->increment('total_egresos', $montoEfectivoTurno);
+                    }
+
+                    if ($montoQrTurno > 0) {
+                        \App\Models\MovimientoCaja::create([
+                            'arqueo_caja_id' => $arqueoActivo->id,
+                            'id_usuario'     => $usuarioId,
+                            'id_venta'       => $venta->id,
+                            'tipo'           => 'egreso_devolucion',
+                            'metodo_pago'    => 'QR',
+                            'monto'          => $montoQrTurno,
+                            'motivo'         => 'Reversión QR por anulación #' . $venta->numero_identificador . ' (' . $motivoTexto . ')',
+                            'fecha'          => now(),
+                        ]);
+                        $descuentoQr = min((float) $arqueoActivo->total_qr_sistema, $montoQrTurno);
+                        if ($descuentoQr > 0) {
+                            $arqueoActivo->decrement('total_qr_sistema', $descuentoQr);
+                        }
+                    }
                 }
             }
 
             // 2. Marcar la venta como anulada con trazabilidad completa
-            $venta->estado               = 'Anulada';
+            $venta->estado = 'Anulada';
+            if ($venta->es_comprobante_electronico) {
+                $venta->estado_sunat = 'ANULADO';
+            }
             $venta->motivo_anulacion     = $motivoTexto;
             $venta->id_usuario_anulacion = $usuarioId;
             $venta->fecha_anulacion      = now();
             $venta->save();
 
             DB::commit();
-            return back()->with('success', 'Venta anulada correctamente. Stock devuelto al inventario y bitácora de anulación registrada.')->with('anulada_id', $venta->id);
+            $msg = $esConsolidado
+                ? 'Comprobante consolidado anulado correctamente. Las notas de venta originales fueron liberadas sin alterar el inventario físico.'
+                : 'Venta anulada correctamente. Stock devuelto al inventario y bitácora de anulación registrada.';
+            return back()->with('success', $msg)->with('anulada_id', $venta->id);
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -227,24 +319,28 @@ class VentaController extends Controller
             'metodo_pago.required' => 'Debes seleccionar el método de pago del cobro.',
         ]);
 
-        $venta = Venta::findOrFail($id);
-
-        if ($venta->estado === 'Anulada') {
-            return back()->with('error', 'No se puede registrar pagos en una venta anulada.');
-        }
-
-        $saldoActual = floatval($venta->saldo_pendiente ?? 0);
-        if ($saldoActual <= 0) {
-            return back()->with('error', 'Esta venta ya se encuentra liquidada al 100%. Saldo pendiente: ' . $sim . ' 0.00.');
-        }
-
-        $abono = floatval($request->monto_abono);
-        if ($abono > $saldoActual) {
-            $abono = $saldoActual;
-        }
-
         DB::beginTransaction();
         try {
+            $venta = Venta::lockForUpdate()->findOrFail($id);
+
+            if ($venta->estado === 'Anulada') {
+                DB::rollBack();
+                return back()->with('error', 'No se puede registrar pagos en una venta anulada.');
+            }
+
+            if (!empty($venta->comprobante_consolidado_id)) {
+                DB::rollBack();
+                return back()->with('error', 'Esta nota ya fue consolidada en un comprobante oficial. Registra el cobro en el comprobante consolidado.');
+            }
+
+            $saldoActual = floatval($venta->saldo_pendiente ?? 0);
+            if ($saldoActual <= 0) {
+                DB::rollBack();
+                return back()->with('error', 'Esta venta ya se encuentra liquidada al 100%. Saldo pendiente: ' . $sim . ' 0.00.');
+            }
+
+            $abono = round(min($saldoActual, floatval($request->monto_abono)), 2);
+
             $nuevoSaldo = max(0, round($saldoActual - $abono, 2));
             $nuevoPagado = round(floatval($venta->monto_pagado ?? 0) + $abono, 2);
 
@@ -255,7 +351,7 @@ class VentaController extends Controller
             }
             $venta->save();
 
-            $arqueoActivo = \App\Models\ArqueoCaja::sesionActiva();
+            $arqueoActivo = ArqueoCaja::sesionActivaLocked();
             \App\Models\PagoVenta::create([
                 'id_venta'       => $venta->id,
                 'arqueo_caja_id' => $arqueoActivo?->id,
@@ -289,5 +385,24 @@ class VentaController extends Controller
             DB::rollBack();
             return back()->with('error', 'Error al registrar el cobro: ' . $e->getMessage());
         }
+    }
+
+    // 5. Mostrar detalle completo del comprobante y estado fiscal SUNAT
+    public function show($id)
+    {
+        $venta = Venta::with([
+            'detalles.producto',
+            'usuario',
+            'usuarioAnulacion',
+            'pagos.usuario',
+            'clienteRelacionado',
+            'notasConsolidadas.detalles.producto',
+            'comprobanteConsolidado'
+        ])->findOrFail($id);
+
+        $configFiscal = ConfiguracionFiscal::datos();
+        $monedaSimbolo = Configuracion::monedaSimbolo();
+
+        return view('ventas.show', compact('venta', 'configFiscal', 'monedaSimbolo'));
     }
 }

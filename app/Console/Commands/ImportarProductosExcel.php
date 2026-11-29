@@ -143,20 +143,25 @@ class ImportarProductosExcel extends Command
 
                 if ($existente) {
                     if ($actualizar) {
+                        $stockAnterior = (int) ($existente->stock ?? 0);
                         DB::table('productos')
                             ->where('id', $existente->id)
                             ->update(['stock' => $stock]);
 
-                        // Registrar movimiento de ajuste
-                        DB::table('movimientos')->insert([
-                            'id_usuario'  => 1,
-                            'id_producto' => $existente->id,
-                            'tipo'        => 'Agregar',
-                            'cantidad'    => $stock,
-                            'motivo'      => 'Importación Excel KRONA - stock inicial',
-                            'comentario'  => "Stock actualizado desde Excel. Anterior: {$existente->stock} → Nuevo: {$stock}",
-                            'fecha'       => now(),
-                        ]);
+                        $delta = $stock - $stockAnterior;
+                        if ($delta !== 0) {
+                            DB::table('movimientos')->insert([
+                                'id_usuario'     => 1,
+                                'id_producto'    => $existente->id,
+                                'tipo'           => $delta >= 0 ? 'Entrada' : 'Salida',
+                                'cantidad'       => abs($delta),
+                                'stock_anterior' => $stockAnterior,
+                                'stock_nuevo'    => $stock,
+                                'motivo'         => 'Importación Excel KRONA - actualización de stock',
+                                'comentario'     => "Stock actualizado desde Excel. Anterior: {$stockAnterior} → Nuevo: {$stock}",
+                                'fecha'          => now(),
+                            ]);
+                        }
 
                         $tableRows[] = [$codigoExcel, $nombre, $stock, '✔ Actualizado'];
                         $actualizados++;
@@ -185,13 +190,15 @@ class ImportarProductosExcel extends Command
                 // Registrar movimiento inicial si tiene stock
                 if ($stock > 0) {
                     DB::table('movimientos')->insert([
-                        'id_usuario'  => 1,
-                        'id_producto' => $productoId,
-                        'tipo'        => 'Agregar',
-                        'cantidad'    => $stock,
-                        'motivo'      => 'Stock inicial - Importación Excel KRONA',
-                        'comentario'  => "Stock cargado desde Excel de inventario KRONA OCT 2026",
-                        'fecha'       => now(),
+                        'id_usuario'     => 1,
+                        'id_producto'    => $productoId,
+                        'tipo'           => 'Entrada',
+                        'cantidad'       => $stock,
+                        'stock_anterior' => 0,
+                        'stock_nuevo'    => $stock,
+                        'motivo'         => 'Stock inicial - Importación Excel KRONA',
+                        'comentario'     => "Stock cargado desde Excel de inventario KRONA OCT 2026",
+                        'fecha'          => now(),
                     ]);
                 }
 

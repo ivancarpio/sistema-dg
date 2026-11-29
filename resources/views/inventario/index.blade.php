@@ -9,7 +9,7 @@
 /* Cabeceras de tabla principal */
 .table-custom-header th {
     background-color: #f1f5f9 !important;
-    font-size: 0.72rem; font-weight: 800; color: #64748b;
+    font-size: 0.78125rem; font-weight: 800; color: #475569;
     text-transform: uppercase; letter-spacing: 0.5px;
     padding: 13px 10px; border-bottom: none !important;
     cursor: pointer; user-select: none; transition: background-color 0.15s;
@@ -30,8 +30,8 @@
 }
 .stat-inv:hover { transform: translateY(-2px); }
 .stat-inv .stat-num { font-size: 1.6rem; font-weight: 800; line-height: 1; }
-.stat-inv .stat-lbl { font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 4px; }
+.stat-inv .stat-lbl { font-size: 0.78125rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; color: #475569; margin-bottom: 4px; }
 
 /* Badge tipo de movimiento */
 .badge-entrada {
@@ -55,9 +55,9 @@
 
 /* Modal rediseñado con estilo Administración Masiva */
 .modal-header-custom {
-    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-    padding: 18px 24px;
-    border-radius: 14px 14px 0 0;
+    background: var(--navy-header-gradient, linear-gradient(135deg, #0b1a2d 0%, #0f233d 100%));
+    padding: 16px 24px;
+    border-radius: 16px 16px 0 0;
 }
 .modal-content-clean {
     background-color: #ffffff !important;
@@ -122,9 +122,9 @@
     padding: 9px 10px !important;
     background-color: #f8fafc !important;
     z-index: 5;
-    font-size: 0.74rem;
+    font-size: 0.78125rem;
     font-weight: 800;
-    color: #64748b;
+    color: #475569;
     letter-spacing: 0.5px;
 }
 
@@ -133,7 +133,7 @@
     cursor: pointer;
     transition: all 0.15s;
     border-radius: 6px;
-    font-size: 0.76rem;
+    font-size: 0.78125rem;
 }
 .chip-motivo:hover {
     background-color: #e0f2fe !important;
@@ -143,49 +143,49 @@
 
 /* Campo requerido error */
 .campo-requerido.error { border-color: #ef4444 !important; box-shadow: 0 0 0 3px rgba(239,68,68,0.1) !important; }
-.msg-error { color: #dc2626; font-size: 0.78rem; font-weight: 600; margin-top: 4px; }
+.msg-error { color: #dc2626; font-size: 0.78125rem; font-weight: 600; margin-top: 4px; }
 
 /* Responsive Móvil para Modal Nuevo Ajuste y Tabla Principal de Inventario */
 @media (max-width: 767.98px) {
     /* Tabla Principal de Movimientos compacta para móvil */
     .table-custom-header th {
         padding: 8px 6px !important;
-        font-size: 0.65rem !important;
+        font-size: 0.78125rem !important;
         letter-spacing: 0.3px !important;
     }
     .table-custom td {
         padding: 6px 6px !important;
-        font-size: 0.78rem !important;
+        font-size: 0.875rem !important;
     }
     .table-custom td .fw-bold.text-dark {
-        font-size: 0.80rem !important;
+        font-size: 0.875rem !important;
         line-height: 1.25 !important;
         font-weight: 700 !important;
     }
     .table-custom td .fw-semibold.text-dark {
-        font-size: 0.78rem !important;
+        font-size: 0.875rem !important;
         line-height: 1.2 !important;
     }
     .table-custom td small {
-        font-size: 0.68rem !important;
+        font-size: 0.78125rem !important;
     }
     .badge-entrada, .badge-salida, .badge-devolucion {
         padding: 2px 7px !important;
-        font-size: 0.70rem !important;
+        font-size: 0.78125rem !important;
         border-radius: 12px !important;
     }
     .btn-filtro-tipo {
         padding: 4px 7px !important;
-        font-size: 0.72rem !important;
+        font-size: 0.78125rem !important;
     }
     .card-header.py-3 {
         padding: 10px 12px !important;
     }
     .card-header h6 {
-        font-size: 0.88rem !important;
+        font-size: 0.9375rem !important;
     }
     .card-header small {
-        font-size: 0.68rem !important;
+        font-size: 0.78125rem !important;
     }
 
     /* Stat cards superiores en móvil */
@@ -197,7 +197,7 @@
         font-size: 1.15rem !important;
     }
     .stat-inv .stat-lbl {
-        font-size: 0.65rem !important;
+        font-size: 0.78125rem !important;
         margin-bottom: 2px !important;
     }
 
@@ -238,7 +238,7 @@
         margin-bottom: 0 !important;
     }
     #modalNuevoAjuste .tipo-btn .tipo-label {
-        font-size: 0.74rem !important;
+        font-size: 0.78125rem !important;
     }
 
     /* Tabla con scroll exactamente igual a Administración Masiva de Categorías */
@@ -248,29 +248,29 @@
     }
     .table-masiva th {
         padding: 6px 6px !important;
-        font-size: 0.72rem !important;
+        font-size: 0.78125rem !important;
         letter-spacing: 0.2px !important;
     }
     .table-masiva td {
         padding: 7px 6px !important;
-        font-size: 0.80rem !important;
+        font-size: 0.875rem !important;
         line-height: 1.25 !important;
     }
     .table-masiva .prod-code {
-        font-size: 0.72rem !important;
+        font-size: 0.78125rem !important;
         white-space: nowrap !important;
     }
     .table-masiva .prod-name {
-        font-size: 0.82rem !important;
+        font-size: 0.875rem !important;
         line-height: 1.25 !important;
         font-weight: 700 !important;
     }
     .table-masiva .prod-empaque {
-        font-size: 0.65rem !important;
+        font-size: 0.78125rem !important;
         line-height: 1.2 !important;
     }
     .table-masiva .marca-badge {
-        font-size: 0.68rem !important;
+        font-size: 0.78125rem !important;
         padding: 2px 5px !important;
         white-space: normal !important;
         display: inline-block !important;
@@ -278,7 +278,7 @@
         line-height: 1.2 !important;
     }
     .table-masiva .badge-stock {
-        font-size: 0.70rem !important;
+        font-size: 0.78125rem !important;
         padding: 2px 5px !important;
     }
     .table-masiva .input-cant-fila {
@@ -321,12 +321,12 @@
         margin-bottom: 2px !important;
     }
     .header-inv-left small {
-        font-size: 0.70rem !important;
+        font-size: 0.78125rem !important;
         line-height: 1.25 !important;
         display: block !important;
         white-space: normal !important;
         word-break: normal !important;
-        color: #64748b !important;
+        color: #475569 !important;
     }
     .header-inv-icon {
         width: 36px !important;
@@ -344,7 +344,7 @@
     .header-btn-ajuste {
         flex-shrink: 0 !important;
         white-space: nowrap !important;
-        font-size: 0.78rem !important;
+        font-size: 0.78125rem !important;
         padding: 7px 12px !important;
         border-radius: 8px !important;
         display: inline-flex !important;
@@ -361,25 +361,25 @@
         font-size: 1.2rem !important;
     }
     .stat-inv .stat-lbl {
-        font-size: 0.62rem !important;
+        font-size: 0.78125rem !important;
     }
     .stat-inv small {
-        font-size: 0.68rem !important;
+        font-size: 0.78125rem !important;
     }
 
     /* Tabla del historial */
     .table-custom-header th {
         padding: 8px 6px !important;
-        font-size: 0.65rem !important;
+        font-size: 0.78125rem !important;
     }
     .table-custom td {
         padding: 8px 6px !important;
-        font-size: 0.8rem !important;
+        font-size: 0.875rem !important;
     }
 
     /* Encabezado de la tarjeta de historial */
-    .card-header h6 { font-size: 0.9rem !important; }
-    .card-header small { font-size: 0.7rem !important; }
+    .card-header h6 { font-size: 0.9375rem !important; }
+    .card-header small { font-size: 0.78125rem !important; }
 
     /* Botones de filtro de tipo adaptados al 100% de ancho sin espacios vacíos */
     .wrapper-botones-tipo {
@@ -392,7 +392,7 @@
     }
     #grupoBotonesTipo .btn {
         flex: 1 1 25% !important;
-        font-size: 0.74rem !important;
+        font-size: 0.78125rem !important;
         padding: 6px 2px !important;
         display: flex !important;
         align-items: center !important;
@@ -402,7 +402,7 @@
     }
     #grupoBotonesTipo .btn i {
         margin-right: 2px !important;
-        font-size: 0.72rem !important;
+        font-size: 0.78125rem !important;
     }
 }
 </style>
@@ -426,17 +426,22 @@
 {{-- ===== TARJETAS DE ESTADÍSTICAS ===== --}}
 @php
     $totalMovimientos = $movimientos->count();
-    $totalEntradas    = $movimientos->filter(function($m) {
-        $t = strtolower(trim($m->tipo ?? ''));
-        return in_array($t, ['entrada', 'agregar']) && !str_contains(strtolower($m->motivo ?? ''), 'devolución') && !str_contains(strtolower($m->motivo ?? ''), 'anulación');
+    $esMotivoRev = function ($motivo) {
+        $m = mb_strtolower($motivo ?? '', 'UTF-8');
+        return str_contains($m, 'devolución') || str_contains($m, 'devolucion')
+            || str_contains($m, 'anulación') || str_contains($m, 'anulacion');
+    };
+    $totalEntradas = $movimientos->filter(function($m) use ($esMotivoRev) {
+        $t = mb_strtolower(trim($m->tipo ?? ''), 'UTF-8');
+        return in_array($t, ['entrada', 'agregar']) && !$esMotivoRev($m->motivo);
     })->count();
-    $totalDevoluciones = $movimientos->filter(function($m) {
-        $t = strtolower(trim($m->tipo ?? ''));
-        return in_array($t, ['devolución', 'devolucion']) || str_contains(strtolower($m->motivo ?? ''), 'devolución') || str_contains(strtolower($m->motivo ?? ''), 'anulación');
+    $totalDevoluciones = $movimientos->filter(function($m) use ($esMotivoRev) {
+        $t = mb_strtolower(trim($m->tipo ?? ''), 'UTF-8');
+        return in_array($t, ['devolución', 'devolucion']) || $esMotivoRev($m->motivo);
     })->count();
-    $totalSalidas     = $movimientos->filter(function($m) {
-        $t = strtolower(trim($m->tipo ?? ''));
-        return $t === 'salida' && !str_contains(strtolower($m->motivo ?? ''), 'devolución') && !str_contains(strtolower($m->motivo ?? ''), 'anulación');
+    $totalSalidas = $movimientos->filter(function($m) use ($esMotivoRev) {
+        $t = mb_strtolower(trim($m->tipo ?? ''), 'UTF-8');
+        return $t === 'salida' && !$esMotivoRev($m->motivo);
     })->count();
 @endphp
 <div class="row g-3 mb-4">
@@ -601,8 +606,8 @@
                 <tbody>
                     @forelse($movimientos as $mov)
                     @php
-                        $t = strtolower(trim($mov->tipo ?? ''));
-                        $esDevolucion = in_array($t, ['devolución', 'devolucion']) || str_contains(strtolower($mov->motivo ?? ''), 'devolución') || str_contains(strtolower($mov->motivo ?? ''), 'anulación');
+                        $t = mb_strtolower(trim($mov->tipo ?? ''), 'UTF-8');
+                        $esDevolucion = in_array($t, ['devolución', 'devolucion']) || $esMotivoRev($mov->motivo);
                         $esEntrada    = !$esDevolucion && in_array($t, ['entrada', 'agregar']);
                         $tipoKey      = $esDevolucion ? 'devolucion' : ($esEntrada ? 'entrada' : 'salida');
 
@@ -629,7 +634,7 @@
                                 <i class="bi bi-upc me-1"></i>
                                 {{ optional($mov->producto)->codigo ?? 'N/A' }}
                                 @if(optional($mov->producto)->marca)
-                                    <span class="badge ms-1" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; font-size:0.70rem;">
+                                    <span class="badge ms-1" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; font-size:0.78125rem;">
                                         {{ optional($mov->producto)->marca->nombre }}
                                     </span>
                                 @endif
@@ -655,7 +660,7 @@
                         <td class="text-center" data-sort-value="{{ $stockAntes ?? 0 }}">
                             @if($stockAntes !== null)
                                 <span class="fw-bold text-secondary" style="font-size: 0.92rem;">
-                                    {{ $stockAntes }} <small class="text-muted" style="font-size: 0.72rem;">UND.</small>
+                                    {{ $stockAntes }} <small class="text-muted" style="font-size: 0.78125rem;">UND.</small>
                                 </span>
                             @else
                                 <span class="text-muted small">—</span>
@@ -670,7 +675,7 @@
                         <td class="text-center" data-sort-value="{{ $stockSaldo ?? 0 }}">
                             @if($stockSaldo !== null)
                                 <span class="badge px-3 py-1 fs-6 fw-bold" style="background-color: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1;">
-                                    {{ $stockSaldo }} <small style="font-size: 0.72rem; opacity: 0.8;">UND.</small>
+                                    {{ $stockSaldo }} <small style="font-size: 0.78125rem; opacity: 0.85;">UND.</small>
                                 </span>
                             @else
                                 <span class="text-muted small">—</span>
@@ -679,7 +684,7 @@
                         {{-- Motivo --}}
                         <td data-sort-value="{{ $mov->motivo ?? '' }}">
                             @if($mov->motivo)
-                                <span style="font-size:0.86rem; color:#334155; font-weight: 500;">
+                                <span style="font-size:0.875rem; color:#334155; font-weight: 500;">
                                     {{ $mov->motivo }}
                                 </span>
                             @else
@@ -689,7 +694,7 @@
                         {{-- Usuario --}}
                         <td class="pe-4" data-sort-value="{{ optional($mov->usuario)->name ?? '' }}">
                             <div class="d-flex align-items-center gap-2">
-                                <div style="width:28px; height:28px; background:#eff6ff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:800; color:#1e40af; flex-shrink:0;">
+                                <div style="width:28px; height:28px; background:#e0f2fe; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.78125rem; font-weight:800; color:#0369a1; flex-shrink:0;">
                                     {{ strtoupper(substr(optional($mov->usuario)->name ?? 'U', 0, 2)) }}
                                 </div>
                                 <span class="fw-semibold text-dark text-truncate" style="font-size:0.84rem; max-width: 90px;">
@@ -744,24 +749,19 @@
 {{-- ========================================================================= --}}
 <div class="modal fade" id="modalNuevoAjuste" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg" style="max-width: 900px;">
-        <form action="/inventario" method="POST" id="formNuevoAjuste" class="modal-content modal-content-clean border-0 shadow-lg rounded-4 overflow-hidden" novalidate>
+        <form action="/inventario" method="POST" id="formNuevoAjuste" class="modal-content" novalidate>
             @csrf
 
             {{-- Header del modal --}}
-            <div class="modal-header border-0 py-3 px-4" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);">
-                <div class="d-flex align-items-center">
-                    <div class="d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(4px);">
-                        <i class="bi bi-sliders2 fs-4 text-white"></i>
-                    </div>
-                    <div>
-                        <h5 class="modal-title fw-bold m-0 text-white" style="font-size: 1.15rem; letter-spacing: -0.2px;">Registrar Ajuste de Inventario</h5>
-                        <small class="text-white-50" style="font-size: 0.8rem;">Entrada o salida manual de stock para uno o múltiples productos</small>
-                    </div>
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title"><i class="bi bi-sliders2 me-2"></i>Registrar Ajuste de Inventario</h5>
+                    <small>Entrada o salida manual de stock para uno o múltiples productos</small>
                 </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
 
-            <div class="modal-body p-3 p-md-4 bg-white">
+            <div class="modal-body">
 
                 {{-- PASO 1: TIPO DE MOVIMIENTO Y CANTIDAD GENERAL --}}
                 <div class="card border border-primary border-opacity-20 rounded-4 mb-3 p-3 shadow-sm paso-1-card" style="background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);">
@@ -769,7 +769,7 @@
                         <!-- Tipo de Movimiento (Botones Entrada / Salida) -->
                         <div class="col-12 col-md-7">
                             <label class="form-label fw-bold text-dark mb-1.5 d-flex align-items-center gap-1.5" style="font-size: 0.88rem;">
-                                <span class="badge bg-primary text-white rounded-circle p-1 d-inline-flex align-items-center justify-content-center" style="width: 20px; height: 20px; font-size: 0.74rem;">1</span>
+                                <span class="badge bg-primary text-white rounded-circle p-1 d-inline-flex align-items-center justify-content-center" style="width: 20px; height: 20px; font-size: 0.78125rem;">1</span>
                                 <span>Tipo de Movimiento *</span>
                             </label>
                             <input type="hidden" name="tipo" id="tipoAjusteHidden" value="ENTRADA">
@@ -795,7 +795,7 @@
                         <div class="col-12 col-md-5">
                             <label class="form-label fw-bold text-dark mb-1.5 d-flex align-items-center justify-content-between" style="font-size: 0.88rem;">
                                 <span>Cantidad a Aplicar</span>
-                                <span class="badge bg-light text-secondary border px-1.5 py-0.5 rounded-pill" style="font-size: 0.70rem;">Editable por fila</span>
+                                <span class="badge bg-light text-secondary border px-1.5 py-0.5 rounded-pill" style="font-size: 0.78125rem;">Editable por fila</span>
                             </label>
                             <div class="input-group">
                                 <span class="input-group-text bg-white text-muted"><i class="bi bi-123"></i></span>
@@ -804,7 +804,43 @@
                                     <i class="bi bi-arrow-repeat me-1"></i>Aplicar
                                 </button>
                             </div>
-                            <small class="text-muted d-block mt-1" style="font-size: 0.74rem;">Opcional: Si ingresas un número aquí y pulsas "Aplicar", se asignará a los seleccionados.</small>
+                            <small class="text-muted d-block mt-1" style="font-size: 0.78125rem;">Opcional: Si ingresas un número aquí y pulsas "Aplicar", se asignará a los seleccionados.</small>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- SECCIÓN COMPRA / REPOSICIÓN: PROVEEDOR Y COTIZACIÓN (ACTIVO EN ENTRADA) --}}
+                <div class="card border border-success border-opacity-25 rounded-4 mb-3 p-3 shadow-sm" id="boxProveedorAjuste" style="background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="fw-bold text-success d-flex align-items-center gap-1.5" style="font-size: 0.88rem;">
+                            <i class="bi bi-truck fs-5"></i>
+                            <span>Flujo de Compras &bull; Proveedor u Origen de Mercadería</span>
+                        </span>
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle fw-semibold" style="font-size: 0.78125rem;">Control de Inversión</span>
+                    </div>
+                    <div class="row g-2 align-items-center">
+                        <div class="col-12 col-md-7">
+                            <label class="form-label small fw-bold text-dark mb-1">Proveedor / Distribuidor / Fábrica</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-white text-muted"><i class="bi bi-building"></i></span>
+                                <input type="text" name="proveedor" id="inputProveedorAjuste" list="listaProveedoresAjuste" class="form-control" placeholder="Ej. Fábrica Tigre Perú, Importadora Central, etc.">
+                                <datalist id="listaProveedoresAjuste">
+                                    @foreach($proveedoresSugeridos ?? [] as $provSug)
+                                        <option value="{{ $provSug }}">
+                                    @endforeach
+                                </datalist>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-5">
+                            <label class="form-label small fw-bold text-dark mb-1">Vincular a Cotización (Opcional)</label>
+                            <select name="id_cotizacion" id="selectCotizacionAjuste" class="form-select form-select-sm">
+                                <option value="">-- Sin cotización vinculada --</option>
+                                @foreach($cotizacionesProveedores ?? [] as $cp)
+                                    <option value="{{ $cp->id }}">
+                                        {{ $cp->numero_cotizacion }} - {{ $cp->destinatario_empresa ?: $cp->destinatario_nombre }}
+                                    </option>
+                                @endforeach
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -813,7 +849,7 @@
                 <div class="mb-3">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                         <label class="form-label fw-bold text-dark m-0 d-flex align-items-center gap-1.5">
-                            <span class="badge bg-primary text-white rounded-circle p-1 d-inline-flex align-items-center justify-content-center" style="width: 20px; height: 20px; font-size: 0.74rem;">2</span>
+                            <span class="badge bg-primary text-white rounded-circle p-1 d-inline-flex align-items-center justify-content-center" style="width: 20px; height: 20px; font-size: 0.78125rem;">2</span>
                             <span style="font-size: 0.92rem;">Selecciona los Productos a Ajustar</span>
                         </label>
                         <span id="badgeConteoSeleccionadosAjuste" class="badge bg-primary px-2.5 py-1 rounded-pill fw-bold shadow-sm" style="font-size: 0.82rem;">
@@ -826,7 +862,7 @@
                         <div class="col-12 col-md-8">
                             <div class="input-group shadow-none" style="min-height: 38px;">
                                 <span class="input-group-text bg-white border-end-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px; border-color: #cbd5e1;"><i class="bi bi-search"></i></span>
-                                <input type="text" id="buscadorModalProd" class="form-control border-start-0" placeholder="Buscar por código, producto o marca (ej. codo tigre)..." style="border-radius: 0 8px 8px 0; border-color: #cbd5e1; font-size: 0.88rem;">
+                                <input type="text" id="buscadorModalProd" class="form-control border-start-0" placeholder="Buscar por código, producto, marca o unidad (ej. caja, pieza)..." style="border-radius: 0 8px 8px 0; border-color: #cbd5e1; font-size: 0.88rem;">
                             </div>
                         </div>
                         <div class="col-12 col-md-4">
@@ -867,21 +903,24 @@
                                     </th>
                                     <th style="width: 85px;">CÓDIGO</th>
                                     <th>PRODUCTO</th>
-                                    <th style="width: 105px;">MARCA</th>
+                                    <th style="width: 100px;">MARCA</th>
+                                    <th style="width: 90px;" class="text-center">UNIDAD</th>
                                     <th style="width: 60px;" class="text-center">STOCK</th>
                                     <th style="width: 85px;" class="text-center">CANTIDAD</th>
+                                    <th style="width: 95px;" class="text-center th-costo-ajuste">COSTO ({{ $monedaSimbolo }})</th>
                                 </tr>
                             </thead>
                             <tbody id="tbodyModalProductos">
                                 @forelse($productos as $prod)
                                 @php
                                     $nomMarca = optional($prod->marca)->nombre ?? 'Genérico';
-                                    $nomUnidad = optional($prod->unidad)->nombre ?? 'u.';
+                                    $nomUnidad = optional($prod->unidad)->nombre ?? 'Pieza';
+                                    $nomUnidadSec = $prod->tieneUnidadSecundaria() ? (optional($prod->unidadSecundaria)->nombre ?? '') : '';
                                 @endphp
                                 <tr class="fila-prod-ajuste" 
                                     data-id="{{ $prod->id }}" 
                                     data-marca="{{ strtolower($nomMarca) }}" 
-                                    data-texto="{{ strtolower($prod->codigo . ' ' . $prod->nombre . ' ' . $nomMarca) }}"
+                                    data-texto="{{ strtolower($prod->codigo . ' ' . $prod->nombre . ' ' . $nomMarca . ' ' . $nomUnidad . ' ' . $nomUnidadSec) }}"
                                     onclick="toggleCheckProdAjuste(event, 'checkAjuste{{ $prod->id }}')">
                                     <td class="text-center">
                                         <input type="checkbox" name="productos_ids[]" value="{{ $prod->id }}" id="checkAjuste{{ $prod->id }}" class="form-check-input check-prod-ajuste" style="cursor: pointer; width: 1.15rem; height: 1.15rem;">
@@ -890,14 +929,19 @@
                                     <td class="fw-bold text-dark prod-name">
                                         {{ $prod->nombre }}
                                         @if($prod->tieneUnidadSecundaria())
-                                            <small class="text-muted fw-normal d-block prod-empaque" style="font-size: 0.70rem;">
-                                                Empaque: {{ optional($prod->unidadSecundaria)->nombre }} (x{{ round($prod->factor_conversion) }} {{ $nomUnidad }})
+                                            <small class="text-muted fw-normal d-block prod-empaque" style="font-size: 0.78125rem;">
+                                                Empaque: {{ $nomUnidadSec }} (x{{ round($prod->factor_conversion) }} {{ $nomUnidad }})
                                             </small>
                                         @endif
                                     </td>
                                     <td>
-                                        <span class="badge marca-badge" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; font-size:0.75rem; font-weight:600;">
+                                        <span class="badge marca-badge" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; font-size:0.78125rem; font-weight:600;">
                                             {{ $nomMarca }}
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fw-semibold" style="font-size:0.78125rem;">
+                                            {{ $nomUnidad }}
                                         </span>
                                     </td>
                                     <td class="text-center small fw-bold">
@@ -914,14 +958,26 @@
                                                style="width: 85px; margin: 0 auto; border-color: #cbd5e1;"
                                                disabled>
                                     </td>
+                                    <td class="text-center td-costo-ajuste" onclick="event.stopPropagation();">
+                                        <input type="number" 
+                                               step="0.01" 
+                                               min="0" 
+                                               name="costos[{{ $prod->id }}]" 
+                                               id="inputCostoRow{{ $prod->id }}"
+                                               class="form-control form-control-sm text-end fw-bold input-costo-fila" 
+                                               value="{{ $prod->costo > 0 ? number_format($prod->costo, 2, '.', '') : '' }}" 
+                                               placeholder="{{ number_format($prod->costo ?? 0, 2) }}"
+                                               style="width: 85px; margin: 0 auto; border-color: #cbd5e1;"
+                                               disabled>
+                                    </td>
                                 </tr>
                                 @empty
                                 <tr>
-                                    <td colspan="6" class="text-center py-4 text-muted">No hay productos registrados en el inventario.</td>
+                                    <td colspan="8" class="text-center py-4 text-muted">No hay productos registrados en el inventario.</td>
                                 </tr>
                                 @endforelse
                                 <tr style="height: 25px; border: none; background: transparent;">
-                                    <td colspan="6" style="border: none; padding: 10px;" class="text-center text-muted small fst-italic">
+                                    <td colspan="8" style="border: none; padding: 10px;" class="text-center text-muted small fst-italic">
                                         Fin de la lista de productos
                                     </td>
                                 </tr>
@@ -930,7 +986,7 @@
                     </div>
 
                     <!-- Barra informativa inferior -->
-                    <div class="bg-light p-2 px-3 border border-top-0 rounded-bottom d-flex justify-content-between align-items-center small text-muted" style="font-size: 0.75rem;">
+                    <div class="bg-light p-2 px-3 border border-top-0 rounded-bottom d-flex justify-content-between align-items-center small text-muted" style="font-size: 0.78125rem;">
                         <div>
                             <i class="bi bi-mouse-fill text-primary me-1"></i>
                             Haz clic en cualquier fila para seleccionarla. Ingresa la cantidad en la columna derecha.
@@ -945,7 +1001,7 @@
                 <div class="mb-2">
                     <label class="form-label-custom d-flex justify-content-between align-items-center mb-1">
                         <span>
-                            <span class="badge bg-primary text-white rounded-circle p-1 d-inline-flex align-items-center justify-content-center me-1" style="width: 20px; height: 20px; font-size: 0.74rem;">3</span>
+                            <span class="badge bg-primary text-white rounded-circle p-1 d-inline-flex align-items-center justify-content-center me-1" style="width: 20px; height: 20px; font-size: 0.78125rem;">3</span>
                             <i class="bi bi-chat-text me-1"></i>Motivo del Ajuste *
                             <span class="text-danger ms-1">Obligatorio</span>
                         </span>
@@ -980,9 +1036,9 @@
             </div>
 
             {{-- Footer del modal --}}
-            <div class="modal-footer bg-light border-0 py-3 px-4 d-flex justify-content-between align-items-center">
-                <button type="button" class="btn btn-light border fw-bold" data-bs-dismiss="modal">
-                    <i class="bi bi-x-circle me-1"></i>Cancelar
+            <div class="modal-footer d-flex justify-content-between align-items-center">
+                <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">
+                    Cancelar
                 </button>
                 <button type="submit" class="btn btn-primary fw-bold px-4 shadow-sm" id="btnGuardarAjusteModal">
                     <i class="bi bi-check-circle-fill me-1.5"></i>Guardar Ajuste (<span id="txtBtnGuardarCount">0</span>)
@@ -1080,23 +1136,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const cantGeneral = document.getElementById('inputCantidadGeneralAjuste');
             const valorGeneral = (cantGeneral && parseInt(cantGeneral.value) > 0) ? parseInt(cantGeneral.value) : 0;
-            
-            const rows = tbody.rows;
+
+            const rows = tbody.querySelectorAll('tr.fila-prod-ajuste');
             let totalChecked = 0;
 
             for (let i = 0; i < rows.length; i++) {
                 const row = rows[i];
+                const chk = row.querySelector('.check-prod-ajuste');
+                if (!chk) continue;
+
                 if (row.style.display === 'none') {
-                    const chkH = row.cells[0]?.firstElementChild;
-                    if (chkH && chkH.checked) totalChecked++;
+                    if (chk.checked) totalChecked++;
                     continue;
                 }
 
                 row.classList.add('fila-seleccionada');
-                const chk = row.cells[0]?.firstElementChild;
-                if (chk) chk.checked = true;
+                chk.checked = true;
 
-                const inputCant = row.cells[5]?.firstElementChild;
+                const inputCant = document.getElementById('inputCantRow' + chk.value);
                 if (inputCant) {
                     inputCant.disabled = false;
                     if (valorGeneral > 0) {
@@ -1104,35 +1161,49 @@ document.addEventListener('DOMContentLoaded', function () {
                     } else if (!inputCant.value || parseInt(inputCant.value) <= 0) {
                         inputCant.value = 0;
                     }
+                    inputCant.classList.remove('is-invalid', 'border-danger');
+                }
+                const inputCosto = document.getElementById('inputCostoRow' + chk.value);
+                if (inputCosto) {
+                    inputCosto.disabled = false;
                 }
                 totalChecked++;
             }
 
-            actualizarConteoModalAjusteDirecto(totalChecked);
+            actualizarConteoModalAjuste();
         });
     }
 
-    // Botón Desmarcar Todos en el Modal (Instantáneo: sólo itera filas seleccionadas)
+    // Botón Desmarcar Todos en el Modal
     const btnDesmarcar = document.getElementById('btnDesmarcarTodosAjuste');
     if (btnDesmarcar) {
         btnDesmarcar.addEventListener('click', function() {
             const tbody = document.getElementById('tbodyModalProductos');
             if (!tbody) return;
 
-            const seleccionados = tbody.querySelectorAll('.fila-seleccionada');
-            for (let i = 0; i < seleccionados.length; i++) {
-                const row = seleccionados[i];
+            const filasAjuste = tbody.querySelectorAll('tr.fila-prod-ajuste');
+            for (let i = 0; i < filasAjuste.length; i++) {
+                const row = filasAjuste[i];
+                const chk = row.querySelector('.check-prod-ajuste');
+                if (!row.classList.contains('fila-seleccionada') && !(chk && chk.checked)) {
+                    continue;
+                }
                 row.classList.remove('fila-seleccionada');
-                const chk = row.cells[0]?.firstElementChild;
-                if (chk) chk.checked = false;
-                const inputCant = row.cells[5]?.firstElementChild;
-                if (inputCant) {
-                    inputCant.disabled = true;
-                    inputCant.classList.remove('is-invalid', 'border-danger');
+                if (chk) {
+                    chk.checked = false;
+                    const inputCant = document.getElementById('inputCantRow' + chk.value);
+                    if (inputCant) {
+                        inputCant.disabled = true;
+                        inputCant.classList.remove('is-invalid', 'border-danger');
+                    }
+                    const inputCosto = document.getElementById('inputCostoRow' + chk.value);
+                    if (inputCosto) {
+                        inputCosto.disabled = true;
+                    }
                 }
             }
 
-            actualizarConteoModalAjusteDirecto(0);
+            actualizarConteoModalAjuste();
         });
     }
 
@@ -1162,6 +1233,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (modificados === 0) {
                 alert('Marca primero uno o varios productos en la tabla para aplicarles esta cantidad.');
             }
+            actualizarConteoModalAjuste();
         });
     }
 
@@ -1230,6 +1302,11 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Escuchar cambios de cantidad y costo para recalcular inversión estimada
+    document.querySelectorAll('.input-cant-fila, .input-costo-fila').forEach(inp => {
+        inp.addEventListener('input', actualizarConteoModalAjuste);
+    });
+
 });
 
 // Helper de Tipo en el Modal (Entrada vs Salida)
@@ -1239,14 +1316,21 @@ function seleccionarTipoAjuste(tipo) {
 
     const btnE = document.getElementById('btnEntradaModal');
     const btnS = document.getElementById('btnSalidaModal');
+    const boxProv = document.getElementById('boxProveedorAjuste');
+    const thCostos = document.querySelectorAll('.th-costo-ajuste, .td-costo-ajuste');
 
     if (tipo === 'ENTRADA') {
         if (btnE) btnE.className = 'tipo-btn selected-entrada';
         if (btnS) btnS.className = 'tipo-btn';
+        if (boxProv) boxProv.style.display = 'block';
+        thCostos.forEach(el => el.style.display = '');
     } else {
         if (btnE) btnE.className = 'tipo-btn';
         if (btnS) btnS.className = 'tipo-btn selected-salida';
+        if (boxProv) boxProv.style.display = 'none';
+        thCostos.forEach(el => el.style.display = 'none');
     }
+    actualizarConteoModalAjuste();
 }
 
 // Alternar selección de fila en la tabla del modal
@@ -1269,6 +1353,7 @@ function actualizarEstadoFilaAjuste(checkId) {
     const idProd = chk.value;
     const fila = chk.closest('tr');
     const inputCant = document.getElementById('inputCantRow' + idProd);
+    const inputCosto = document.getElementById('inputCostoRow' + idProd);
     const cantGeneral = document.getElementById('inputCantidadGeneralAjuste');
     const valorGeneral = (cantGeneral && parseInt(cantGeneral.value) > 0) ? parseInt(cantGeneral.value) : 0;
 
@@ -1286,11 +1371,17 @@ function actualizarEstadoFilaAjuste(checkId) {
                 inputCant.select();
             }, 50);
         }
+        if (inputCosto) {
+            inputCosto.disabled = false;
+        }
     } else {
         if (fila) fila.classList.remove('fila-seleccionada');
         if (inputCant) {
             inputCant.disabled = true;
             inputCant.classList.remove('is-invalid', 'border-danger');
+        }
+        if (inputCosto) {
+            inputCosto.disabled = true;
         }
     }
 
@@ -1301,13 +1392,26 @@ function actualizarConteoModalAjuste() {
     const checks = document.querySelectorAll('.check-prod-ajuste:checked');
     const count = checks.length;
 
+    let totalInversion = 0;
+    checks.forEach(chk => {
+        const id = chk.value;
+        const inputCant = document.getElementById('inputCantRow' + id);
+        const inputCosto = document.getElementById('inputCostoRow' + id);
+        const cant = inputCant ? (parseFloat(inputCant.value) || 0) : 0;
+        const costo = inputCosto ? (parseFloat(inputCosto.value) || 0) : 0;
+        totalInversion += (cant * costo);
+    });
+
     const badge = document.getElementById('badgeConteoSeleccionadosAjuste');
     const txtBtn = document.getElementById('txtBtnGuardarCount');
     const txtResumen = document.getElementById('txtResumenFisicoAjuste');
+    const tipo = document.getElementById('tipoAjusteHidden')?.value || 'ENTRADA';
 
     if (badge) badge.textContent = `${count} seleccionado${count === 1 ? '' : 's'}`;
     if (txtBtn) txtBtn.textContent = `${count} producto${count === 1 ? '' : 's'}`;
-    if (txtResumen) txtResumen.textContent = `${count} producto${count === 1 ? '' : 's'} seleccionado${count === 1 ? '' : 's'}`;
+    
+    let txtInv = (tipo === 'ENTRADA' && totalInversion > 0) ? ` &bull; Inversión estimada: <strong class="text-success">{{ $monedaSimbolo }} ${totalInversion.toLocaleString('es-BO', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong>` : '';
+    if (txtResumen) txtResumen.innerHTML = `${count} producto${count === 1 ? '' : 's'} seleccionado${count === 1 ? '' : 's'}${txtInv}`;
 }
 
 // Filtro en vivo en la tabla del modal (Multi-palabra y Marca)
@@ -1361,6 +1465,7 @@ function filtrarTipo(tipo, btn) {
     
     // Resetear clases de todos los botones de tipo
     document.querySelectorAll('.btn-filtro-tipo').forEach(b => {
+        b.style.cssText = '';
         b.classList.remove('active', 'text-white', 'fw-bold', 'btn-secondary', 'btn-success', 'btn-danger');
         const txt = b.textContent.trim().toLowerCase();
         if (txt.includes('todos')) b.className = 'btn btn-sm btn-filtro-tipo btn-outline-secondary';

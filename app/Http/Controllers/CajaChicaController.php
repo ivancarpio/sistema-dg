@@ -47,9 +47,9 @@ class CajaChicaController extends Controller
 
         $movimientosMes = CajaChicaMovimiento::whereBetween('fecha', [$inicioMes, $finMes])->get();
         $reposicionesMes = $movimientosMes->where('tipo', 'apertura_o_reposicion')->sum('monto');
-        $gastosMes = $movimientosMes->where('tipo', 'gasto')->sum('monto');
         $reversionesMes = $movimientosMes->where('tipo', 'reversion_gasto')->sum('monto');
-        $ajustesCount = $movimientosMes->whereIn('tipo', ['ajuste_ingreso', 'ajuste_egreso'])->count();
+        $gastosMes = max(0, round($movimientosMes->where('tipo', 'gasto')->sum('monto') - $reversionesMes, 2));
+        $ajustesCount = $movimientosMes->whereIn('tipo', ['reversion_gasto', 'ajuste_ingreso', 'ajuste_egreso'])->count();
 
         // Movimientos paginados
         $movimientos = $query->orderBy('id', 'desc')->paginate(20)->withQueryString();
@@ -97,9 +97,13 @@ class CajaChicaController extends Controller
                 $movCajaId = null;
 
                 if ($request->origen_fondos === 'gaveta') {
-                    $sesion = ArqueoCaja::sesionActiva();
+                    $sesion = ArqueoCaja::sesionActivaLocked();
                     if (!$sesion) {
                         throw new \Exception('Para retirar fondos de la gaveta debe existir un Turno de Caja abierto en este momento.');
+                    }
+                    if ($sesion->efectivo_esperado < $monto) {
+                        $sim = Configuracion::monedaSimbolo();
+                        throw new \Exception("Efectivo insuficiente en Gaveta ({$sim} " . number_format($sesion->efectivo_esperado, 2) . ") para trasladar {$sim} " . number_format($monto, 2) . ' a Caja Chica.');
                     }
 
                     // Registrar egreso de tipo retiro en el turno (no es gasto operativo)
@@ -118,7 +122,7 @@ class CajaChicaController extends Controller
                     $movCajaId = $movCaja->id;
                 }
 
-                $saldoPrevio = CajaChicaMovimiento::saldoActual();
+                $saldoPrevio = CajaChicaMovimiento::saldoActualLocked();
                 $nuevoSaldo = round($saldoPrevio + $monto, 2);
 
                 CajaChicaMovimiento::create([
@@ -158,16 +162,20 @@ class CajaChicaController extends Controller
             'monto.required'              => 'Ingresa el monto del gasto.',
         ]);
 
-        $monto = floatval($request->monto);
-        $saldoActual = CajaChicaMovimiento::saldoActual();
-
+        $monto = round(floatval($request->monto), 2);
         $sim = Configuracion::monedaSimbolo();
-        if ($saldoActual < $monto) {
-            return back()->with('error', "Saldo insuficiente en Caja Chica. Saldo disponible actual: {$sim} " . number_format($saldoActual, 2) . '. Repón fondos antes de registrar este egreso.');
+        $mesActual = Carbon::now()->format('Y-m');
+        if (CierreMes::where('mes', $mesActual)->where('estado', 'Cerrado')->exists()) {
+            return back()->with('error', "No se pueden registrar gastos en {$mesActual} porque cuenta con un Cierre de Mes Oficial congelado.");
         }
 
         try {
-            DB::transaction(function () use ($request, $monto, $saldoActual) {
+            DB::transaction(function () use ($request, $monto, $sim) {
+                $saldoActual = CajaChicaMovimiento::saldoActualLocked();
+                if ($saldoActual < $monto) {
+                    throw new \Exception("Saldo insuficiente en Caja Chica. Saldo disponible actual: {$sim} " . number_format($saldoActual, 2) . '. Repón fondos antes de registrar este egreso.');
+                }
+
                 // 1. Crear registro en gastos
                 $gasto = Gasto::create([
                     'fecha'              => now(),
@@ -198,7 +206,7 @@ class CajaChicaController extends Controller
 
             return back()->with('success', "¡Gasto de {$sim} " . number_format($monto, 2) . ' pagado desde Caja Chica registrado!');
         } catch (\Exception $e) {
-            return back()->with('error', 'Error al procesar el gasto: ' . $e->getMessage());
+            return back()->with('error', $e->getMessage());
         }
     }
 
@@ -219,16 +227,20 @@ class CajaChicaController extends Controller
             'motivo.min'      => 'El motivo de auditoría debe tener al menos 5 caracteres.',
         ]);
 
-        $monto = floatval($request->monto);
-        $saldoPrevio = CajaChicaMovimiento::saldoActual();
-
+        $monto = round(floatval($request->monto), 2);
         $sim = Configuracion::monedaSimbolo();
-        if ($request->tipo === 'ajuste_egreso' && $saldoPrevio < $monto) {
-            return back()->with('error', "El ajuste de egreso ({$sim} " . number_format($monto, 2) . ") no puede superar el saldo actual de Caja Chica ({$sim} " . number_format($saldoPrevio, 2) . ').');
+        $mesActual = Carbon::now()->format('Y-m');
+        if (CierreMes::where('mes', $mesActual)->where('estado', 'Cerrado')->exists()) {
+            return back()->with('error', "No se pueden registrar ajustes en {$mesActual} porque cuenta con un Cierre de Mes Oficial congelado.");
         }
 
         try {
-            DB::transaction(function () use ($request, $monto, $saldoPrevio) {
+            DB::transaction(function () use ($request, $monto, $sim) {
+                $saldoPrevio = CajaChicaMovimiento::saldoActualLocked();
+                if ($request->tipo === 'ajuste_egreso' && $saldoPrevio < $monto) {
+                    throw new \Exception("El ajuste de egreso ({$sim} " . number_format($monto, 2) . ") no puede superar el saldo actual de Caja Chica ({$sim} " . number_format($saldoPrevio, 2) . ').');
+                }
+
                 $nuevoSaldo = ($request->tipo === 'ajuste_ingreso')
                     ? round($saldoPrevio + $monto, 2)
                     : round($saldoPrevio - $monto, 2);
@@ -247,7 +259,7 @@ class CajaChicaController extends Controller
             $signo = $request->tipo === 'ajuste_ingreso' ? '+' : '-';
             return back()->with('success', "¡Ajuste de auditoría ({$signo}{$sim} " . number_format($monto, 2) . ") registrado con éxito!");
         } catch (\Exception $e) {
-            return back()->with('error', 'Error al registrar el ajuste: ' . $e->getMessage());
+            return back()->with('error', $e->getMessage());
         }
     }
 

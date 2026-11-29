@@ -90,16 +90,26 @@ class InventarioController extends Controller
                 });
             } elseif ($t === 'entrada') {
                 $query->whereIn(DB::raw('LOWER(tipo)'), ['entrada', 'agregar'])
-                      ->where('motivo', 'NOT LIKE', '%devolución%')
-                      ->where('motivo', 'NOT LIKE', '%devolucion%')
-                      ->where('motivo', 'NOT LIKE', '%anulación%')
-                      ->where('motivo', 'NOT LIKE', '%anulacion%');
+                      ->where(function ($q) {
+                          $q->whereNull('motivo')
+                            ->orWhere(function ($q2) {
+                                $q2->where('motivo', 'NOT LIKE', '%devolución%')
+                                   ->where('motivo', 'NOT LIKE', '%devolucion%')
+                                   ->where('motivo', 'NOT LIKE', '%anulación%')
+                                   ->where('motivo', 'NOT LIKE', '%anulacion%');
+                            });
+                      });
             } elseif ($t === 'salida') {
                 $query->where(DB::raw('LOWER(tipo)'), 'salida')
-                      ->where('motivo', 'NOT LIKE', '%devolución%')
-                      ->where('motivo', 'NOT LIKE', '%devolucion%')
-                      ->where('motivo', 'NOT LIKE', '%anulación%')
-                      ->where('motivo', 'NOT LIKE', '%anulacion%');
+                      ->where(function ($q) {
+                          $q->whereNull('motivo')
+                            ->orWhere(function ($q2) {
+                                $q2->where('motivo', 'NOT LIKE', '%devolución%')
+                                   ->where('motivo', 'NOT LIKE', '%devolucion%')
+                                   ->where('motivo', 'NOT LIKE', '%anulación%')
+                                   ->where('motivo', 'NOT LIKE', '%anulacion%');
+                            });
+                      });
             }
         }
 
@@ -107,7 +117,44 @@ class InventarioController extends Controller
         $productos = Producto::with(['marca', 'unidad', 'unidadSecundaria'])->orderBy('nombre', 'asc')->get();
         $fechaFiltro = $fechaDesde;
 
-        return view('inventario.index', compact('movimientos', 'productos', 'fechaDesde', 'fechaHasta', 'verTodo', 'subtituloPeriodo', 'fechaFiltro'));
+        // Sugerencias de proveedores para reposición / compras
+        $proveedoresSugeridos = DB::table('movimientos')
+            ->whereNotNull('proveedor')
+            ->where('proveedor', '!=', '')
+            ->distinct()
+            ->pluck('proveedor')
+            ->toArray();
+
+        $cotizacionesProveedores = collect();
+        if (\Illuminate\Support\Facades\Schema::hasTable('cotizaciones')) {
+            $cotiz = DB::table('cotizaciones')
+                ->where('tipo_cotizacion', 'proveedor')
+                ->orWhereNotNull('destinatario_empresa')
+                ->select('id', 'numero_cotizacion', 'destinatario_nombre', 'destinatario_empresa', 'total')
+                ->orderByDesc('id')
+                ->limit(20)
+                ->get();
+
+            foreach ($cotiz as $c) {
+                $nom = trim($c->destinatario_empresa ?: $c->destinatario_nombre);
+                if ($nom && !in_array($nom, $proveedoresSugeridos)) {
+                    $proveedoresSugeridos[] = $nom;
+                }
+            }
+            $cotizacionesProveedores = $cotiz;
+        }
+
+        return view('inventario.index', compact(
+            'movimientos', 
+            'productos', 
+            'fechaDesde', 
+            'fechaHasta', 
+            'verTodo', 
+            'subtituloPeriodo', 
+            'fechaFiltro',
+            'proveedoresSugeridos',
+            'cotizacionesProveedores'
+        ));
     }
 
     public function store(Request $request)
@@ -142,9 +189,12 @@ class InventarioController extends Controller
         $usuarioId = Auth::id() ?? 1;
 
         $cantidadesInput = $request->input('cantidades', []);
+        $costosInput = $request->input('costos', []);
         $modosInput = $request->input('modos_ingreso', []);
         $cantidadGeneral = intval($request->input('cantidad_general', 0));
         $modoGeneral = $request->input('modo_ingreso', 'piezas');
+        $proveedor = trim($request->input('proveedor', '')) ?: null;
+        $idCotizacion = $request->filled('id_cotizacion') ? intval($request->id_cotizacion) : null;
 
         DB::beginTransaction();
         try {
@@ -154,7 +204,7 @@ class InventarioController extends Controller
 
             foreach ($productosIds as $idProd) {
                 $idProdInt = intval($idProd);
-                $producto = Producto::with(['marca', 'unidad', 'unidadSecundaria'])->find($idProdInt);
+                $producto = Producto::with(['marca', 'unidad', 'unidadSecundaria'])->lockForUpdate()->find($idProdInt);
                 if (!$producto) continue;
 
                 if (!$primerProducto) {
@@ -170,7 +220,7 @@ class InventarioController extends Controller
                     : ($cantidadGeneral > 0 ? $cantidadGeneral : 0);
 
                 if ($cant <= 0) {
-                    return back()->with('error', "La cantidad a ajustar para '{$producto->nombre}' debe ser mayor a 0.");
+                    throw new \RuntimeException("La cantidad a ajustar para '{$producto->nombre}' debe ser mayor a 0.");
                 }
 
                 $modo = isset($modosInput[$idProdInt]) ? $modosInput[$idProdInt] : $modoGeneral;
@@ -188,17 +238,34 @@ class InventarioController extends Controller
                 if ($esEntrada) {
                     $stockNuevo = $stockAnterior + $cantidadFisica;
                 } else {
-                    $stockNuevo = max(0, $stockAnterior - $cantidadFisica);
+                    if ($stockAnterior < $cantidadFisica) {
+                        throw new \RuntimeException("Stock insuficiente para '{$producto->nombre}' (Disponible: {$stockAnterior} {$unidadBaseNombre}, Solicitado: {$cantidadFisica} {$unidadBaseNombre}).");
+                    }
+                    $stockNuevo = $stockAnterior - $cantidadFisica;
+                }
+
+                // Costo unitario e inversión
+                $costoUnit = (isset($costosInput[$idProdInt]) && floatval($costosInput[$idProdInt]) > 0)
+                    ? floatval($costosInput[$idProdInt])
+                    : floatval($producto->costo ?? 0);
+                $costoTotal = round($cantidadFisica * $costoUnit, 2);
+
+                if ($esEntrada && $costoUnit > 0) {
+                    $producto->costo = $costoUnit;
                 }
 
                 $producto->stock = $stockNuevo;
                 $producto->save();
 
-                // Auditoría Kardex individual para este producto
+                // Auditoría Kardex individual para este producto con datos de flujo de compras
                 $movimiento = new Movimiento();
                 $movimiento->id_producto    = $producto->id;
                 $movimiento->tipo           = $tipoNormalizado;
                 $movimiento->cantidad       = $cantidadFisica;
+                $movimiento->costo_unitario = $costoUnit;
+                $movimiento->costo_total    = $costoTotal;
+                $movimiento->proveedor      = $proveedor;
+                $movimiento->id_cotizacion  = $idCotizacion;
                 $movimiento->stock_anterior = $stockAnterior;
                 $movimiento->stock_nuevo    = $stockNuevo;
                 $movimiento->motivo         = $detalleEmpaque . $motivoTexto;
@@ -268,7 +335,7 @@ class InventarioController extends Controller
                 $idProducto = intval($item['id_producto'] ?? $item['id'] ?? 0);
                 if ($idProducto <= 0) continue;
 
-                $producto = Producto::with(['marca', 'unidad', 'unidadSecundaria'])->find($idProducto);
+                $producto = Producto::with(['marca', 'unidad', 'unidadSecundaria'])->lockForUpdate()->find($idProducto);
                 if (!$producto) continue;
 
                 $stockAnterior = intval($producto->stock ?? 0);
@@ -289,7 +356,17 @@ class InventarioController extends Controller
                 if ($esEntrada) {
                     $stockNuevo = $stockAnterior + $cantidadFisica;
                 } else {
-                    $stockNuevo = max(0, $stockAnterior - $cantidadFisica);
+                    if ($stockAnterior < $cantidadFisica) {
+                        throw new \RuntimeException("Stock insuficiente en lote para '{$producto->nombre}' (Disponible: {$stockAnterior} {$unidadBaseNombre}, Solicitado: {$cantidadFisica} {$unidadBaseNombre}).");
+                    }
+                    $stockNuevo = $stockAnterior - $cantidadFisica;
+                }
+
+                $costoUnit = floatval($item['costo_unitario'] ?? ($producto->costo ?? 0));
+                $costoTotal = round($cantidadFisica * $costoUnit, 2);
+
+                if ($esEntrada && $costoUnit > 0) {
+                    $producto->costo = $costoUnit;
                 }
 
                 $producto->stock = $stockNuevo;
@@ -300,6 +377,10 @@ class InventarioController extends Controller
                 $movimiento->id_producto    = $producto->id;
                 $movimiento->tipo           = $tipoNormalizado;
                 $movimiento->cantidad       = $cantidadFisica;
+                $movimiento->costo_unitario = $costoUnit;
+                $movimiento->costo_total    = $costoTotal;
+                $movimiento->proveedor      = trim($request->input('proveedor_lote', '')) ?: null;
+                $movimiento->id_cotizacion  = $request->filled('id_cotizacion_lote') ? intval($request->id_cotizacion_lote) : null;
                 $movimiento->stock_anterior = $stockAnterior;
                 $movimiento->stock_nuevo    = $stockNuevo;
                 $movimiento->motivo         = $detalleEmpaque . $motivoGeneral;

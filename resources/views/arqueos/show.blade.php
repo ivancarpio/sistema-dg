@@ -5,7 +5,7 @@
 <style>
     .table-custom-header th {
         background-color: #f1f5f9 !important;
-        font-size: 0.75rem; font-weight: 800; color: #64748b;
+        font-size: 0.78125rem; font-weight: 800; color: #475569;
         text-transform: uppercase; letter-spacing: 0.5px;
         padding: 13px 10px; border-bottom: none !important;
     }
@@ -16,27 +16,27 @@
     .card { border: none !important; box-shadow: 0 .125rem .25rem rgba(0,0,0,.075) !important; border-radius: .5rem !important; }
 
     .badge-efectivo { background-color: #dcfce7; color: #16a34a; font-weight: 700; border-radius: 20px; padding: 4px 12px; }
-    .badge-qr       { background-color: #dbeafe; color: #2563eb; font-weight: 700; border-radius: 20px; padding: 4px 12px; }
-    .badge-verificado { background-color: #fefce8; color: #ca8a04; font-weight: 700; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; }
+    .badge-qr       { background-color: #e0f2fe; color: #0369a1; font-weight: 700; border-radius: 20px; padding: 4px 12px; }
+    .badge-verificado { background-color: #fefce8; color: #ca8a04; font-weight: 700; border-radius: 20px; padding: 3px 10px; font-size: 0.78125rem; }
 
     /* Tarjetas de totales */
     .total-card { border-radius: 14px; border: none; padding: 20px 24px; display: flex; align-items: center; gap: 16px; }
     .total-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
-    .total-label { font-size: 0.75rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+    .total-label { font-size: 0.78125rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.8px; }
     .total-value { font-size: 1.5rem; font-weight: 800; }
 
     /* Desglose de productos por venta */
-    .detalle-productos { background: #f8faff; border-left: 3px solid #0ea5e9; border-radius: 0 8px 8px 0; }
-    .detalle-prod-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; font-size: 0.84rem; }
+    .detalle-productos { background: #f8faff; border-left: 3px solid #0284c7; border-radius: 0 8px 8px 0; }
+    .detalle-prod-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; font-size: 0.875rem; }
     .detalle-prod-row:last-child { border-bottom: none; }
 
     /* Botón expandir */
-    .btn-expandir { background: none; border: none; cursor: pointer; color: #94a3b8; transition: all 0.2s; padding: 0 4px; }
-    .btn-expandir:hover, .btn-expandir.abierto { color: #0ea5e9; }
+    .btn-expandir { background: none; border: none; cursor: pointer; color: #475569; transition: all 0.2s; padding: 0 4px; }
+    .btn-expandir:hover, .btn-expandir.abierto { color: #0284c7; }
 
     /* Resumen de productos consolidado */
     .consolidado-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 6px; transition: background 0.15s; }
-    .consolidado-item:hover { background: #f8faff; }
+    .consolidado-item:hover { background: #f0f9ff; }
 
     /* Estilos claros y visibles para las pestañas de navegación */
     #arqueoTabs .nav-link {
@@ -54,7 +54,7 @@
     #arqueoTabs .nav-link:hover {
         color: #0284c7 !important;
         background-color: #f0f9ff !important;
-        border-color: #93c5fd !important;
+        border-color: #bae6fd !important;
     }
     #arqueoTabs .nav-link.active {
         color: #0369a1 !important;
@@ -127,7 +127,7 @@
                         <i class="bi bi-person-circle text-primary fs-4"></i>
                     </div>
                     <div>
-                        <div class="text-muted" style="font-size:0.75rem; font-weight:700; text-transform:uppercase;">Creado por</div>
+                        <div class="text-muted" style="font-size:0.78125rem; font-weight:700; text-transform:uppercase;">Creado por</div>
                         <div class="fw-bold text-dark">{{ optional($arqueo->usuario)->name ?? 'Usuario' }}</div>
                     </div>
                 </div>
@@ -138,7 +138,7 @@
                         <i class="bi bi-calendar-check text-info fs-4"></i>
                     </div>
                     <div>
-                        <div class="text-muted" style="font-size:0.75rem; font-weight:700; text-transform:uppercase;">Fecha del arqueo</div>
+                        <div class="text-muted" style="font-size:0.78125rem; font-weight:700; text-transform:uppercase;">Fecha del arqueo</div>
                         <div class="fw-bold text-dark">
                             {{ $arqueo->created_at->format('d/m/Y') }}
                             <small class="text-muted">{{ $arqueo->created_at->format('H:i') }} hs</small>
@@ -152,7 +152,7 @@
                         <i class="bi bi-receipt text-success fs-4"></i>
                     </div>
                     <div>
-                        <div class="text-muted" style="font-size:0.75rem; font-weight:700; text-transform:uppercase;">Ventas incluidas</div>
+                        <div class="text-muted" style="font-size:0.78125rem; font-weight:700; text-transform:uppercase;">Ventas incluidas</div>
                         <div class="fw-bold text-dark">{{ $arqueo->cantidad_ventas }} transacciones</div>
                     </div>
                 </div>
@@ -184,8 +184,8 @@
         </div>
     </div>
     <div class="col-md-4">
-        <div class="total-card card" style="background: linear-gradient(135deg, #eff6ff, #dbeafe);">
-            <div class="total-icon" style="background: rgba(37,99,235,0.1);">
+        <div class="total-card card" style="background: linear-gradient(135deg, #f0f9ff, #e0f2fe);">
+            <div class="total-icon" style="background: rgba(2,132,199,0.12);">
                 <i class="bi bi-qr-code-scan text-primary"></i>
             </div>
             <div>
@@ -196,14 +196,14 @@
         </div>
     </div>
     <div class="col-md-4">
-        <div class="total-card card" style="background: linear-gradient(135deg, #1e40af, #0ea5e9);">
+        <div class="total-card card" style="background: linear-gradient(135deg, #0b1a2d 0%, #0369a1 100%);">
             <div class="total-icon" style="background: rgba(255,255,255,0.2);">
                 <i class="bi bi-wallet2 text-white"></i>
             </div>
             <div>
-                <div class="total-label text-white opacity-75">Total General</div>
+                <div class="total-label" style="color: #cbd5e1;">Total General</div>
                 <div class="total-value text-white">{{ $monedaSimbolo }} {{ number_format($arqueo->total_general, 2) }}</div>
-                <small class="text-white opacity-75">{{ $arqueo->cantidad_ventas }} ventas totales</small>
+                <small style="color: #cbd5e1;">{{ $arqueo->cantidad_ventas }} ventas totales</small>
             </div>
         </div>
     </div>
@@ -291,9 +291,9 @@
                                     @endphp
                                     @if(!$estaAlDia)
                                         <span class="badge bg-warning text-dark border"><i class="bi bi-clock-history me-1"></i>Por Pagar</span>
-                                        <small class="text-danger fw-bold d-block mt-0.5" style="font-size:0.75rem;">Debe: {{ $monedaSimbolo }} {{ number_format($saldoPend, 2) }}</small>
+                                        <small class="text-danger fw-bold d-block mt-0.5" style="font-size:0.78125rem;">Debe: {{ $monedaSimbolo }} {{ number_format($saldoPend, 2) }}</small>
                                         @if(($venta->monto_pagado ?? 0) > 0)
-                                            <small class="text-muted d-block" style="font-size:0.70rem;">Abonado: {{ $monedaSimbolo }} {{ number_format($venta->monto_pagado, 2) }}</small>
+                                            <small class="text-muted d-block" style="font-size:0.78125rem;">Abonado: {{ $monedaSimbolo }} {{ number_format($venta->monto_pagado, 2) }}</small>
                                         @endif
                                     @else
                                         @if(strtolower($metodoCobro) === 'qr')
@@ -304,7 +304,7 @@
                                             <span class="badge bg-info text-dark border"><i class="bi bi-wallet2 me-1"></i>{{ $metodoCobro }}</span>
                                         @endif
                                         @if($venta->metodo_pago === 'Por Pagar')
-                                            <small class="text-success fw-bold d-block mt-0.5" style="font-size:0.72rem;">
+                                            <small class="text-success fw-bold d-block mt-0.5" style="font-size:0.78125rem;">
                                                 <i class="bi bi-check2-circle"></i> Al día (Saldado)
                                             </small>
                                         @endif
@@ -320,12 +320,12 @@
                             <tr class="fila-detalle" id="detalle-{{ $venta->id }}" style="display:none;">
                                 <td colspan="8" class="pb-3 pt-0 px-4">
                                     <div class="detalle-productos p-3 ms-3">
-                                        <div class="text-muted fw-bold mb-2" style="font-size:0.72rem; text-transform:uppercase; letter-spacing:1px;">
+                                        <div class="text-muted fw-bold mb-2" style="font-size:0.78125rem; text-transform:uppercase; letter-spacing:0.8px;">
                                             <i class="bi bi-box-seam me-1 text-info"></i>
                                             Productos vendidos en esta nota — {{ $venta->detalles->count() }} ítem(s)
                                         </div>
                                         {{-- Encabezado --}}
-                                        <div class="detalle-prod-row" style="background:#eff6ff; border-radius:6px; padding: 6px 10px !important; font-weight:800; font-size:0.72rem; color:#1e40af; text-transform:uppercase; letter-spacing:0.5px; border:none !important;">
+                                        <div class="detalle-prod-row" style="background:#f0f9ff; border-radius:6px; padding: 6px 10px !important; font-weight:800; font-size:0.78125rem; color:#0369a1; text-transform:uppercase; letter-spacing:0.5px; border:none !important;">
                                             <span style="flex:3;">Producto</span>
                                             <span style="flex:1; text-align:center;">Cantidad</span>
                                             <span style="flex:1.5; text-align:right;">Precio Unit.</span>
@@ -334,7 +334,7 @@
                                         @foreach($venta->detalles as $detalle)
                                         <div class="detalle-prod-row">
                                             <span style="flex:3; font-weight:600; color:#1e293b;">
-                                                <i class="bi bi-tools me-2 text-muted" style="font-size:0.8rem;"></i>
+                                                <i class="bi bi-tools me-2 text-muted" style="font-size:0.875rem;"></i>
                                                 {{ optional($detalle->producto)->nombre ?? 'Producto eliminado' }}
                                             </span>
                                             <span style="flex:1; text-align:center;">
@@ -342,7 +342,7 @@
                                                     {{ number_format($detalle->cantidad, 0) }}
                                                 </span>
                                             </span>
-                                            <span style="flex:1.5; text-align:right; color:#64748b;">
+                                            <span style="flex:1.5; text-align:right; color:#475569;">
                                                 {{ $monedaSimbolo }} {{ number_format($detalle->precio_unitario, 2) }}
                                             </span>
                                             <span style="flex:1.5; text-align:right; font-weight:700; color:#16a34a;">
@@ -350,8 +350,8 @@
                                             </span>
                                         </div>
                                         @endforeach
-                                        <div style="display:flex; justify-content:flex-end; margin-top:8px; padding-top:8px; border-top:2px solid #bfdbfe;">
-                                            <span style="font-weight:800; color:#1e40af; font-size:0.88rem;">
+                                        <div style="display:flex; justify-content:flex-end; margin-top:8px; padding-top:8px; border-top:2px solid #bae6fd;">
+                                            <span style="font-weight:800; color:#0369a1; font-size:0.9375rem;">
                                                 Total nota: {{ $monedaSimbolo }} {{ number_format($venta->total, 2) }}
                                             </span>
                                         </div>
@@ -400,7 +400,7 @@
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="p-3 rounded-3 text-center" style="background:#eff6ff; border:1px solid #bfdbfe;">
+                        <div class="p-3 rounded-3 text-center" style="background:#f0f9ff; border:1px solid #bae6fd;">
                             <div class="text-muted small fw-bold text-uppercase mb-1">Productos distintos</div>
                             <div class="fw-bold text-primary" style="font-size:1.8rem;">{{ $totalProductosDistintos }}</div>
                             <div class="text-muted small">referencias diferentes</div>
@@ -443,12 +443,12 @@
                 @forelse($consolidado as $producto)
                 <div class="consolidado-item">
                     <div style="flex:3; display:flex; align-items:center; gap:12px;">
-                        <div style="width:38px; height:38px; background:#eff6ff; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                        <div style="width:38px; height:38px; background:#e0f2fe; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
                             <i class="bi bi-tools text-primary" style="font-size:1rem;"></i>
                         </div>
                         <div>
                             <div class="fw-bold text-dark" style="font-size:0.9rem;">{{ $producto['nombre'] }}</div>
-                            <div class="text-muted" style="font-size:0.75rem;">
+                            <div class="text-muted" style="font-size:0.78125rem;">
                                 {{ $monedaSimbolo }} {{ number_format($producto['precio'], 2) }} c/u
                                 · {{ $producto['ventas'] }} venta(s)
                             </div>
@@ -478,7 +478,7 @@
                 {{-- Total consolidado --}}
                 @if($consolidado->count() > 0)
                 <div class="mt-3 p-3 rounded-3 d-flex justify-content-between align-items-center"
-                     style="background: linear-gradient(135deg, #1e40af, #0ea5e9);">
+                     style="background: linear-gradient(135deg, #0b1a2d 0%, #0369a1 100%);">
                     <span class="text-white fw-bold">
                         <i class="bi bi-calculator me-2"></i>
                         Total consolidado — {{ $totalProductosDistintos }} producto(s) distintos

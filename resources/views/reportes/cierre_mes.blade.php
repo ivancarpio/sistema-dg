@@ -69,13 +69,13 @@
     /* Estado pendiente (gris neutro) */
     .btn-check-ok.is-pending {
         background-color: #f1f5f9;
-        color: #64748b;
+        color: #475569;
         border-color: #cbd5e1;
     }
     .btn-check-ok.is-pending:hover {
         background-color: #e2e8f0;
         color: #334155;
-        border-color: #94a3b8;
+        border-color: #cbd5e1;
     }
     /* Estado deshabilitado si el mes está cerrado */
     .btn-check-ok.is-disabled {
@@ -91,10 +91,10 @@
         border: 1px solid #e2e8f0;
     }
     .metric-cierre .label {
-        font-size: 0.72rem;
+        font-size: 0.78125rem;
         font-weight: 700;
         text-transform: uppercase;
-        color: #64748b;
+        color: #475569;
         letter-spacing: 0.5px;
     }
     .metric-cierre .value {
@@ -121,9 +121,9 @@
     /* Estilos de tabla de historial */
     .tabla-historial th {
         background-color: #f8fafc !important;
-        font-size: 0.75rem;
+        font-size: 0.78125rem;
         font-weight: 800;
-        color: #64748b;
+        color: #475569;
         text-transform: uppercase;
         letter-spacing: 0.5px;
         padding: 12px 14px;
@@ -132,18 +132,18 @@
     .tabla-historial td {
         vertical-align: middle;
         padding: 12px 14px;
-        font-size: 0.85rem;
+        font-size: 0.875rem;
     }
 
 /* ===== RESPONSIVE MÓVIL — Cierre de Mes ===== */
 @media (max-width: 767.98px) {
     /* Encabezado principal más compacto */
     h3.fw-bold { font-size: 1.1rem !important; }
-    .d-flex.flex-wrap.justify-content-between.align-items-center.gap-3 small { font-size: 0.7rem !important; }
+    .d-flex.flex-wrap.justify-content-between.align-items-center.gap-3 small { font-size: 0.78125rem !important; }
 
     /* Botones del encabezado */
     .d-flex.flex-wrap.gap-2 .btn {
-        font-size: 0.78rem !important;
+        font-size: 0.78125rem !important;
         padding: 5px 10px !important;
     }
 
@@ -153,19 +153,19 @@
         border-radius: 10px !important;
     }
     .metric-cierre .label {
-        font-size: 0.6rem !important;
+        font-size: 0.78125rem !important;
     }
     .metric-cierre .value {
         font-size: 1.15rem !important;
         margin-top: 2px !important;
     }
     .metric-cierre small {
-        font-size: 0.65rem !important;
+        font-size: 0.78125rem !important;
     }
 
     /* Barra de progreso y botones marcar/desmarcar */
     #btnMarcarTodos, #btnDesmarcarTodos {
-        font-size: 0.75rem !important;
+        font-size: 0.78125rem !important;
         padding: 4px 8px !important;
     }
     #btnMarcarTodos span, #btnDesmarcarTodos span {
@@ -180,37 +180,37 @@
         font-size: 0.88rem !important; 
     }
     .banner-formula-cuadre {
-        font-size: 0.72rem !important;
+        font-size: 0.78125rem !important;
         padding: 7px 10px !important;
         margin-top: 8px !important;
         line-height: 1.3 !important;
     }
     #badgeMostrados {
-        font-size: 0.70rem !important;
+        font-size: 0.78125rem !important;
         padding: 3px 8px !important;
     }
 
     /* Tabla del cuadre compacta para móvil */
     .tabla-cierre thead th {
         padding: 7px 6px !important;
-        font-size: 0.65rem !important;
+        font-size: 0.78125rem !important;
         letter-spacing: 0.3px !important;
     }
     .tabla-cierre td {
         padding: 6px 6px !important;
-        font-size: 0.78rem !important;
+        font-size: 0.875rem !important;
     }
     .col-prod-cierre {
-        font-size: 0.80rem !important;
+        font-size: 0.875rem !important;
         font-weight: 700 !important;
         line-height: 1.25 !important;
     }
     .badge-codigo-cierre {
-        font-size: 0.70rem !important;
+        font-size: 0.78125rem !important;
         padding: 1.5px 5px !important;
     }
     .btn-check-ok {
-        font-size: 0.70rem !important;
+        font-size: 0.78125rem !important;
         padding: 3px 6px !important;
     }
     .btn-check-ok .label-ok { display: inline-block !important; }
@@ -232,7 +232,7 @@
         font-size: 1.1rem !important;
     }
     .header-cierre-title small {
-        font-size: 0.72rem !important;
+        font-size: 0.78125rem !important;
     }
     .header-cierre-icon {
         width: 36px !important;
@@ -256,7 +256,7 @@
     .btn-cierre-action {
         width: 100% !important;
         padding: 8px 4px !important;
-        font-size: 0.74rem !important;
+        font-size: 0.78125rem !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -327,16 +327,16 @@
             </div>
             <div>
                 <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="badge bg-success text-white fw-bold px-2 py-1" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                    <span class="badge bg-success text-white fw-bold px-2 py-1" style="font-size: 0.78125rem; letter-spacing: 0.5px;">
                         AUDITORÍA CONGELADA & ARCHIVADA
                     </span>
-                    <span class="text-white-50 small">•</span>
-                    <span class="text-white-50 small">Cerrado el {{ \Carbon\Carbon::parse($cierreActual->fecha_cierre)->format('d/m/Y H:i') }}</span>
+                    <span class="small" style="color: #cbd5e1;">•</span>
+                    <span class="small" style="color: #cbd5e1;">Cerrado el {{ \Carbon\Carbon::parse($cierreActual->fecha_cierre)->format('d/m/Y H:i') }}</span>
                 </div>
                 <h5 class="fw-bold mb-1 text-white">
                     El mes de {{ \Carbon\Carbon::parse($mesSeleccionado . '-01')->translatedFormat('F Y') }} fue cerrado oficialmente
                 </h5>
-                <div class="small text-white-50">
+                <div class="small" style="color: #cbd5e1;">
                     Responsable del Cierre: <strong class="text-white">{{ optional($cierreActual->usuario)->name ?? 'Administrador' }}</strong>
                     &nbsp;|&nbsp; 
                     Resultado: <strong class="text-success">{{ $cierreActual->verificados_count }} de {{ $cierreActual->total_productos }} productos verificados ({{ $cierreActual->porcentaje }}%)</strong>
@@ -349,7 +349,7 @@
             </div>
         </div>
         <div class="text-end">
-            <span class="d-inline-block p-2 px-3 rounded-3 bg-white bg-opacity-10 text-white-50 small">
+            <span class="d-inline-block p-2 px-3 rounded-3 bg-white bg-opacity-10 small" style="color: #cbd5e1;">
                 <i class="bi bi-info-circle me-1 text-info"></i> Las cifras reflejan la instantánea exacta registrada al momento del cierre.
             </span>
         </div>
@@ -379,35 +379,35 @@
         <div class="row g-2 g-md-3">
             <div class="col-6 col-md">
                 <div class="p-3 rounded-3 bg-light border text-center h-100">
-                    <span class="text-muted small fw-bold text-uppercase d-block" style="font-size: 0.68rem;">Ventas Facturadas</span>
+                    <span class="text-muted small fw-bold text-uppercase d-block" style="font-size: 0.78125rem;">Ventas Facturadas</span>
                     <strong class="text-dark fs-5 my-1 d-block">{{ $monedaSimbolo }} {{ number_format($ingresosVentas, 2) }}</strong>
                     <span class="text-muted small">100% ingresos</span>
                 </div>
             </div>
             <div class="col-6 col-md">
                 <div class="p-3 rounded-3 bg-light border text-center h-100">
-                    <span class="text-muted small fw-bold text-uppercase d-block" style="font-size: 0.68rem;">(-) Costo Mercadería (CMV)</span>
+                    <span class="text-muted small fw-bold text-uppercase d-block" style="font-size: 0.78125rem;">(-) Costo Mercadería (CMV)</span>
                     <strong class="text-secondary fs-5 my-1 d-block">{{ $monedaSimbolo }} {{ number_format($costoVentas, 2) }}</strong>
                     <span class="text-muted small">Costo catálogo</span>
                 </div>
             </div>
             <div class="col-6 col-md">
                 <div class="p-3 rounded-3 bg-light border text-center h-100">
-                    <span class="text-muted small fw-bold text-uppercase d-block" style="font-size: 0.68rem;">(=) Utilidad Bruta</span>
+                    <span class="text-muted small fw-bold text-uppercase d-block" style="font-size: 0.78125rem;">(=) Utilidad Bruta</span>
                     <strong class="text-primary fs-5 my-1 d-block">{{ $monedaSimbolo }} {{ number_format($utilidadBruta, 2) }}</strong>
                     <span class="badge bg-info bg-opacity-10 text-info small">Margen comercial</span>
                 </div>
             </div>
             <div class="col-6 col-md">
                 <div class="p-3 rounded-3 bg-danger bg-opacity-10 border border-danger border-opacity-25 text-center h-100">
-                    <span class="text-danger small fw-bold text-uppercase d-block" style="font-size: 0.68rem;">(-) Gastos Operativos</span>
+                    <span class="text-danger small fw-bold text-uppercase d-block" style="font-size: 0.78125rem;">(-) Gastos Operativos</span>
                     <strong class="text-danger fs-5 my-1 d-block">{{ $monedaSimbolo }} {{ number_format($gastosOperativos, 2) }}</strong>
                     <span class="badge bg-danger text-white small">Egresos negocio</span>
                 </div>
             </div>
             <div class="col-12 col-md">
                 <div class="p-3 rounded-3 {{ $utilidadNeta >= 0 ? 'bg-success bg-opacity-10 border-success' : 'bg-danger bg-opacity-10 border-danger' }} border border-opacity-25 text-center h-100">
-                    <span class="{{ $utilidadNeta >= 0 ? 'text-success' : 'text-danger' }} small fw-bold text-uppercase d-block" style="font-size: 0.68rem;">(=) UTILIDAD NETA</span>
+                    <span class="{{ $utilidadNeta >= 0 ? 'text-success' : 'text-danger' }} small fw-bold text-uppercase d-block" style="font-size: 0.78125rem;">(=) UTILIDAD NETA</span>
                     <strong class="{{ $utilidadNeta >= 0 ? 'text-success' : 'text-danger' }} fs-4 my-1 d-block">{{ $monedaSimbolo }} {{ number_format($utilidadNeta, 2) }}</strong>
                     <span class="badge {{ $utilidadNeta >= 0 ? 'bg-success' : 'bg-danger' }} text-white small">Ganancia Líquida</span>
                 </div>
@@ -695,7 +695,7 @@
                         <td>
                             <strong class="text-dark">{{ $fechaMes->translatedFormat('F Y') }}</strong>
                             @if($esMesSeleccionado)
-                                <span class="badge bg-primary bg-opacity-10 text-primary ms-1" style="font-size:0.7rem;">Viendo ahora</span>
+                                <span class="badge bg-primary bg-opacity-10 text-primary ms-1" style="font-size:0.78125rem;">Viendo ahora</span>
                             @endif
                         </td>
                         <td class="text-muted">
@@ -703,7 +703,7 @@
                         </td>
                         <td>
                             <div class="d-flex align-items-center gap-2">
-                                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 28px; height: 28px; font-size: 0.75rem;">
+                                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 28px; height: 28px; font-size: 0.78125rem;">
                                     {{ strtoupper(substr(optional($h->usuario)->name ?? 'U', 0, 1)) }}
                                 </div>
                                 <span class="fw-semibold text-dark">{{ optional($h->usuario)->name ?? 'Administración' }}</span>
@@ -754,25 +754,20 @@
 {{-- ===== MODAL DE CONFIRMACIÓN: CERRAR MES OFICIAL ===== --}}
 <div class="modal fade" id="modalConfirmarCierreMes" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+        <div class="modal-content">
             <form action="/reportes/cierre-mes/cerrar" method="POST">
                 @csrf
                 <input type="hidden" name="mes" value="{{ $mesSeleccionado }}">
 
-                <div class="modal-header border-0 pb-0 pt-4 px-4">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="bg-danger bg-opacity-10 text-danger p-3 rounded-circle d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
-                            <i class="bi bi-lock-fill fs-3"></i>
-                        </div>
-                        <div>
-                            <h5 class="modal-title fw-bold text-dark m-0">Confirmar Cierre de Mes</h5>
-                            <small class="text-muted">Período: {{ \Carbon\Carbon::parse($mesSeleccionado . '-01')->translatedFormat('F Y') }}</small>
-                        </div>
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title"><i class="bi bi-lock-fill me-2"></i>Confirmar Cierre de Mes</h5>
+                        <small>Período: {{ \Carbon\Carbon::parse($mesSeleccionado . '-01')->translatedFormat('F Y') }}</small>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
 
-                <div class="modal-body p-4">
+                <div class="modal-body">
                     <div class="alert alert-warning border-0 d-flex align-items-start gap-2 mb-3" style="border-radius: 10px;">
                         <i class="bi bi-exclamation-triangle-fill fs-5 mt-1"></i>
                         <div class="small">
@@ -832,8 +827,8 @@
                     </p>
                 </div>
 
-                <div class="modal-footer border-0 pt-0 px-4 pb-4">
-                    <button type="button" class="btn btn-outline-secondary fw-bold px-3" data-bs-dismiss="modal">
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">
                         Cancelar
                     </button>
                     <button type="submit" class="btn btn-danger fw-bold px-4 shadow-sm">
@@ -849,25 +844,20 @@
 @if($cierreActual && $cierreActual->isCerrado() && Auth::user() && Auth::user()->rol === 'admin')
 <div class="modal fade" id="modalReabrirMes" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+        <div class="modal-content">
             <form action="/reportes/cierre-mes/reabrir" method="POST">
                 @csrf
                 <input type="hidden" name="mes" value="{{ $mesSeleccionado }}">
 
-                <div class="modal-header border-0 pb-0 pt-4 px-4">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="bg-warning bg-opacity-10 text-warning p-3 rounded-circle d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
-                            <i class="bi bi-unlock-fill fs-3"></i>
-                        </div>
-                        <div>
-                            <h5 class="modal-title fw-bold text-dark m-0">Reabrir Mes para Edición</h5>
-                            <small class="text-muted">Período: {{ \Carbon\Carbon::parse($mesSeleccionado . '-01')->translatedFormat('F Y') }}</small>
-                        </div>
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title"><i class="bi bi-unlock-fill me-2"></i>Reabrir Mes para Edición</h5>
+                        <small>Período: {{ \Carbon\Carbon::parse($mesSeleccionado . '-01')->translatedFormat('F Y') }}</small>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
 
-                <div class="modal-body p-4">
+                <div class="modal-body">
                     <p class="small text-muted">
                         ¿Estás seguro de que deseas reabrir este mes? Al reabrirlo, se desbloquearán las opciones para marcar o desmarcar checks y realizar un nuevo cuadre de stock.
                     </p>
@@ -876,11 +866,11 @@
                     </div>
                 </div>
 
-                <div class="modal-footer border-0 pt-0 px-4 pb-4">
-                    <button type="button" class="btn btn-outline-secondary fw-bold px-3" data-bs-dismiss="modal">
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">
                         Cancelar
                     </button>
-                    <button type="submit" class="btn btn-warning fw-bold px-4 shadow-sm text-dark">
+                    <button type="submit" class="btn btn-primary fw-bold px-4 shadow-sm">
                         <i class="bi bi-unlock-fill me-1"></i> Sí, Reabrir Mes
                     </button>
                 </div>

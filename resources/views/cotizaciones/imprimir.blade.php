@@ -279,14 +279,14 @@
                     </table>
                 </div>
 
-                @if($equiv !== null)
+                @if($modalidadPeruActiva && $equiv !== null)
                     <div class="mt-2 p-2 px-3 rounded border" style="background-color:#f8fafc; border-color:#bae6fd !important; border-left:4px solid #0284c7 !important;">
                         <div class="d-flex justify-content-between align-items-center small fw-bold text-dark">
                             <span>Equivalente ref. ({{ $cotizacion->moneda === 'PEN' ? 'Bolivianos' : 'Soles' }}):</span>
                             <span style="color:#0369a1;">{{ $cotizacion->simboloOtraMoneda() }} {{ number_format($equiv, 2) }}</span>
                         </div>
                         <div class="text-muted" style="font-size:11px;">
-                            Tasa referencial: 1 S/ = Bs. {{ number_format($cotizacion->tasa_cambio_aplicada, 2) }}
+                            TC del {{ ($cotizacion->tc_fecha_referencia ?? $cotizacion->fecha)?->format('d/m/Y') ?? now()->format('d/m/Y') }}: 1 S/ = Bs. {{ number_format($cotizacion->tasa_cambio_aplicada, 2) }}
                         </div>
                     </div>
                 @endif

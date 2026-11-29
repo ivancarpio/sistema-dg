@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UsuarioController extends Controller
@@ -15,10 +17,17 @@ class UsuarioController extends Controller
             return redirect('/pos')->with('error', 'No tienes permiso para acceder a la gestión de usuarios.');
         }
 
+        // Asegurar que la conexión del usuario actual (incluyendo al administrador) quede registrada al momento
+        $yo = auth()->user();
+        $ahora = now();
+        DB::table('users')->where('id', $yo->id)->update(['ultima_conexion' => $ahora]);
+        Cache::put('user_online_' . $yo->id, true, $ahora->copy()->addMinutes(5));
+
         $usuarios = User::orderBy('id', 'desc')->get();
+        $usuariosEnLinea = $usuarios->filter(fn($u) => $u->estaEnLinea())->count();
         $catalogoPermisos = User::catalogoPermisos();
 
-        return view('usuarios.index', compact('usuarios', 'catalogoPermisos'));
+        return view('usuarios.index', compact('usuarios', 'catalogoPermisos', 'usuariosEnLinea'));
     }
 
     public function store(Request $request)
@@ -45,10 +54,18 @@ class UsuarioController extends Controller
             'password.min'      => 'La contraseña debe tener al menos 6 caracteres.',
         ]);
 
-        $permisos = $request->input('permisos', []);
-        // Si el rol es admin, le garantizamos todos los permisos del catálogo
+        if ($request->rol === 'admin' && auth()->user()->rol !== 'admin') {
+            return back()->withErrors(['Solo un Administrador puede crear cuentas con rol de Administrador.']);
+        }
+
+        $catalogoKeys = array_keys(User::catalogoPermisos());
+        $permisos = array_values(array_intersect($request->input('permisos', []), $catalogoKeys));
         if ($request->rol === 'admin') {
-            $permisos = array_keys(User::catalogoPermisos());
+            $permisos = $catalogoKeys;
+        } elseif (auth()->user()->rol !== 'admin') {
+            // Un no-admin no puede otorgar permisos que él mismo no posee
+            $misPermisos = auth()->user()->permisos ?? [];
+            $permisos = array_values(array_intersect($permisos, $misPermisos));
         }
 
         $user = new User();
@@ -91,6 +108,10 @@ class UsuarioController extends Controller
             'password.min'   => 'La contraseña debe tener al menos 6 caracteres.',
         ]);
 
+        if (($user->rol === 'admin' || $request->rol === 'admin') && auth()->user()->rol !== 'admin') {
+            return back()->withErrors(['Solo un Administrador puede modificar cuentas de Administrador o promover roles.']);
+        }
+
         // Evitar que el único admin se degrade a cajero
         if ($user->rol === 'admin' && $request->rol !== 'admin') {
             $adminCount = User::where('rol', 'admin')->count();
@@ -99,9 +120,13 @@ class UsuarioController extends Controller
             }
         }
 
-        $permisos = $request->input('permisos', []);
+        $catalogoKeys = array_keys(User::catalogoPermisos());
+        $permisos = array_values(array_intersect($request->input('permisos', []), $catalogoKeys));
         if ($request->rol === 'admin') {
-            $permisos = array_keys(User::catalogoPermisos());
+            $permisos = $catalogoKeys;
+        } elseif (auth()->user()->rol !== 'admin') {
+            $misPermisos = auth()->user()->permisos ?? [];
+            $permisos = array_values(array_intersect($permisos, $misPermisos));
         }
 
         $user->name             = trim($request->name);
@@ -135,15 +160,28 @@ class UsuarioController extends Controller
         $user = User::findOrFail($id);
 
         if ($user->rol === 'admin') {
+            if (auth()->user()->rol !== 'admin') {
+                return back()->withErrors(['Solo un Administrador puede eliminar otra cuenta de Administrador.']);
+            }
             $adminCount = User::where('rol', 'admin')->count();
             if ($adminCount <= 1) {
                 return back()->withErrors(['No puedes eliminar al único Administrador del sistema.']);
             }
         }
 
-        $nombre = $user->name;
-        $user->delete();
+        $tieneHistorial = \App\Models\Venta::where('id_usuario', $id)->exists()
+            || \App\Models\ArqueoCaja::where('id_usuario', $id)->exists()
+            || \App\Models\Movimiento::where('id_usuario', $id)->exists();
+        if ($tieneHistorial) {
+            return back()->withErrors(["No se puede eliminar al usuario '{$user->name}' porque posee ventas, arqueos o movimientos históricos registrados. Para bloquearle el acceso, edita su cuenta y retira sus permisos."]);
+        }
 
-        return back()->with('success', "Usuario '{$nombre}' eliminado del sistema.");
+        try {
+            $nombre = $user->name;
+            $user->delete();
+            return back()->with('success', "Usuario '{$nombre}' eliminado del sistema.");
+        } catch (\Throwable $e) {
+            return back()->withErrors(["No se pudo eliminar al usuario '{$user->name}' porque tiene registros vinculados en auditoría."]);
+        }
     }
 }

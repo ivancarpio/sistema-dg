@@ -27,4 +27,9 @@ class CategoriaGasto extends Model
     {
         return $this->hasMany(Gasto::class, 'categoria_gasto_id');
     }
+
+    public function gastosFijosPlantillas()
+    {
+        return $this->hasMany(GastoFijoPlantilla::class, 'categoria_gasto_id');
+    }
 }

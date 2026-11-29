@@ -4,12 +4,12 @@
 <style>
     .table-usuarios-header th {
         background-color: #f1f5f9 !important;
-        font-size: 0.78rem;
+        font-size: 0.78125rem;
         font-weight: 800;
         color: #475569;
         text-transform: uppercase;
         letter-spacing: 0.5px;
-        padding: 16px 12px;
+        padding: 14px 10px;
         border-bottom: 2px solid #e2e8f0 !important;
     }
     .table-usuarios-header th:first-child { border-top-left-radius: 10px; }
@@ -23,7 +23,7 @@
     }
     .table-usuarios td {
         vertical-align: middle;
-        padding: 16px 12px;
+        padding: 14px 10px;
     }
     .avatar-user {
         width: 44px;
@@ -57,7 +57,7 @@
         font-weight: 700;
     }
     .permiso-chip {
-        font-size: 0.72rem;
+        font-size: 0.78125rem;
         padding: 4px 8px;
         border-radius: 6px;
         font-weight: 600;
@@ -99,11 +99,14 @@
             <div class="col-md-6">
                 <div class="input-group search-input-group" style="height: 44px;">
                     <span class="input-group-text bg-transparent border-0 text-muted ps-3"><i class="bi bi-search"></i></span>
-                    <input type="text" id="buscadorUsuarios" class="form-control border-0 bg-transparent" placeholder="Buscar por nombre, CI, celular, correo o rol...">
+                    <input type="text" id="buscadorUsuarios" class="form-control border-0 bg-transparent" placeholder="Buscar por nombre, CI, celular, correo, rol o en línea...">
                 </div>
             </div>
             <div class="col-md-6 text-md-end">
-                <div class="d-inline-flex gap-2">
+                <div class="d-inline-flex flex-wrap gap-2">
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill">
+                        <i class="bi bi-circle-fill me-1" style="font-size: 0.55rem;"></i> {{ $usuariosEnLinea ?? 0 }} En línea
+                    </span>
                     <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2 rounded-pill">
                         <i class="bi bi-shield-check me-1"></i> {{ $usuarios->where('rol', 'admin')->count() }} Admin(s)
                     </span>
@@ -129,6 +132,7 @@
                         <th class="ps-4">PERSONAL / USUARIO</th>
                         <th>IDENTIFICACIÓN Y CONTACTO</th>
                         <th>FECHAS CLAVE</th>
+                        <th class="text-center">ÚLTIMA CONEXIÓN</th>
                         <th class="text-center">ROL</th>
                         <th>PERMISOS DEL SISTEMA</th>
                         <th class="text-end pe-4">ACCIONES</th>
@@ -140,16 +144,27 @@
                         $userPermisos = is_array($user->permisos) ? $user->permisos : (json_decode($user->permisos ?? '[]', true) ?? []);
                         $totalModulos = count($catalogoPermisos);
                         $conteoPermisos = ($user->rol === 'admin') ? $totalModulos : count($userPermisos);
+                        $enLinea = $user->estaEnLinea();
                     @endphp
                     <tr class="fila-usuario">
                         <!-- Personal / Usuario -->
                         <td class="ps-4">
                             <div class="d-flex align-items-center">
-                                <div class="avatar-user me-3 {{ $user->rol === 'admin' ? 'bg-primary text-white' : 'bg-info bg-opacity-15 text-primary' }}">
-                                    {{ strtoupper(substr($user->name, 0, 1)) }}
+                                <div class="position-relative me-3 flex-shrink-0">
+                                    <div class="avatar-user {{ $user->rol === 'admin' ? 'bg-primary text-white' : 'bg-info bg-opacity-15 text-primary' }}">
+                                        {{ strtoupper(substr($user->name, 0, 1)) }}
+                                    </div>
+                                    <span title="{{ $enLinea ? 'En línea ahora' : 'Desconectado' }}"
+                                          class="position-absolute bottom-0 end-0 rounded-circle border border-2 border-white {{ $enLinea ? 'bg-success' : 'bg-secondary' }}"
+                                          style="width: 12px; height: 12px;"></span>
                                 </div>
                                 <div>
-                                    <div class="fw-bold text-dark fs-6">{{ $user->name }}</div>
+                                    <div class="fw-bold text-dark fs-6 d-flex align-items-center gap-1.5 flex-wrap">
+                                        <span>{{ $user->name }}</span>
+                                        @if(auth()->id() == $user->id)
+                                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-2 py-0.5 rounded-pill" style="font-size: 0.78125rem;">Tú</span>
+                                        @endif
+                                    </div>
                                     <div class="text-muted small"><i class="bi bi-person-badge me-1"></i> <span class="fw-semibold text-secondary">{{ $user->email }}</span></div>
                                 </div>
                             </div>
@@ -164,7 +179,14 @@
                             <div class="small mt-1">
                                 <span class="fw-bold text-dark"><i class="bi bi-telephone text-muted me-1"></i> Cel:</span> 
                                 @if($user->celular)
-                                    <a href="https://wa.me/591{{ preg_replace('/[^0-9]/', '', $user->celular) }}" target="_blank" class="text-decoration-none text-success fw-bold">
+                                    @php
+                                        $prefijoWaUser = ($paisOperacion ?? 'BO') === 'PE' ? '51' : '591';
+                                        $telLimpioUser = preg_replace('/[^0-9]/', '', $user->celular);
+                                        $hrefWaUser = (str_starts_with($telLimpioUser, '591') || str_starts_with($telLimpioUser, '51'))
+                                            ? "https://wa.me/{$telLimpioUser}"
+                                            : "https://wa.me/{$prefijoWaUser}{$telLimpioUser}";
+                                    @endphp
+                                    <a href="{{ $hrefWaUser }}" target="_blank" class="text-decoration-none text-success fw-bold">
                                         <i class="bi bi-whatsapp"></i> {{ $user->celular }}
                                     </a>
                                 @else
@@ -183,6 +205,32 @@
                                 <span class="text-muted">Nacimiento:</span> 
                                 <span class="text-secondary">{{ $user->fecha_nacimiento ? \Carbon\Carbon::parse($user->fecha_nacimiento)->format('d/m/Y') : 'No registrado' }}</span>
                             </div>
+                        </td>
+
+                        <!-- Última Conexión -->
+                        <td class="text-center">
+                            @if($enLinea)
+                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 fw-bold">
+                                    <i class="bi bi-circle-fill me-1" style="font-size: 0.55rem;"></i> En línea ahora
+                                </span>
+                                <div class="small text-secondary fw-semibold mt-1" style="font-variant-numeric: tabular-nums;">
+                                    {{ ($user->ultima_conexion ?? now())->format('d/m/Y H:i') }}
+                                </div>
+                            @elseif($user->ultima_conexion)
+                                <span class="badge bg-light text-secondary border rounded-pill px-2.5 py-1 fw-semibold">
+                                    <i class="bi bi-clock-history me-1"></i> {{ $user->ultima_conexion->locale('es')->diffForHumans() }}
+                                </span>
+                                <div class="small text-muted mt-1" style="font-variant-numeric: tabular-nums;">
+                                    {{ $user->ultima_conexion->format('d/m/Y H:i') }}
+                                </div>
+                            @else
+                                <span class="badge bg-light text-muted border rounded-pill px-2.5 py-1 fw-semibold">
+                                    <i class="bi bi-dash-circle me-1"></i> Sin registro aún
+                                </span>
+                                <div class="small text-muted mt-1">
+                                    Sin actividad reciente
+                                </div>
+                            @endif
                         </td>
 
                         <!-- Rol -->
@@ -209,7 +257,7 @@
                                 @endif
                             </div>
 
-                            <div class="d-flex flex-wrap" style="max-width: 380px;">
+                            <div class="d-flex flex-wrap" style="max-width: 320px;">
                                 @if($user->rol === 'admin')
                                     <span class="permiso-chip bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">
                                         <i class="bi bi-asterisk"></i> Todos los accesos autorizados
@@ -250,7 +298,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="text-center py-5 text-muted">
+                        <td colspan="7" class="text-center py-5 text-muted">
                             <i class="bi bi-people fs-1 text-muted d-block mb-2"></i>
                             No hay usuarios registrados en el sistema.
                         </td>
@@ -275,20 +323,20 @@
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <form action="/usuarios/{{ $user->id }}" method="POST" class="modal-content modal-content-clean">
                 @csrf @method('PUT')
-                <div class="modal-header bg-info bg-opacity-15 border-0 py-3 px-4">
+                <div class="modal-header">
                     <div class="d-flex align-items-center">
-                        <div class="d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 40px; height: 40px; border-radius: 10px; background: rgba(14, 165, 233, 0.2); color: #0284c7;">
+                        <div class="d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 40px; height: 40px; border-radius: 10px; background: rgba(56, 189, 248, 0.16); color: #38bdf8;">
                             <i class="bi bi-pencil-fill fs-5"></i>
                         </div>
                         <div>
-                            <h5 class="modal-title fw-bold text-dark">Editar Personal y Permisos</h5>
-                            <small class="text-muted">Modifica información y accesos de <strong>{{ $user->name }}</strong></small>
+                            <h5 class="modal-title fw-semibold">Editar Personal y Permisos</h5>
+                            <small style="color: #cbd5e1; font-size: 0.8125rem;">Modifica información y accesos de <strong>{{ $user->name }}</strong></small>
                         </div>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
 
-                <div class="modal-body p-4 bg-white">
+                <div class="modal-body">
                     <!-- SECCIÓN 1: DATOS PERSONALES -->
                     <div class="d-flex align-items-center mb-3">
                         <i class="bi bi-person-vcard text-primary fs-5 me-2"></i>
@@ -372,7 +420,7 @@
                                     </div>
                                     <div>
                                         <div class="fw-bold text-dark small" style="line-height: 1.2;">{{ $permiso['nombre'] }}</div>
-                                        <small class="text-muted" style="font-size: 0.72rem;">{{ $permiso['descripcion'] }}</small>
+                                        <small class="text-muted" style="font-size: 0.8125rem;">{{ $permiso['descripcion'] }}</small>
                                     </div>
                                 </div>
                             </label>
@@ -382,9 +430,9 @@
 
                 </div>
 
-                <div class="modal-footer border-0 bg-light p-3 px-4">
-                    <button type="button" class="btn btn-light border px-4" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-info text-white fw-bold px-4 shadow-sm">
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary fw-semibold px-4">
                         <i class="bi bi-check-circle me-1"></i> Guardar Cambios
                     </button>
                 </div>
@@ -394,21 +442,25 @@
 
     <!-- MODAL ELIMINAR USUARIO -->
     <div class="modal fade" id="modalEliminarUsuario{{ $user->id }}" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content modal-content-clean">
-                <div class="modal-body p-4 text-center">
-                    <i class="bi bi-person-x-fill text-danger mb-3" style="font-size: 3rem;"></i>
-                    <h6 class="fw-bold">¿Eliminar Usuario?</h6>
-                    <p class="text-muted small mb-4">Se revocará el acceso permanentemente a <strong>{{ $user->name }}</strong> (Usuario: <code>{{ $user->email }}</code>).</p>
-                    <form action="/usuarios/{{ $user->id }}" method="POST">
-                        @csrf @method('DELETE')
-                        <div class="d-flex justify-content-center gap-2">
-                            <button type="button" class="btn btn-light border w-50" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="submit" class="btn btn-danger w-50 fw-bold">Eliminar</button>
-                        </div>
-                    </form>
+        <div class="modal-dialog modal-dialog-centered">
+            <form action="/usuarios/{{ $user->id }}" method="POST" class="modal-content modal-content-clean">
+                @csrf @method('DELETE')
+                <div class="modal-header">
+                    <h5 class="modal-title fw-semibold">
+                        <i class="bi bi-exclamation-triangle me-2"></i>¿Eliminar Usuario?
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
-            </div>
+                <div class="modal-body text-center">
+                    <i class="bi bi-person-x-fill text-danger mb-3 d-block" style="font-size: 2.75rem;"></i>
+                    <p class="mb-2 fw-semibold" style="color: #0f172a;">Se revocará el acceso permanentemente</p>
+                    <p class="text-muted mb-0">Usuario: <strong>{{ $user->name }}</strong> (<code>{{ $user->email }}</code>).</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger fw-semibold px-4">Eliminar Usuario</button>
+                </div>
+            </form>
         </div>
     </div>
 @endforeach
@@ -420,20 +472,20 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <form action="/usuarios" method="POST" class="modal-content modal-content-clean">
             @csrf
-            <div class="modal-header bg-primary bg-opacity-10 border-0 py-3 px-4">
+            <div class="modal-header">
                 <div class="d-flex align-items-center">
-                    <div class="d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 40px; height: 40px; border-radius: 10px; background: rgba(2, 132, 199, 0.2); color: #0284c7;">
+                    <div class="d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 40px; height: 40px; border-radius: 10px; background: rgba(56, 189, 248, 0.16); color: #38bdf8;">
                         <i class="bi bi-person-plus-fill fs-5"></i>
                     </div>
                     <div>
-                        <h5 class="modal-title fw-bold text-dark">Registrar Nuevo Personal</h5>
-                        <small class="text-muted">Ingresa los datos personales y selecciona los módulos permitidos</small>
+                        <h5 class="modal-title fw-semibold">Registrar Nuevo Personal</h5>
+                        <small style="color: #cbd5e1; font-size: 0.8125rem;">Ingresa los datos personales y selecciona los módulos permitidos</small>
                     </div>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
 
-            <div class="modal-body p-4 bg-white">
+            <div class="modal-body">
                 <!-- SECCIÓN 1: DATOS PERSONALES -->
                 <div class="d-flex align-items-center mb-3">
                     <i class="bi bi-person-vcard text-primary fs-5 me-2"></i>
@@ -515,7 +567,7 @@
                                 </div>
                                 <div>
                                     <div class="fw-bold text-dark small" style="line-height: 1.2;">{{ $permiso['nombre'] }}</div>
-                                    <small class="text-muted" style="font-size: 0.72rem;">{{ $permiso['descripcion'] }}</small>
+                                    <small class="text-muted" style="font-size: 0.8125rem;">{{ $permiso['descripcion'] }}</small>
                                 </div>
                             </div>
                         </label>
@@ -525,9 +577,9 @@
 
             </div>
 
-            <div class="modal-footer border-0 bg-light p-3 px-4">
-                <button type="button" class="btn btn-light border px-4" data-bs-dismiss="modal">Cancelar</button>
-                <button type="submit" class="btn btn-primary fw-bold px-4 shadow-sm">
+            <div class="modal-footer">
+                <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary fw-semibold px-4">
                     <i class="bi bi-save me-1"></i> Guardar Usuario
                 </button>
             </div>

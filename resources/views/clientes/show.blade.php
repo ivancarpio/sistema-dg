@@ -9,9 +9,9 @@
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
         background: #ffffff;
     }
-    .badge-efectivo { background: #dcfce7; color: #16a34a; font-weight: 700; border-radius: 20px; padding: 4px 12px; font-size: 0.78rem; }
-    .badge-qr       { background: #dbeafe; color: #2563eb; font-weight: 700; border-radius: 20px; padding: 4px 12px; font-size: 0.78rem; }
-    .badge-por-pagar{ background: #fef3c7; color: #b45309; font-weight: 700; border-radius: 20px; padding: 4px 12px; font-size: 0.78rem; border: 1px solid #fde68a; }
+    .badge-efectivo { background: #f0fdf4; color: #15803d; font-weight: 700; border-radius: 20px; padding: 4px 12px; font-size: 0.8125rem; border: 1px solid #bbf7d0; }
+    .badge-qr       { background: #e0f2fe; color: #0369a1; font-weight: 700; border-radius: 20px; padding: 4px 12px; font-size: 0.8125rem; border: 1px solid #bae6fd; }
+    .badge-por-pagar{ background: #fef3c7; color: #b45309; font-weight: 700; border-radius: 20px; padding: 4px 12px; font-size: 0.8125rem; border: 1px solid #fde68a; }
 
     .avatar-large {
         width: 70px;
@@ -40,7 +40,7 @@
     #pills-tab .nav-link:hover {
         color: #0284c7 !important;
         background-color: #f0f9ff !important;
-        border-color: #93c5fd !important;
+        border-color: #bae6fd !important;
     }
     #pills-tab .nav-link.active {
         color: #0369a1 !important;
@@ -117,9 +117,13 @@
             </div>
             <div>
                 <h4 class="fw-bold text-dark m-0">{{ $cliente->nombre }}</h4>
+                @if($cliente->razon_social && $cliente->razon_social !== $cliente->nombre)
+                    <div class="small text-muted fw-semibold">{{ $cliente->razon_social }}</div>
+                @endif
                 <div class="d-flex flex-wrap gap-2 mt-2">
-                    @if($cliente->ci_nit)
-                        <span class="badge bg-light text-dark border"><i class="bi bi-card-heading me-1"></i>CI/NIT: {{ $cliente->ci_nit }}</span>
+                    @php $docCliShow = $cliente->numero_documento ?: $cliente->ci_nit; @endphp
+                    @if($docCliShow)
+                        <span class="badge bg-light text-dark border"><i class="bi bi-card-heading me-1"></i>{{ $cliente->documento_identidad_formateado }}</span>
                     @endif
                     @if($cliente->telefono)
                         <span class="badge bg-light text-dark border"><i class="bi bi-telephone me-1"></i>{{ $cliente->telefono }}</span>
@@ -219,17 +223,27 @@
                         @endphp
                         <tr>
                             <td class="ps-4 fw-bold">
-                                {{ $v->numero_nota ?? 'SYS-'.$v->id }}
-                                @if($v->tipo_comprobante === 'Fisico')
-                                    <span class="badge bg-secondary-subtle text-secondary small ms-1">Física</span>
+                                <a href="{{ route('ventas.show', $v->id) }}" class="text-decoration-none text-dark">
+                                    {{ $v->numero_identificador }}
+                                </a>
+                                @if($v->tipo_documento === '01')
+                                    <span class="badge bg-primary text-white ms-1" style="font-size:0.78125rem;">FAC</span>
+                                @elseif($v->tipo_documento === '03')
+                                    <span class="badge bg-success text-white ms-1" style="font-size:0.78125rem;">BOL</span>
+                                @endif
+                                @if($v->comprobante_consolidado_id)
+                                    <span class="badge bg-info-subtle text-info border border-info-subtle ms-1" style="font-size:0.78125rem;" title="Ya consolidada en comprobante #{{ $v->comprobante_consolidado_id }}">Consolidada</span>
                                 @endif
                             </td>
                             <td>{{ \Carbon\Carbon::parse($v->fecha)->format('d/m/Y H:i') }}</td>
                             <td>
-                                @if($v->metodo_pago === 'Efectivo')
+                                @php $metodoReal = $v->metodo_cobro_real; @endphp
+                                @if($metodoReal === 'Efectivo')
                                     <span class="badge-efectivo"><i class="bi bi-cash me-1"></i>Efectivo</span>
-                                @elseif($v->metodo_pago === 'QR')
+                                @elseif($metodoReal === 'QR')
                                     <span class="badge-qr"><i class="bi bi-qr-code me-1"></i>QR</span>
+                                @elseif($v->metodo_pago === 'Por Pagar' && !$esPendiente)
+                                    <span class="badge-efectivo"><i class="bi bi-check2-all me-1"></i>{{ $metodoReal }}</span>
                                 @else
                                     <span class="badge-por-pagar"><i class="bi bi-clock-history me-1"></i>Por Pagar</span>
                                 @endif
@@ -249,15 +263,19 @@
                                 {{ $pendienteNota > 0 ? $monedaSimbolo . ' ' . number_format($pendienteNota, 2) : $monedaSimbolo . ' 0.00' }}
                             </td>
                             <td class="text-center pe-4">
-                                @if($esPendiente)
-                                <button type="button" class="btn btn-sm btn-success fw-bold px-3 py-1 rounded-pill shadow-sm" data-bs-toggle="modal" data-bs-target="#modalCobrarNota{{ $v->id }}">
-                                    <i class="bi bi-cash-coin me-1"></i> Cobrar
-                                </button>
-                                @elseif($v->estado === 'Anulada')
-                                    <span class="text-muted small fst-italic">Anulada</span>
-                                @else
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>Pagada</span>
-                                @endif
+                                <div class="d-inline-flex align-items-center gap-1">
+                                    <a href="{{ route('ventas.show', $v->id) }}" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0.5" title="Ver detalle">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="/ventas/{{ $v->id }}/pdf" target="_blank" class="btn btn-xs btn-outline-danger rounded-pill px-2 py-0.5" title="Ver PDF">
+                                        <i class="bi bi-file-earmark-pdf"></i>
+                                    </a>
+                                    @if($esPendiente && !$v->comprobante_consolidado_id)
+                                        <button type="button" class="btn btn-sm btn-success fw-bold px-2.5 py-0.5 rounded-pill shadow-sm" data-bs-toggle="modal" data-bs-target="#modalCobrarNota{{ $v->id }}">
+                                            <i class="bi bi-cash-coin me-1"></i> Cobrar
+                                        </button>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                         @empty
@@ -344,13 +362,13 @@
 @if($cliente->saldo_pendiente_total > 0)
 <div class="modal fade" id="modalAbonarGeneral" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <form action="/clientes/{{ $cliente->id }}/abono" method="POST" class="modal-content modal-content-clean">
+        <form action="/clientes/{{ $cliente->id }}/abono" method="POST" class="modal-content">
             @csrf
-            <div class="modal-header border-0 bg-success text-white py-3">
-                <h5 class="fw-bold m-0"><i class="bi bi-cash-stack me-2"></i>Registrar Cobro a {{ $cliente->nombre }}</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-cash-stack me-2"></i>Registrar Cobro a {{ $cliente->nombre }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
-            <div class="modal-body p-4">
+            <div class="modal-body">
                 <div class="p-3 rounded-3 bg-danger bg-opacity-10 border border-danger-subtle mb-3 text-center">
                     <div class="small fw-bold text-danger text-uppercase">Deuda Total Pendiente</div>
                     <div class="fs-2 fw-bold text-danger">{{ $monedaSimbolo }} {{ number_format($cliente->saldo_pendiente_total, 2) }}</div>
@@ -361,7 +379,7 @@
                     <label class="form-label fw-bold small text-muted">MONTO A COBRAR ({{ strtoupper($monedaSimbolo) }}) *</label>
                     <div class="input-group">
                         <span class="input-group-text fw-bold bg-light">{{ $monedaSimbolo }}</span>
-                        <input type="number" step="0.5" min="0.5" max="{{ $cliente->saldo_pendiente_total }}" name="monto_abono" class="form-control form-control-lg fw-bold text-primary" value="{{ $cliente->saldo_pendiente_total }}" required>
+                        <input type="number" step="0.01" min="0.50" max="{{ $cliente->saldo_pendiente_total }}" name="monto_abono" class="form-control form-control-lg fw-bold text-primary" value="{{ $cliente->saldo_pendiente_total }}" required>
                         <button type="button" class="btn btn-outline-secondary" onclick="this.form.monto_abono.value='{{ $cliente->saldo_pendiente_total }}'">
                             Total
                         </button>
@@ -394,9 +412,9 @@
                     <input type="text" name="observacion" class="form-control" placeholder="Ej: Pago realizado en tienda / Comprobante transf.">
                 </div>
             </div>
-            <div class="modal-footer border-0 bg-light p-3">
-                <button type="button" class="btn btn-outline-secondary px-3" data-bs-dismiss="modal">Cancelar</button>
-                <button type="submit" class="btn btn-success fw-bold px-4">
+            <div class="modal-footer">
+                <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary fw-bold px-4">
                     <i class="bi bi-check2-circle me-1"></i> Confirmar Cobro
                 </button>
             </div>
@@ -416,13 +434,13 @@
 @if(floatval($v->saldo_pendiente ?? 0) > 0 && $v->estado !== 'Anulada')
 <div class="modal fade" id="modalCobrarNota{{ $v->id }}" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <form action="/ventas/{{ $v->id }}/abono" method="POST" class="modal-content modal-content-clean">
+        <form action="/ventas/{{ $v->id }}/abono" method="POST" class="modal-content">
             @csrf
-            <div class="modal-header border-0 bg-success text-white py-3">
-                <h5 class="fw-bold m-0"><i class="bi bi-cash-coin me-2"></i>Cobrar Nota {{ $v->numero_nota ?? 'SYS-'.$v->id }}</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-cash-coin me-2"></i>Cobrar Nota {{ $v->numero_nota ?? 'SYS-'.$v->id }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
-            <div class="modal-body p-4">
+            <div class="modal-body">
                 <div class="d-flex justify-content-between p-3 rounded-3 bg-light border mb-3">
                     <div>
                         <div class="small text-muted">Total de la Nota</div>
@@ -442,7 +460,7 @@
                     <label class="form-label fw-bold small text-muted">MONTO A COBRAR ({{ strtoupper($monedaSimbolo) }}) *</label>
                     <div class="input-group">
                         <span class="input-group-text fw-bold bg-light">{{ $monedaSimbolo }}</span>
-                        <input type="number" step="0.5" min="0.5" max="{{ $v->saldo_pendiente }}" name="monto_abono" class="form-control form-control-lg fw-bold text-primary" value="{{ $v->saldo_pendiente }}" required>
+                        <input type="number" step="0.01" min="0.50" max="{{ $v->saldo_pendiente }}" name="monto_abono" class="form-control form-control-lg fw-bold text-primary" value="{{ $v->saldo_pendiente }}" required>
                         <button type="button" class="btn btn-outline-secondary" onclick="this.form.monto_abono.value='{{ $v->saldo_pendiente }}'">
                             Total
                         </button>
@@ -475,9 +493,9 @@
                     <input type="text" name="observacion" class="form-control" placeholder="Ej: Cancelación saldo nota en tienda">
                 </div>
             </div>
-            <div class="modal-footer border-0 bg-light p-3">
-                <button type="button" class="btn btn-outline-secondary px-3" data-bs-dismiss="modal">Cancelar</button>
-                <button type="submit" class="btn btn-success fw-bold px-4">
+            <div class="modal-footer">
+                <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary fw-bold px-4">
                     <i class="bi bi-check2-circle me-1"></i> Registrar Cobro
                 </button>
             </div>

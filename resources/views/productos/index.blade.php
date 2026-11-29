@@ -63,11 +63,11 @@
         margin-right: 2px;
     }
     .stat-lbl-prod {
-        font-size: 0.75rem;
+        font-size: 0.78125rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.5px;
-        color: #64748b;
+        color: #475569;
         margin-bottom: 3px;
         white-space: nowrap;
         overflow: hidden;
@@ -77,21 +77,43 @@
     /* Encabezado Principal Responsive */
     .header-productos {
         display: flex;
+        flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
         width: 100%;
+        gap: 16px;
         margin-bottom: 1.5rem;
     }
     .header-prod-left {
         display: flex;
         align-items: center;
-        min-width: 0;
+        min-width: 260px;
+        flex-shrink: 0;
     }
     .header-prod-actions {
         display: flex;
+        flex-wrap: wrap;
+        align-items: center;
         gap: 10px;
         margin-left: auto;
-        flex-shrink: 0;
+    }
+
+    /* En laptops y pantallas medianas (< 1400px), colocar acciones en su propia fila para evitar colisión con el título */
+    @media (max-width: 1399.98px) {
+        .header-productos {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 14px;
+        }
+        .header-prod-left {
+            width: 100%;
+        }
+        .header-prod-actions {
+            width: 100%;
+            margin-left: 0;
+            justify-content: flex-start;
+            gap: 10px;
+        }
     }
 
     /* Responsive específico para móviles */
@@ -111,6 +133,15 @@
             grid-template-columns: 1fr 1fr;
             gap: 8px;
         }
+        #contenedorExportacionProd {
+            grid-column: 1 / -1;
+            width: 100%;
+            display: flex;
+        }
+        #contenedorExportacionProd select {
+            flex-grow: 1;
+            min-width: 0 !important;
+        }
         .header-prod-actions .btn {
             width: 100%;
             justify-content: center;
@@ -119,7 +150,8 @@
         }
         /* Encabezado más compacto */
         .header-prod-left h3 { font-size: 1.1rem !important; }
-        .header-prod-left small { font-size: 0.72rem !important; }
+        .header-prod-left small { font-size: 0.78125rem !important; }
+    }
 
         /* Stat cards compactas */
         .stat-card-prod {
@@ -137,18 +169,18 @@
             font-size: 1rem;
         }
         .stat-val-valor {
-            font-size: 0.85rem;
+            font-size: 0.875rem;
             letter-spacing: -0.3px;
         }
         .stat-lbl-prod {
-            font-size: 0.62rem;
+            font-size: 0.78125rem;
             letter-spacing: 0.2px;
             margin-bottom: 1px;
         }
 
         /* Nombre y precios en tabla más compactos y cómodos para scroll */
         .prod-nombre { 
-            font-size: 0.78rem !important; 
+            font-size: 0.875rem !important; 
             font-weight: 700 !important;
             line-height: 1.25 !important;
             margin-bottom: 2px !important;
@@ -164,26 +196,26 @@
             justify-content: center;
             flex-shrink: 0;
         }
-        .col-nombre .bi-box { font-size: 0.8rem !important; }
-        .sub-info-prod { font-size: 0.68rem !important; }
-        .sub-info-prod .badge { font-size: 0.64rem !important; padding: 1px 4px !important; }
-        .prod-codigo { font-size: 0.70rem !important; padding: 1.5px 5px !important; border-radius: 4px !important; }
-        .prod-precio { font-size: 0.82rem !important; }
-        .prod-precio-cliente { font-size: 0.80rem !important; }
-        .prod-costo { font-size: 0.74rem !important; }
-        .badge-precio-cliente { font-size: 0.62rem !important; padding: 1px 5px !important; }
-        .col-stock .badge { font-size: 0.70rem !important; padding: 2px 6px !important; }
-        .btn-action-prod { width: 28px !important; height: 28px !important; font-size: 0.78rem !important; }
+        .col-nombre .bi-box { font-size: 0.875rem !important; }
+        .sub-info-prod { font-size: 0.78125rem !important; }
+        .sub-info-prod .badge { font-size: 0.78125rem !important; padding: 1px 4px !important; }
+        .prod-codigo { font-size: 0.78125rem !important; padding: 1.5px 5px !important; border-radius: 4px !important; }
+        .prod-precio { font-size: 0.875rem !important; }
+        .prod-precio-cliente { font-size: 0.875rem !important; }
+        .prod-costo { font-size: 0.8125rem !important; }
+        .badge-precio-cliente { font-size: 0.78125rem !important; padding: 1px 5px !important; }
+        .col-stock .badge { font-size: 0.78125rem !important; padding: 2px 6px !important; }
+        .btn-action-prod { width: 28px !important; height: 28px !important; font-size: 0.8125rem !important; }
 
         /* Tabla más compacta */
         .table-custom-header th {
             padding: 8px 6px !important;
-            font-size: 0.65rem !important;
+            font-size: 0.78125rem !important;
             letter-spacing: 0.3px !important;
         }
         .table-custom td {
             padding: 6px 6px !important;
-            font-size: 0.78rem !important;
+            font-size: 0.875rem !important;
         }
 
         /* Barra de búsqueda y filtros compactos en móvil */
@@ -254,7 +286,7 @@
         background: #e0f2fe;
         color: #0369a1;
         border: 1px solid #bae6fd;
-        font-size: 0.68rem;
+        font-size: 0.78125rem;
         font-weight: 700;
         padding: 2px 7px;
         border-radius: 9999px;
@@ -262,7 +294,7 @@
     .prod-costo {
         font-size: 0.92rem;
         font-weight: 600;
-        color: #64748b;
+        color: #475569;
     }
 
     /* Buscador estilizado */
@@ -339,13 +371,40 @@
         </div>
     </div>
     
-    <div class="header-prod-actions">
-        @auth
-        <button class="btn btn-primary fw-bold shadow-sm px-4 py-2" style="border-radius: 10px;" data-bs-toggle="modal" data-bs-target="#modalNuevoProducto">
-            <i class="bi bi-plus-lg me-1"></i> Nuevo Producto
+    <div class="header-prod-actions align-items-center">
+        <!-- Selector y Botón de Exportación Excel -->
+        <div class="d-flex align-items-center gap-2 me-md-2" id="contenedorExportacionProd">
+            <select id="selectTipoExportacion" class="form-select" 
+                    style="border: 1.5px solid #10b981; border-radius: 8px; font-weight: 600; color: #334155; height: 38px; min-width: 220px; font-size: 0.88rem; box-shadow: 0 1px 3px rgba(16,185,129,0.12);">
+                <option value="" selected disabled>Seleccione una opción</option>
+                <option value="catalogo">Exportar Catalogo de Productos</option>
+                <option value="compras">Exportar Flujo de Compras</option>
+                <option value="rentabilidad">Exportar Analisis de Rentabilidad</option>
+            </select>
+            <button type="button" class="btn btn-primary fw-bold px-3 d-flex align-items-center gap-1.5 shadow-sm" 
+                    style="border-radius: 8px; height: 38px; font-size: 0.88rem; white-space: nowrap; transition: all 0.2s ease;" 
+                    onclick="ejecutarExportacionProductos()">
+                Exportar
+            </button>
+        </div>
+
+        <button type="button" class="btn fw-bold px-3 py-2 d-flex align-items-center shadow-sm" 
+                style="background: #f5f3ff; color: #7c3aed; border: 1.5px solid #ddd6fe; border-radius: 8px; height: 38px; font-size: 0.88rem; transition: all 0.2s ease;" 
+                data-bs-toggle="modal" data-bs-target="#modalAnalisisRentabilidad"
+                onclick="abrirModalRentabilidad()" title="Estudio comercial: productos más vendidos, rotación, márgenes de ganancia y clientes">
+            <i class="bi bi-graph-up-arrow me-1.5 fs-6" style="color: #7c3aed;"></i> Análisis de Rentabilidad
         </button>
-        <button class="btn btn-outline-dark fw-bold px-3 py-2" style="border-radius: 10px;" data-bs-toggle="modal" data-bs-target="#modalNuevaCategoria">
-            <i class="bi bi-folder-plus me-1"></i> Nueva Categoría
+
+        <button type="button" class="btn fw-bold px-3 py-2 d-flex align-items-center shadow-sm" 
+                style="background: #e0f2fe; color: #0284c7; border: 1.5px solid #bae6fd; border-radius: 8px; height: 38px; font-size: 0.88rem; transition: all 0.2s ease;" 
+                data-bs-toggle="modal" data-bs-target="#modalFlujoCompras"
+                onclick="abrirModalFlujoCompras()" title="Analizar compras, proveedores y dinero invertido en reposición">
+            <i class="bi bi-truck me-1.5 fs-6 text-primary"></i> Flujo de Compras
+        </button>
+
+        @auth
+        <button class="btn btn-primary fw-bold shadow-sm px-3 py-2 d-flex align-items-center" style="border-radius: 8px; height: 38px;" data-bs-toggle="modal" data-bs-target="#modalNuevoProducto">
+            <i class="bi bi-plus-lg me-1"></i> Nuevo Producto
         </button>
         @endauth
     </div>
@@ -363,7 +422,7 @@
             </div>
             <div class="stat-content-prod">
                 <div class="stat-lbl-prod">Total Catálogo</div>
-                <div class="stat-val-prod">{{ $totalProductos }}</div>
+                <div class="stat-val-prod" id="kpiTotalProductos">{{ $totalProductos }}</div>
                 <small class="text-muted d-block text-truncate">artículos registrados</small>
             </div>
         </div>
@@ -377,7 +436,7 @@
             </div>
             <div class="stat-content-prod">
                 <div class="stat-lbl-prod">Stock en Tienda</div>
-                <div class="stat-val-prod text-success">{{ number_format($totalStockUnidades, 0) }}</div>
+                <div class="stat-val-prod text-success" id="kpiTotalStock">{{ number_format($totalStockUnidades, 0) }}</div>
                 <small class="text-muted d-block text-truncate">unidades físicas</small>
             </div>
         </div>
@@ -391,10 +450,10 @@
             </div>
             <div class="stat-content-prod">
                 <div class="stat-lbl-prod">Stock Crítico</div>
-                <div class="stat-val-prod {{ $productosCriticos > 0 ? 'text-danger' : 'text-secondary' }}">
+                <div class="stat-val-prod {{ $productosCriticos > 0 ? 'text-danger' : 'text-secondary' }}" id="kpiProductosCriticos">
                     {{ $productosCriticos }}
                 </div>
-                <small class="text-muted d-block text-truncate">
+                <small class="text-muted d-block text-truncate" id="kpiSubCriticos">
                     @if($productosAlerta > 0)
                         <span class="text-warning-emphasis fw-bold">+{{ $productosAlerta }} por agotarse</span>
                     @else
@@ -413,7 +472,7 @@
             </div>
             <div class="stat-content-prod">
                 <div class="stat-lbl-prod">Valor en Tienda</div>
-                <div class="stat-val-prod stat-val-valor" style="color: #4f46e5;">
+                <div class="stat-val-prod stat-val-valor" id="kpiValorInventario" style="color: #4f46e5;">
                     <span class="stat-currency">{{ $monedaSimbolo }}</span> {{ number_format($valorInventario, 2) }}
                 </div>
                 <small class="text-muted d-block text-truncate">precio de venta</small>
@@ -428,21 +487,28 @@
 <div class="prod-card p-3 mb-4">
     <div class="row g-3 align-items-center">
         <!-- Buscador -->
-        <div class="col-md-5">
+        <div class="col-md-4">
             <div class="input-group" style="height: 44px;">
                 <span class="search-btn-left"><i class="bi bi-search"></i></span>
                 <input type="text" id="buscadorProductos" class="form-control search-input" placeholder="Buscar por producto, código, marca...">
             </div>
         </div>
 
-        <!-- Filtro por Categoría -->
-        <div class="col-md-3">
-            <select id="filtroCategoria" class="form-select" style="height: 44px; font-size: 0.95rem;">
-                <option value="">Todas las categorías</option>
-                @foreach($categorias as $categoria)
-                    <option value="{{ $categoria->id }}">{{ $categoria->nombre }}</option>
-                @endforeach
-            </select>
+        <!-- Filtro por Categoría + Botón Nueva Categoría -->
+        <div class="col-md-4">
+            <div class="input-group" style="height: 44px;">
+                <select id="filtroCategoria" class="form-select" style="height: 44px; font-size: 0.95rem;">
+                    <option value="">Todas las categorías</option>
+                    @foreach($categorias as $categoria)
+                        <option value="{{ $categoria->id }}">{{ $categoria->nombre }}</option>
+                    @endforeach
+                </select>
+                @auth
+                <button type="button" class="btn btn-outline-primary fw-bold px-2.5" data-bs-toggle="modal" data-bs-target="#modalNuevaCategoria" title="Crear nueva categoría" style="height: 44px;">
+                    <i class="bi bi-folder-plus"></i>
+                </button>
+                @endauth
+            </div>
         </div>
 
         <!-- Filtro por Estado de Stock -->
@@ -518,7 +584,9 @@
                     id="fila-producto-{{ $producto->id }}"
                     data-id="{{ $producto->id }}"
                     data-categoria="{{ $producto->id_categoria }}"
-                    data-estado-stock="{{ $estadoStock }}">
+                    data-estado-stock="{{ $estadoStock }}"
+                    data-stock="{{ $stockActual }}"
+                    data-precio-venta="{{ floatval($producto->precio_venta ?? 0) }}">
                     
                     <!-- Nombre del Producto -->
                     <td class="ps-4 text-start col-nombre" data-sort-value="{{ strtolower($producto->nombre) }}">
@@ -566,7 +634,7 @@
                         <div class="prod-precio">
                             {{ $monedaSimbolo }} {{ number_format($producto->precio_venta ?? 0, 2) }}
                         </div>
-                        @if(isset($tipoCambio) && $tipoCambio->tasa_venta > 0 && ($producto->precio_venta ?? 0) > 0)
+                        @if($modalidadPeruActiva && isset($tipoCambio) && $tipoCambio->tasa_venta > 0 && ($producto->precio_venta ?? 0) > 0)
                             @php
                                 $equivVenta = ($paisOperacion ?? 'BO') === 'PE' 
                                     ? ($producto->precio_venta * $tipoCambio->tasa_venta) 
@@ -574,15 +642,15 @@
                                 $flagEquiv = ($paisOperacion ?? 'BO') === 'PE' ? '🇧🇴 Bs.' : '🇵🇪 S/';
                                 $paisEquivNom = ($paisOperacion ?? 'BO') === 'PE' ? 'Bolivia' : 'Perú';
                             @endphp
-                            <div class="badge bg-light text-secondary border px-1.5 py-0.5 mt-0.5" style="font-size: 0.67rem; font-weight: 700;" title="Equivalente en {{ $paisEquivNom }} (Tasa: {{ $tipoCambio->tasa_venta }})">
+                            <div class="badge bg-light text-secondary border px-1.5 py-0.5 mt-0.5" style="font-size: 0.78125rem; font-weight: 700;" title="Equivalente en {{ $paisEquivNom }} (Tasa: {{ $tipoCambio->tasa_venta }})">
                                 {{ $flagEquiv }} {{ number_format($equivVenta, 2) }}
                             </div>
                         @endif
-                        <small class="text-muted d-block" style="font-size: 0.70rem;">Ocasional ({{ $producto->unidad->nombre ?? 'Base' }})</small>
+                        <small class="text-muted d-block" style="font-size: 0.78125rem;">Ocasional ({{ $producto->unidad->nombre ?? 'Base' }})</small>
                         @if($producto->precio_venta_secundario)
                             <div class="mt-1 pt-1 border-top border-light-subtle" title="Precio por {{ $producto->unidadSecundaria->nombre ?? 'Empaque' }}">
-                                <span class="fw-bold text-primary" style="font-size: 0.82rem;">{{ $monedaSimbolo }} {{ number_format($producto->precio_venta_secundario, 2) }}</span>
-                                <small class="text-muted d-block" style="font-size: 0.65rem;">/ {{ $producto->unidadSecundaria->nombre ?? 'Empaque' }}</small>
+                                <span class="fw-bold text-primary" style="font-size: 0.875rem;">{{ $monedaSimbolo }} {{ number_format($producto->precio_venta_secundario, 2) }}</span>
+                                <small class="text-muted d-block" style="font-size: 0.78125rem;">/ {{ $producto->unidadSecundaria->nombre ?? 'Empaque' }}</small>
                             </div>
                         @endif
                     </td>
@@ -593,29 +661,29 @@
                             <div class="prod-precio-cliente">
                                 {{ $monedaSimbolo }} {{ number_format($producto->precio_cliente, 2) }}
                             </div>
-                            @if(isset($tipoCambio) && $tipoCambio->tasa_venta > 0)
+                            @if($modalidadPeruActiva && isset($tipoCambio) && $tipoCambio->tasa_venta > 0)
                                 @php
                                     $equivCliente = ($paisOperacion ?? 'BO') === 'PE' 
                                         ? ($producto->precio_cliente * $tipoCambio->tasa_venta) 
                                         : ($producto->precio_cliente / $tipoCambio->tasa_venta);
                                 @endphp
-                                <div class="badge bg-light text-secondary border px-1.5 py-0.5 mt-0.5" style="font-size: 0.67rem; font-weight: 700;">
+                                <div class="badge bg-light text-secondary border px-1.5 py-0.5 mt-0.5" style="font-size: 0.78125rem; font-weight: 700;">
                                     {{ $flagEquiv ?? '≈' }} {{ number_format($equivCliente, 2) }}
                                 </div>
                             @endif
                             <span class="badge-precio-cliente d-inline-flex align-items-center gap-1">
-                                <i class="bi bi-tag-fill" style="font-size: 0.62rem;"></i> Regular
+                                <i class="bi bi-tag-fill" style="font-size: 0.78125rem;"></i> Regular
                             </span>
                         @else
                             <div class="text-muted small fw-semibold" title="Sin precio especial: aplica precio venta">
                                 <span>—</span>
-                                <small class="d-block text-muted" style="font-size: 0.68rem;">P. Venta</small>
+                                <small class="d-block text-muted" style="font-size: 0.78125rem;">P. Venta</small>
                             </div>
                         @endif
                         @if($producto->precio_cliente_secundario)
                             <div class="mt-1 pt-1 border-top border-light-subtle" title="Precio cliente por {{ $producto->unidadSecundaria->nombre ?? 'Empaque' }}">
-                                <span class="fw-bold" style="font-size: 0.82rem; color: #0284c7;">{{ $monedaSimbolo }} {{ number_format($producto->precio_cliente_secundario, 2) }}</span>
-                                <small class="text-muted d-block" style="font-size: 0.65rem;">/ {{ $producto->unidadSecundaria->nombre ?? 'Empaque' }} (Reg)</small>
+                                <span class="fw-bold" style="font-size: 0.875rem; color: #0284c7;">{{ $monedaSimbolo }} {{ number_format($producto->precio_cliente_secundario, 2) }}</span>
+                                <small class="text-muted d-block" style="font-size: 0.78125rem;">/ {{ $producto->unidadSecundaria->nombre ?? 'Empaque' }} (Reg)</small>
                             </div>
                         @endif
                     </td>
@@ -633,26 +701,26 @@
                             <span class="badge bg-danger text-white border border-danger px-3 py-2 fs-6 fw-bold">
                                 0 UND.
                             </span>
-                            <div class="text-danger small fw-bold mt-1" style="font-size: 0.72rem;">Agotado</div>
+                            <div class="text-danger small fw-bold mt-1" style="font-size: 0.78125rem;">Agotado</div>
                         @elseif($stockActual <= $stockMinimo)
                             <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 fs-6 fw-bold">
                                 {{ $stockActual }} UND.
                             </span>
-                            <div class="text-danger small fw-bold mt-1" style="font-size: 0.72rem;">
+                            <div class="text-danger small fw-bold mt-1" style="font-size: 0.78125rem;">
                                 <i class="bi bi-exclamation-triangle-fill me-1"></i>¡Crítico! Mín: {{ $stockMinimo }}
                             </div>
                         @elseif($stockActual <= $umbralAlerta)
                             <span class="badge bg-warning-subtle text-dark border border-warning px-3 py-2 fs-6 fw-bold" style="background-color: #fef3c7 !important; color: #92400e !important;">
                                 {{ $stockActual }} UND.
                             </span>
-                            <div class="small fw-bold mt-1" style="font-size: 0.72rem; color: #b45309;">
+                            <div class="small fw-bold mt-1" style="font-size: 0.78125rem; color: #b45309;">
                                 <i class="bi bi-clock-history me-1"></i>Por agotarse (Mín: {{ $stockMinimo }})
                             </div>
                         @else
                             <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 fs-6 fw-bold">
                                 {{ $stockActual }} UND.
                             </span>
-                            <div class="text-success small fw-semibold mt-1" style="font-size: 0.72rem;">
+                            <div class="text-success small fw-semibold mt-1" style="font-size: 0.78125rem;">
                                 Óptimo
                             </div>
                         @endif
@@ -719,22 +787,25 @@
     <!-- MODAL: NUEVA CATEGORÍA -->
     <div class="modal fade" id="modalNuevaCategoria" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-sm">
-            <form action="/categorias" method="POST" class="modal-content border-0 shadow-lg rounded-4">
+            <form action="/categorias" method="POST" class="modal-content">
                 @csrf
-                <div class="modal-body p-4">
-                    <h5 class="fw-bold mb-3 text-dark text-center">Nueva Categoría</h5>
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-folder-plus me-2"></i>Nueva Categoría</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold">Nombre de Categoría *</label>
+                        <label class="form-label">Nombre de Categoría *</label>
                         <input type="text" name="nombre" id="inputNombreCategoria" class="form-control fw-bold" placeholder="Ej. ACCESORIOS PVC" required>
                     </div>
-                    <div class="mb-4">
-                        <label class="form-label text-muted small fw-bold">Descripción (opcional)</label>
+                    <div class="mb-0">
+                        <label class="form-label">Descripción (opcional)</label>
                         <textarea name="descripcion" class="form-control" rows="2" placeholder="Detalles de la categoría..."></textarea>
                     </div>
-                    <div class="d-flex justify-content-between gap-2">
-                        <button type="button" class="btn btn-light border w-50 fw-bold" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-primary w-50 fw-bold">Crear</button>
-                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4">Crear</button>
                 </div>
             </form>
         </div>
@@ -743,13 +814,13 @@
     <!-- MODAL: NUEVO PRODUCTO (Con código estándar automático) -->
     <div class="modal fade" id="modalNuevoProducto" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-            <form action="/productos" method="POST" class="modal-content border-0 shadow-lg rounded-4">
+            <form action="/productos" method="POST" class="modal-content">
                 @csrf
-                <div class="modal-header bg-light border-0 py-3">
-                    <h5 class="fw-bold m-0 text-dark"><i class="bi bi-box-seam me-2 text-primary"></i>Registrar Nuevo Producto</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-box-seam me-2"></i>Registrar Nuevo Producto</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
-                <div class="modal-body p-4">
+                <div class="modal-body">
                     
                     <div class="mb-3">
                         <label class="form-label text-dark fw-bold">Nombre del Producto *</label>
@@ -783,18 +854,18 @@
                                 <span class="input-group-text bg-light fw-bold text-success">{{ $monedaSimbolo }}</span>
                                 <input type="number" name="precio_venta" step="0.01" class="form-control fw-bold text-success fs-5" placeholder="0.00" required>
                             </div>
-                            <small class="text-muted" style="font-size: 0.74rem;">Clientes ocasionales.</small>
+                            <small class="text-muted" style="font-size: 0.78125rem;">Clientes ocasionales.</small>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label text-dark fw-bold">
                                 Precio Cliente ({{ $monedaSimbolo }})
-                                <span class="badge bg-light text-secondary border fw-normal" style="font-size: 0.70rem;">Opcional</span>
+                                <span class="badge bg-light text-secondary border fw-normal" style="font-size: 0.78125rem;">Opcional</span>
                             </label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light fw-bold" style="color: #0284c7;">{{ $monedaSimbolo }}</span>
                                 <input type="number" name="precio_cliente" step="0.01" class="form-control fw-bold fs-5" style="color: #0284c7;" placeholder="0.00">
                             </div>
-                            <small class="text-muted" style="font-size: 0.74rem;">Ferreterías / regulares.</small>
+                            <small class="text-muted" style="font-size: 0.78125rem;">Ferreterías / regulares.</small>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label text-dark fw-bold">Costo Unitario ({{ $monedaSimbolo }}) *</label>
@@ -802,7 +873,7 @@
                                 <span class="input-group-text bg-light fw-bold">{{ $monedaSimbolo }}</span>
                                 <input type="number" name="costo" step="0.01" class="form-control fw-bold fs-5" placeholder="0.00" value="0.00" required>
                             </div>
-                            <small class="text-muted" style="font-size: 0.74rem;">Costo de adquisición.</small>
+                            <small class="text-muted" style="font-size: 0.78125rem;">Costo de adquisición.</small>
                         </div>
                     </div>
                     
@@ -845,8 +916,8 @@
                                 </div>
                                 <div>
                                     <span class="fw-bold text-dark" style="font-size: 0.92rem;">Segunda Unidad de Medida / Venta por Mayor</span>
-                                    <span class="badge bg-light text-secondary border ms-1" style="font-size: 0.68rem;">Opcional</span>
-                                    <div class="text-muted" style="font-size: 0.75rem;">Para productos con 2 formas de venta (ej. Pieza y Caja, Pieza y Paquete, etc.)</div>
+                                    <span class="badge bg-light text-secondary border ms-1" style="font-size: 0.78125rem;">Opcional</span>
+                                    <div class="text-muted" style="font-size: 0.78125rem;">Para productos con 2 formas de venta (ej. Pieza y Caja, Pieza y Paquete, etc.)</div>
                                 </div>
                             </div>
                             <div class="form-check form-switch m-0">
@@ -864,7 +935,7 @@
                                             <option value="{{ $unidad->id }}">{{ $unidad->nombre }}</option>
                                         @endforeach
                                     </select>
-                                    <small class="text-muted" style="font-size: 0.72rem;">Ej. Paquete, Caja, Rollo.</small>
+                                    <small class="text-muted" style="font-size: 0.78125rem;">Ej. Paquete, Caja, Rollo.</small>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label text-dark fw-bold small">Contenido (Unidades Base por Empaque)</label>
@@ -872,7 +943,7 @@
                                         <input type="number" name="factor_conversion" step="1" min="1" class="form-control fw-bold" placeholder="Ej. 50">
                                         <span class="input-group-text bg-white small text-muted">unidades</span>
                                     </div>
-                                    <small class="text-muted" style="font-size: 0.72rem;">¿Cuántas piezas/unidades base contiene 1 empaque?</small>
+                                    <small class="text-muted" style="font-size: 0.78125rem;">¿Cuántas piezas/unidades base contiene 1 empaque?</small>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label text-dark fw-bold small">Precio Venta por Empaque ({{ $monedaSimbolo }})</label>
@@ -880,7 +951,7 @@
                                         <span class="input-group-text bg-light fw-bold text-success">{{ $monedaSimbolo }}</span>
                                         <input type="number" name="precio_venta_secundario" step="0.01" min="0" class="form-control fw-bold text-success fs-5" placeholder="0.00">
                                     </div>
-                                    <small class="text-muted" style="font-size: 0.72rem;">Precio de venta al público para clientes ocasionales.</small>
+                                    <small class="text-muted" style="font-size: 0.78125rem;">Precio de venta al público para clientes ocasionales.</small>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label text-dark fw-bold small">Precio Cliente por Empaque ({{ $monedaSimbolo }})</label>
@@ -888,7 +959,7 @@
                                         <span class="input-group-text bg-light fw-bold" style="color: #0284c7;">{{ $monedaSimbolo }}</span>
                                         <input type="number" name="precio_cliente_secundario" step="0.01" min="0" class="form-control fw-bold fs-5" style="color: #0284c7;" placeholder="0.00">
                                     </div>
-                                    <small class="text-muted" style="font-size: 0.72rem;">Precio preferencial para ferreterías / clientes regulares.</small>
+                                    <small class="text-muted" style="font-size: 0.78125rem;">Precio preferencial para ferreterías / clientes regulares.</small>
                                 </div>
                             </div>
                         </div>
@@ -905,9 +976,9 @@
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer border-0 p-3 bg-light">
-                    <button type="button" class="btn btn-light border px-4 fw-bold" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary fw-bold px-5">Guardar Producto</button>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4">Guardar Producto</button>
                 </div>
             </form>
         </div>
@@ -916,13 +987,13 @@
     <!-- MODAL EDITAR DINÁMICO (ÚNICO Y ULTRA-LIVIANO) -->
     <div class="modal fade" id="modalEditarProducto" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-            <form id="formEditarProducto" action="" method="POST" class="modal-content border-0 shadow-lg rounded-4">
+            <form id="formEditarProducto" action="" method="POST" class="modal-content">
                 @csrf @method('PUT')
-                <div class="modal-header bg-light border-0 py-3">
-                    <h5 class="fw-bold m-0 text-dark"><i class="bi bi-pencil-square me-2 text-primary"></i>Editar Producto</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Editar Producto</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
-                <div class="modal-body p-4">
+                <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label text-dark fw-bold">Nombre del Producto *</label>
                         <input type="text" name="nombre" id="editNombre" class="form-control form-control-lg fw-bold" required>
@@ -951,18 +1022,18 @@
                                 <span class="input-group-text bg-light fw-bold text-success">{{ $monedaSimbolo }}</span>
                                 <input type="number" name="precio_venta" id="editPrecioVenta" step="0.01" class="form-control fw-bold text-success fs-5" required>
                             </div>
-                            <small class="text-muted" style="font-size: 0.74rem;">Clientes ocasionales.</small>
+                            <small class="text-muted" style="font-size: 0.78125rem;">Clientes ocasionales.</small>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label text-dark fw-bold">
                                 Precio Cliente ({{ $monedaSimbolo }})
-                                <span class="badge bg-light text-secondary border fw-normal" style="font-size: 0.70rem;">Opcional</span>
+                                <span class="badge bg-light text-secondary border fw-normal" style="font-size: 0.78125rem;">Opcional</span>
                             </label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light fw-bold" style="color: #0284c7;">{{ $monedaSimbolo }}</span>
                                 <input type="number" name="precio_cliente" id="editPrecioCliente" step="0.01" class="form-control fw-bold fs-5" style="color: #0284c7;">
                             </div>
-                            <small class="text-muted" style="font-size: 0.74rem;">Ferreterías / regulares.</small>
+                            <small class="text-muted" style="font-size: 0.78125rem;">Ferreterías / regulares.</small>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label text-dark fw-bold">Costo ({{ $monedaSimbolo }}) *</label>
@@ -970,7 +1041,7 @@
                                 <span class="input-group-text bg-light fw-bold">{{ $monedaSimbolo }}</span>
                                 <input type="number" name="costo" id="editCosto" step="0.01" class="form-control fw-bold fs-5" required>
                             </div>
-                            <small class="text-muted" style="font-size: 0.74rem;">Costo de adquisición.</small>
+                            <small class="text-muted" style="font-size: 0.78125rem;">Costo de adquisición.</small>
                         </div>
                     </div>
                     
@@ -1013,8 +1084,8 @@
                                 </div>
                                 <div>
                                     <span class="fw-bold text-dark" style="font-size: 0.92rem;">Segunda Unidad de Medida / Venta por Mayor</span>
-                                    <span class="badge bg-light text-secondary border ms-1" style="font-size: 0.68rem;">Opcional</span>
-                                    <div class="text-muted" style="font-size: 0.75rem;">Para productos con 2 formas de venta (ej. Pieza y Caja, Pieza y Paquete, etc.)</div>
+                                    <span class="badge bg-light text-secondary border ms-1" style="font-size: 0.78125rem;">Opcional</span>
+                                    <div class="text-muted" style="font-size: 0.78125rem;">Para productos con 2 formas de venta (ej. Pieza y Caja, Pieza y Paquete, etc.)</div>
                                 </div>
                             </div>
                             <div class="form-check form-switch m-0">
@@ -1032,7 +1103,7 @@
                                             <option value="{{ $unidad->id }}">{{ $unidad->nombre }}</option>
                                         @endforeach
                                     </select>
-                                    <small class="text-muted" style="font-size: 0.72rem;">Ej. Paquete, Caja, Rollo.</small>
+                                    <small class="text-muted" style="font-size: 0.78125rem;">Ej. Paquete, Caja, Rollo.</small>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label text-dark fw-bold small">Contenido (Unidades Base por Empaque)</label>
@@ -1040,7 +1111,7 @@
                                         <input type="number" name="factor_conversion" id="editFactorConversion" step="1" min="1" class="form-control fw-bold" placeholder="Ej. 50">
                                         <span class="input-group-text bg-white small text-muted">unidades</span>
                                     </div>
-                                    <small class="text-muted" style="font-size: 0.72rem;">¿Cuántas piezas/unidades base contiene 1 empaque?</small>
+                                    <small class="text-muted" style="font-size: 0.78125rem;">¿Cuántas piezas/unidades base contiene 1 empaque?</small>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label text-dark fw-bold small">Precio Venta por Empaque ({{ $monedaSimbolo }})</label>
@@ -1048,7 +1119,7 @@
                                         <span class="input-group-text bg-light fw-bold text-success">{{ $monedaSimbolo }}</span>
                                         <input type="number" name="precio_venta_secundario" id="editPrecioVentaSec" step="0.01" min="0" class="form-control fw-bold text-success fs-5" placeholder="0.00">
                                     </div>
-                                    <small class="text-muted" style="font-size: 0.72rem;">Precio de venta al público para clientes ocasionales.</small>
+                                    <small class="text-muted" style="font-size: 0.78125rem;">Precio de venta al público para clientes ocasionales.</small>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label text-dark fw-bold small">Precio Cliente por Empaque ({{ $monedaSimbolo }})</label>
@@ -1056,7 +1127,7 @@
                                         <span class="input-group-text bg-light fw-bold" style="color: #0284c7;">{{ $monedaSimbolo }}</span>
                                         <input type="number" name="precio_cliente_secundario" id="editPrecioClienteSec" step="0.01" min="0" class="form-control fw-bold fs-5" style="color: #0284c7;" placeholder="0.00">
                                     </div>
-                                    <small class="text-muted" style="font-size: 0.72rem;">Precio preferencial para ferreterías / clientes regulares.</small>
+                                    <small class="text-muted" style="font-size: 0.78125rem;">Precio preferencial para ferreterías / clientes regulares.</small>
                                 </div>
                             </div>
                         </div>
@@ -1067,9 +1138,9 @@
                         <input type="number" name="stock_minimo" id="editStockMinimo" class="form-control fw-bold fs-5">
                     </div>
                 </div>
-                <div class="modal-footer border-0 p-3 bg-light">
-                    <button type="button" class="btn btn-light border px-4 fw-bold" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary fw-bold px-5">Actualizar Producto</button>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4">Actualizar Producto</button>
                 </div>
             </form>
         </div>
@@ -1078,22 +1149,476 @@
     <!-- MODAL ELIMINAR DINÁMICO (ÚNICO Y ULTRA-LIVIANO) -->
     <div class="modal fade" id="modalEliminarProducto" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content border-0 shadow-lg rounded-4">
-                <div class="modal-body p-4 text-center">
-                    <div class="bg-danger bg-opacity-10 text-danger p-3 rounded-circle d-inline-flex mb-3">
-                        <i class="bi bi-trash3 fs-1"></i>
-                    </div>
-                    <h5 class="fw-bold mb-2">¿Eliminar Producto?</h5>
-                    <p class="text-muted small mb-4">Esta acción no se puede deshacer. Se eliminará <strong id="nombreProductoEliminar">este producto</strong> del catálogo.</p>
-                    <form id="formEliminarProducto" action="" method="POST" class="d-flex gap-2">
-                        @csrf @method('DELETE')
-                        <button type="button" class="btn btn-light border w-50 fw-bold" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-danger w-50 fw-bold">Sí, Eliminar</button>
-                    </form>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-trash3 me-2"></i>¿Eliminar Producto?</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
+                <form id="formEliminarProducto" action="" method="POST">
+                    @csrf @method('DELETE')
+                    <div class="modal-body text-center">
+                        <div class="bg-danger bg-opacity-10 text-danger p-3 rounded-circle d-inline-flex mb-3">
+                            <i class="bi bi-trash3 fs-2"></i>
+                        </div>
+                        <p class="text-muted mb-0">Esta acción no se puede deshacer. Se eliminará <strong id="nombreProductoEliminar">este producto</strong> del catálogo.</p>
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-danger fw-bold px-4">Sí, Eliminar</button>
+                    </div>
+                </form>
             </div>
         </div>
+    </div>
 @endauth
+
+<!-- ======================================================== -->
+<!-- MODAL: FLUJO DE COMPRAS E INVERSIÓN EN REPOSICIÓN         -->
+<!-- ======================================================== -->
+<div class="modal fade" id="modalFlujoCompras" tabindex="-1" aria-labelledby="modalFlujoComprasLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable" style="max-width: 1220px;">
+        <div class="modal-content">
+            
+            <!-- Encabezado del Modal -->
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="modalFlujoComprasLabel"><i class="bi bi-truck me-2"></i>Flujo de Compras e Inversión en Inventario</h5>
+                    <small>Control ejecutivo de reposición, costos de compra, proveedores y capital reinyectado</small>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <!-- Cuerpo del Modal -->
+            <div class="modal-body">
+                
+                <!-- KPI CARDS: MÉTRICAS DE INVERSIÓN -->
+                <div class="row g-2 g-md-3 mb-3">
+                    <!-- Total Invertido -->
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-white rounded-3 shadow-xs border h-100 d-flex flex-column justify-content-between" style="border-color: #e2e8f0 !important;">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span class="text-muted small fw-bold" style="font-size: 0.78125rem;">TOTAL INVERTIDO</span>
+                                <div class="badge rounded-circle p-1.5" style="background: rgba(16, 185, 129, 0.12); color: #10b981;">
+                                    <i class="bi bi-cash-stack fs-6"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="fw-bold mb-0 text-success" id="kpiFlujoTotalInversion">{{ $monedaSimbolo ?? 'Bs.' }} 0.00</h4>
+                                <small class="text-muted" style="font-size: 0.78125rem;">Reposición valorada al costo</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Unidades Reabastecidas -->
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-white rounded-3 shadow-xs border h-100 d-flex flex-column justify-content-between" style="border-color: #e2e8f0 !important;">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span class="text-muted small fw-bold" style="font-size: 0.78125rem;">UNIDADES INGRESADAS</span>
+                                <div class="badge rounded-circle p-1.5" style="background: rgba(2, 132, 199, 0.12); color: #0284c7;">
+                                    <i class="bi bi-boxes fs-6"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="fw-bold mb-0 text-dark" id="kpiFlujoTotalUnidades">0 <small class="fw-normal text-muted" style="font-size: 0.875rem;">u.</small></h4>
+                                <small class="text-muted" style="font-size: 0.78125rem;">Artículos físicos recibidos</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Movimientos de Ingreso -->
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-white rounded-3 shadow-xs border h-100 d-flex flex-column justify-content-between" style="border-color: #e2e8f0 !important;">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span class="text-muted small fw-bold" style="font-size: 0.78125rem;">INGRESOS REGISTRADOS</span>
+                                <div class="badge rounded-circle p-1.5" style="background: rgba(245, 158, 11, 0.12); color: #f59e0b;">
+                                    <i class="bi bi-receipt fs-6"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="fw-bold mb-0 text-dark" id="kpiFlujoTotalMovimientos">0 <small class="fw-normal text-muted" style="font-size: 0.875rem;">entradas</small></h4>
+                                <small class="text-muted" style="font-size: 0.78125rem;">Lotes y ajustes contabilizados</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Proveedor Principal -->
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-white rounded-3 shadow-xs border h-100 d-flex flex-column justify-content-between" style="border-color: #e2e8f0 !important;">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span class="text-muted small fw-bold" style="font-size: 0.78125rem;">MAYOR PROVEEDOR</span>
+                                <div class="badge rounded-circle p-1.5" style="background: rgba(99, 102, 241, 0.12); color: #6366f1;">
+                                    <i class="bi bi-building fs-6"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-0 text-truncate text-dark" id="kpiFlujoProveedorPrincipal" title="Principal proveedor por monto">N/A</h5>
+                                <small class="text-muted" style="font-size: 0.78125rem;">Mayor volumen financiero</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BARRA DE FILTROS Y CONTROL -->
+                <div class="bg-white p-3 rounded-3 border shadow-xs mb-3" style="border-color: #e2e8f0 !important;">
+                    <div class="row g-2 align-items-center">
+                        
+                        <!-- Selector de Período Rápido -->
+                        <div class="col-12 col-xl-5">
+                            <label class="text-muted small fw-bold d-block mb-1" style="font-size: 0.78125rem;">PERÍODO:</label>
+                            <div class="btn-group btn-group-sm w-100 flex-wrap" role="group" id="btnGroupPeriodosFlujo">
+                                <button type="button" class="btn btn-outline-secondary fw-semibold btn-periodo-flujo" data-periodo="hoy" onclick="seleccionarPeriodoFlujo('hoy', this)">Hoy</button>
+                                <button type="button" class="btn btn-outline-secondary fw-semibold btn-periodo-flujo" data-periodo="semana" onclick="seleccionarPeriodoFlujo('semana', this)">Semana</button>
+                                <button type="button" class="btn btn-primary fw-bold btn-periodo-flujo" data-periodo="mes" onclick="seleccionarPeriodoFlujo('mes', this)">Este Mes</button>
+                                <button type="button" class="btn btn-outline-secondary fw-semibold btn-periodo-flujo" data-periodo="mes_anterior" onclick="seleccionarPeriodoFlujo('mes_anterior', this)">Mes Anterior</button>
+                                <button type="button" class="btn btn-outline-secondary fw-semibold btn-periodo-flujo" data-periodo="anio" onclick="seleccionarPeriodoFlujo('anio', this)">Año</button>
+                                <button type="button" class="btn btn-outline-secondary fw-semibold btn-periodo-flujo" data-periodo="todos" onclick="seleccionarPeriodoFlujo('todos', this)">Todo</button>
+                            </div>
+                        </div>
+
+                        <!-- Filtro de Proveedor -->
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <label class="text-muted small fw-bold d-block mb-1" style="font-size: 0.78125rem;">PROVEEDOR / ORIGEN:</label>
+                            <select id="filtroFlujoProveedor" class="form-select form-select-sm fw-semibold" style="height: 33px; border-radius: 6px;" onchange="recargarFlujoCompras()">
+                                <option value="">Todos los proveedores</option>
+                            </select>
+                        </div>
+
+                        <!-- Búsqueda en Vivo -->
+                        <div class="col-12 col-sm-6 col-xl-4">
+                            <label class="text-muted small fw-bold d-block mb-1" style="font-size: 0.78125rem;">BUSCAR PRODUCTO / CÓDIGO:</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-light border-end-0 text-muted" style="border-radius: 6px 0 0 6px;"><i class="bi bi-search"></i></span>
+                                <input type="text" id="filtroFlujoBuscar" class="form-control form-control-sm border-start-0" 
+                                       placeholder="Código, producto, marca..." 
+                                       style="border-radius: 0 6px 6px 0;" 
+                                       oninput="debounceRecargarFlujoCompras()">
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Resumen de Top Proveedores (Pills visuales) -->
+                    <div id="contenedorTopProveedores" class="mt-2.5 pt-2.5 border-top d-flex align-items-center flex-wrap gap-1.5" style="display: none;">
+                        <span class="text-muted fw-bold me-1" style="font-size: 0.78125rem;"><i class="bi bi-star-fill text-warning me-1"></i>Top Proveedores:</span>
+                        <div id="pillsTopProveedores" class="d-flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- CONTENEDOR DE TABLA DE COMPRAS E INGRESOS -->
+                <div class="bg-white rounded-3 border shadow-xs overflow-hidden" style="border-color: #e2e8f0 !important;">
+                    
+                    <!-- Estado de Carga -->
+                    <div id="loadingFlujoCompras" class="py-5 text-center text-muted" style="display: none;">
+                        <div class="spinner-border text-primary spinner-border-sm mb-2" role="status"></div>
+                        <p class="small m-0 fw-semibold">Consultando flujo de compras e ingresos de inventario...</p>
+                    </div>
+
+                    <!-- Estado Vacío -->
+                    <div id="emptyFlujoCompras" class="py-5 text-center text-muted" style="display: none;">
+                        <div class="p-3 bg-light rounded-circle d-inline-flex mb-2">
+                            <i class="bi bi-inbox fs-3 text-secondary"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1">No se encontraron ingresos de mercadería</h6>
+                        <p class="small text-muted mb-0">No hay movimientos registrados para el período o filtros seleccionados.</p>
+                    </div>
+
+                    <!-- Tabla -->
+                    <div class="table-responsive" id="tablaContainerFlujoCompras" style="max-height: 460px;">
+                        <table class="table table-hover align-middle mb-0" style="font-size: 0.875rem;">
+                            <thead class="table-light sticky-top" style="z-index: 2; border-bottom: 2px solid #e2e8f0;">
+                                <tr class="text-muted text-uppercase" style="font-size: 0.78125rem; letter-spacing: 0.5px;">
+                                    <th class="ps-3 py-2.5">Fecha / Hora</th>
+                                    <th class="py-2.5">Código</th>
+                                    <th class="py-2.5">Producto & Marca</th>
+                                    <th class="text-center py-2.5">Cant.</th>
+                                    <th class="text-end py-2.5">Costo Unit.</th>
+                                    <th class="text-end py-2.5">Total Invertido</th>
+                                    <th class="py-2.5">Proveedor / Origen</th>
+                                    <th class="py-2.5">Responsable</th>
+                                    <th class="pe-3 py-2.5">Motivo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyFlujoCompras">
+                                <!-- Llenado dinámico vía AJAX -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Pie del Modal -->
+            <div class="modal-footer d-flex align-items-center justify-content-between">
+                <span class="text-muted small" id="infoFiltrosFlujoCompras">
+                    <i class="bi bi-info-circle me-1 text-primary"></i> Mostrando movimientos del mes en curso
+                </span>
+                <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ======================================================== -->
+<!-- MODAL: ANÁLISIS DE RENTABILIDAD Y ROTACIÓN DE PRODUCTOS    -->
+<!-- ======================================================== -->
+<div class="modal fade" id="modalAnalisisRentabilidad" tabindex="-1" aria-labelledby="modalAnalisisRentabilidadLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable" style="max-width: 1320px;">
+        <div class="modal-content">
+            
+            <!-- Encabezado del Modal (Estilo Unificado DESIGN_SYSTEM.md) -->
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="modalAnalisisRentabilidadLabel">
+                        <i class="bi bi-graph-up-arrow me-2" style="color: #38bdf8;"></i>Análisis de Rentabilidad, Rotación y Clientes
+                    </h5>
+                    <small>Estudio comercial: productos más vendidos, márgenes de ganancia, rotación de inventario y principales compradores</small>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <!-- Cuerpo del Modal -->
+            <div class="modal-body" style="background: #f8fafc;">
+                
+                <!-- KPI CARDS: MÉTRICAS EJECUTIVAS DE RENTABILIDAD -->
+                <div class="row g-2 g-md-3 mb-3">
+                    <!-- Total Ventas -->
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-white rounded-3 shadow-xs border h-100 d-flex flex-column justify-content-between" style="border-color: #e2e8f0 !important;">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span class="text-muted small fw-bold" style="font-size: 0.78125rem;">VENTAS TOTALES</span>
+                                <div class="badge rounded-circle p-1.5" style="background: rgba(16, 185, 129, 0.12); color: #10b981;">
+                                    <i class="bi bi-cash-stack fs-6"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="fw-bold mb-0 text-success" id="kpiRentVentasTotal">{{ $monedaSimbolo ?? 'Bs.' }} 0.00</h4>
+                                <small class="text-muted" style="font-size: 0.78125rem;" id="kpiRentVentasSub">Ingresos generados por productos</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Utilidad Bruta -->
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-white rounded-3 shadow-xs border h-100 d-flex flex-column justify-content-between" style="border-color: #e2e8f0 !important;">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span class="text-muted small fw-bold" style="font-size: 0.78125rem;">UTILIDAD BRUTA (GANANCIA)</span>
+                                <div class="badge rounded-circle p-1.5" style="background: rgba(99, 102, 241, 0.12); color: #6366f1;">
+                                    <i class="bi bi-graph-up-arrow fs-6"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="fw-bold mb-0 text-primary" id="kpiRentUtilidadTotal">{{ $monedaSimbolo ?? 'Bs.' }} 0.00</h4>
+                                <small class="text-muted" style="font-size: 0.78125rem;" id="kpiRentUtilidadSub">Ganancia comercial calculada</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Margen Promedio % -->
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-white rounded-3 shadow-xs border h-100 d-flex flex-column justify-content-between" style="border-color: #e2e8f0 !important;">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span class="text-muted small fw-bold" style="font-size: 0.78125rem;">MARGEN PROMEDIO</span>
+                                <div class="badge rounded-circle p-1.5" style="background: rgba(2, 132, 199, 0.12); color: #0284c7;">
+                                    <i class="bi bi-pie-chart fs-6"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="fw-bold mb-0" style="color: #0284c7;" id="kpiRentMargenPromedio">0.0%</h4>
+                                <small class="text-muted" style="font-size: 0.78125rem;" id="kpiRentMargenSub">Rentabilidad sobre ventas</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Productos Estancados (Sin Ventas) -->
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-white rounded-3 shadow-xs border h-100 d-flex flex-column justify-content-between" style="border-color: #e2e8f0 !important;">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span class="text-muted small fw-bold" style="font-size: 0.78125rem;">PRODUCTOS ESTANCADOS</span>
+                                <div class="badge rounded-circle p-1.5" style="background: rgba(245, 158, 11, 0.12); color: #f59e0b;">
+                                    <i class="bi bi-hourglass-split fs-6"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="fw-bold mb-0 text-warning" id="kpiRentProdsEstancados">0 <small class="fw-normal text-muted" style="font-size: 0.8125rem;">artículos</small></h4>
+                                <small class="text-muted" style="font-size: 0.78125rem;" id="kpiRentCapitalEstancado">Bs. 0.00 capital inmovilizado</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BARRA DE FILTROS & BÚSQUEDA -->
+                <div class="card p-3 mb-3 border-0 shadow-xs rounded-3 bg-white">
+                    <div class="row g-2 align-items-center">
+                        <!-- Período -->
+                        <div class="col-12 col-md-3">
+                            <label class="form-label small fw-bold text-muted mb-1">PERÍODO:</label>
+                            <select id="filtroRentPeriodo" class="form-select form-select-sm fw-semibold" style="height: 38px; border-radius: 8px;" onchange="recargarRentabilidad()">
+                                <option value="mes" selected>Este Mes en Curso</option>
+                                <option value="7_dias">Últimos 7 días</option>
+                                <option value="30_dias">Últimos 30 días</option>
+                                <option value="90_dias">Últimos 90 días (Trimestre)</option>
+                                <option value="anio">Este Año</option>
+                                <option value="todo">Histórico Completo</option>
+                            </select>
+                        </div>
+
+                        <!-- Enfoque / Estado de Rotación -->
+                        <div class="col-12 col-md-3">
+                            <label class="form-label small fw-bold text-muted mb-1">ENFOQUE / ROTACIÓN:</label>
+                            <select id="filtroRentEstado" class="form-select form-select-sm fw-semibold" style="height: 38px; border-radius: 8px;" onchange="recargarRentabilidad()">
+                                <option value="todos" selected>Todos los estados</option>
+                                <option value="top_vendidos">🔥 Más Vendidos (Top Ventas)</option>
+                                <option value="alta_rentabilidad">⭐ Alta Rentabilidad (Margen ≥ 40%)</option>
+                                <option value="bajo_margen">⚠️ Bajo Margen (&lt; 15%)</option>
+                                <option value="estancados">⏳ Estancados (Sin ventas con Stock)</option>
+                                <option value="sin_costo">❓ Sin Costo Registrado</option>
+                            </select>
+                        </div>
+
+                        <!-- Ordenamiento -->
+                        <div class="col-12 col-md-2">
+                            <label class="form-label small fw-bold text-muted mb-1">ORDENAR POR:</label>
+                            <select id="filtroRentOrden" class="form-select form-select-sm fw-semibold" style="height: 38px; border-radius: 8px;" onchange="recargarRentabilidad()">
+                                <option value="cantidad_desc" selected>Mayor Cantidad</option>
+                                <option value="utilidad_desc">Mayor Ganancia (Bs.)</option>
+                                <option value="margen_desc">Mayor Margen %</option>
+                                <option value="estancados">Capital Inmovilizado</option>
+                                <option value="nombre_asc">Nombre (A-Z)</option>
+                            </select>
+                        </div>
+
+                        <!-- Buscador -->
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small fw-bold text-muted mb-1">BUSCAR PRODUCTO / MARCA:</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-light border-end-0" style="border-radius: 8px 0 0 8px;"><i class="bi bi-search text-muted"></i></span>
+                                <input type="text" id="filtroRentBuscar" class="form-control form-control-sm border-start-0" 
+                                       placeholder="Ej: Cautica, PVC, Tramontina..." 
+                                       style="height: 38px; border-radius: 0 8px 8px 0;" 
+                                       oninput="debounceRecargarRentabilidad()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ESTADO: CARGANDO -->
+                <div id="loadingRentabilidad" class="py-5 text-center text-muted" style="display: none;">
+                    <div class="spinner-border text-primary mb-2" role="status">
+                        <span class="visually-hidden">Cargando análisis de rentabilidad...</span>
+                    </div>
+                    <p class="mb-0 fw-semibold">Analizando rotación, márgenes de ganancia y clientes...</p>
+                </div>
+
+                <!-- ESTADO: VACÍO -->
+                <div id="emptyRentabilidad" class="py-5 text-center text-muted" style="display: none;">
+                    <i class="bi bi-graph-down fs-1 text-secondary opacity-50 mb-2 d-block"></i>
+                    <h6 class="fw-bold text-dark">No se encontraron productos para los criterios seleccionados</h6>
+                    <small>Prueba ajustando el período, el enfoque de rotación o los términos de búsqueda.</small>
+                </div>
+
+                <!-- TABLA DE RESULTADOS -->
+                <div class="card border-0 shadow-xs rounded-3 overflow-hidden bg-white" id="tablaContainerRentabilidad">
+                    <div class="table-responsive" style="max-height: 480px;">
+                        <table class="table table-hover align-middle mb-0" style="font-size: 0.875rem;">
+                            <thead style="background: #1e293b; color: #ffffff; position: sticky; top: 0; z-index: 10;">
+                                <tr>
+                                    <th class="py-2.5 px-3 text-center" style="width: 45px; background: #1e293b; color: #ffffff;">#</th>
+                                    <th class="py-2.5 px-3" style="min-width: 240px; background: #1e293b; color: #ffffff;">PRODUCTO & CÓDIGO</th>
+                                    <th class="py-2.5 px-2 text-center" style="min-width: 90px; background: #1e293b; color: #ffffff;">STOCK</th>
+                                    <th class="py-2.5 px-2 text-end" style="min-width: 120px; background: #1e293b; color: #ffffff;">COSTO / PRECIO</th>
+                                    <th class="py-2.5 px-2 text-center" style="min-width: 100px; background: #1e293b; color: #ffffff;">VENDIDOS</th>
+                                    <th class="py-2.5 px-2 text-end" style="min-width: 110px; background: #1e293b; color: #ffffff;">VENTAS (Bs.)</th>
+                                    <th class="py-2.5 px-2 text-end" style="min-width: 120px; background: #1e293b; color: #ffffff;">UTILIDAD (Bs.)</th>
+                                    <th class="py-2.5 px-2 text-center" style="min-width: 95px; background: #1e293b; color: #ffffff;">MARGEN %</th>
+                                    <th class="py-2.5 px-3 text-center" style="min-width: 150px; background: #1e293b; color: #ffffff;">ROTACIÓN & TIEMPO</th>
+                                    <th class="py-2.5 px-3" style="min-width: 220px; background: #1e293b; color: #ffffff;">TOP CLIENTES COMPRADORES</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyRentabilidad">
+                                <!-- Filas renderizadas dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Pie del Modal -->
+            <div class="modal-footer d-flex align-items-center justify-content-between" style="background: #f8fafc;">
+                <span class="text-muted small" id="infoFiltrosRentabilidad">
+                    <i class="bi bi-info-circle me-1 text-primary"></i> Mostrando análisis del mes en curso
+                </span>
+                <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ======================================================== -->
+<!-- MODAL SECUNDARIO: DETALLE DE CLIENTES POR PRODUCTO       -->
+<!-- ======================================================== -->
+<div class="modal fade" id="modalDetalleClientesProducto" tabindex="-1" aria-labelledby="modalDetalleClientesLabel" aria-hidden="true" style="z-index: 1065;">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="modalDetalleClientesLabel">
+                        <i class="bi bi-people-fill me-2" style="color: #38bdf8;"></i>Clientes Compradores del Producto
+                    </h5>
+                    <small id="txtDetalleProdSubtitulo">Historial de clientes, unidades adquiridas y montos facturados</small>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <div class="modal-body p-3">
+                <div class="p-2.5 mb-3 bg-light rounded-3 border d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="badge bg-dark text-white me-2" id="txtDetalleProdCodigo">COD</span>
+                        <strong class="text-dark" id="txtDetalleProdNombre" style="font-size: 0.95rem;">Nombre Producto</strong>
+                    </div>
+                    <span class="badge bg-primary text-white" id="txtDetalleProdMarca">Marca</span>
+                </div>
+
+                <div id="loadingDetalleClientes" class="py-4 text-center text-muted" style="display: none;">
+                    <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                    <p class="mb-0 small fw-semibold">Consultando clientes que compraron este producto...</p>
+                </div>
+
+                <div id="emptyDetalleClientes" class="py-4 text-center text-muted" style="display: none;">
+                    <i class="bi bi-person-x fs-2 text-secondary opacity-50 mb-1 d-block"></i>
+                    <p class="mb-0 small fw-bold">No se registran compras de clientes para este producto en el período seleccionado.</p>
+                </div>
+
+                <div class="table-responsive" id="tablaDetalleClientesContainer">
+                    <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width: 40px;">#</th>
+                                <th>CLIENTE</th>
+                                <th>CONTACTO</th>
+                                <th class="text-center">COMPRAS</th>
+                                <th class="text-end">CANTIDAD</th>
+                                <th class="text-end">TOTAL GASTADO</th>
+                                <th class="text-center">ÚLTIMA COMPRA</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyDetalleClientes">
+                            <!-- Filas dinámicas -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer d-flex justify-content-end p-2 bg-light">
+                <button type="button" class="btn btn-sm btn-modal-cancel" data-bs-dismiss="modal">Volver al Análisis</button>
+            </div>
+
+        </div>
+    </div>
+</div>
 
 <!-- ============================================== -->
 <!-- JAVASCRIPT DEL CATÁLOGO DE PRODUCTOS (ULTRA-RÁPIDO) -->
@@ -1224,6 +1749,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const monedaSimbolo = '{{ $monedaSimbolo ?? "Bs." }}';
     const paisOperacion = '{{ $paisOperacion ?? "BO" }}';
+    const modalidadPeruActiva = {{ $modalidadPeruActiva ? 'true' : 'false' }};
     const tasaVentaActual = {{ (float)($tipoCambio->tasa_venta ?? 3.6) }};
 
     function formatMoneda(val) {
@@ -1232,6 +1758,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function formatMonedaSecundaria(val) {
+        if (!modalidadPeruActiva) return '';
         const num = parseFloat(val) || 0;
         if (num <= 0 || !tasaVentaActual) return '';
         if (paisOperacion === 'PE') {
@@ -1309,14 +1836,14 @@ document.addEventListener('DOMContentLoaded', function() {
             const secBadgePV = formatMonedaSecundaria(p.precio_venta);
             let htmlPV = `
                 <div class="prod-precio">${formatMoneda(p.precio_venta)}</div>
-                ${secBadgePV ? `<div class="badge bg-light text-secondary border px-1.5 py-0.5 mt-0.5" style="font-size: 0.67rem; font-weight: 700;">${secBadgePV}</div>` : ''}
-                <small class="text-muted d-block" style="font-size: 0.70rem;">Ocasional (${escapeHtml(p.unidad_nombre || 'Base')})</small>
+                ${secBadgePV ? `<div class="badge bg-light text-secondary border px-1.5 py-0.5 mt-0.5" style="font-size: 0.78125rem; font-weight: 700;">${secBadgePV}</div>` : ''}
+                <small class="text-muted d-block" style="font-size: 0.78125rem;">Ocasional (${escapeHtml(p.unidad_nombre || 'Base')})</small>
             `;
             if (p.precio_venta_secundario && p.precio_venta_secundario > 0) {
                 htmlPV += `
                     <div class="mt-1 pt-1 border-top border-light-subtle" title="Precio por ${escapeHtml(p.unidad_secundaria_nombre || 'Empaque')}">
-                        <span class="fw-bold text-primary" style="font-size: 0.82rem;">${formatMoneda(p.precio_venta_secundario)}</span>
-                        <small class="text-muted d-block" style="font-size: 0.65rem;">/ ${escapeHtml(p.unidad_secundaria_nombre || 'Empaque')}</small>
+                        <span class="fw-bold text-primary" style="font-size: 0.875rem;">${formatMoneda(p.precio_venta_secundario)}</span>
+                        <small class="text-muted d-block" style="font-size: 0.78125rem;">/ ${escapeHtml(p.unidad_secundaria_nombre || 'Empaque')}</small>
                     </div>
                 `;
             }
@@ -1333,24 +1860,24 @@ document.addEventListener('DOMContentLoaded', function() {
             if (p.precio_cliente !== null && p.precio_cliente > 0) {
                 htmlPC += `
                     <div class="prod-precio-cliente">${formatMoneda(p.precio_cliente)}</div>
-                    ${secBadgePC ? `<div class="badge bg-light text-secondary border px-1.5 py-0.5 mt-0.5" style="font-size: 0.67rem; font-weight: 700;">${secBadgePC}</div>` : ''}
+                    ${secBadgePC ? `<div class="badge bg-light text-secondary border px-1.5 py-0.5 mt-0.5" style="font-size: 0.78125rem; font-weight: 700;">${secBadgePC}</div>` : ''}
                     <span class="badge-precio-cliente d-inline-flex align-items-center gap-1">
-                        <i class="bi bi-tag-fill" style="font-size: 0.62rem;"></i> Regular
+                        <i class="bi bi-tag-fill" style="font-size: 0.78125rem;"></i> Regular
                     </span>
                 `;
             } else {
                 htmlPC += `
                     <div class="text-muted small fw-semibold" title="Sin precio especial: aplica precio venta">
                         <span>—</span>
-                        <small class="d-block text-muted" style="font-size: 0.68rem;">P. Venta</small>
+                        <small class="d-block text-muted" style="font-size: 0.78125rem;">P. Venta</small>
                     </div>
                 `;
             }
             if (p.precio_cliente_secundario && p.precio_cliente_secundario > 0) {
                 htmlPC += `
                     <div class="mt-1 pt-1 border-top border-light-subtle" title="Precio cliente por ${escapeHtml(p.unidad_secundaria_nombre || 'Empaque')}">
-                        <span class="fw-bold" style="font-size: 0.82rem; color: #0284c7;">${formatMoneda(p.precio_cliente_secundario)}</span>
-                        <small class="text-muted d-block" style="font-size: 0.65rem;">/ ${escapeHtml(p.unidad_secundaria_nombre || 'Empaque')} (Reg)</small>
+                        <span class="fw-bold" style="font-size: 0.875rem; color: #0284c7;">${formatMoneda(p.precio_cliente_secundario)}</span>
+                        <small class="text-muted d-block" style="font-size: 0.78125rem;">/ ${escapeHtml(p.unidad_secundaria_nombre || 'Empaque')} (Reg)</small>
                     </div>
                 `;
             }
@@ -1362,6 +1889,33 @@ document.addEventListener('DOMContentLoaded', function() {
         if (tdCosto) {
             tdCosto.setAttribute('data-sort-value', p.costo || 0);
             tdCosto.innerHTML = `<div class="prod-costo">${formatMoneda(p.costo)}</div>`;
+        }
+
+        // 7b. Actualizar Stock / Estado Semáforo (Col 6) si cambió stock_minimo
+        const stockAct = parseInt(p.stock) || 0;
+        const stockMin = parseInt(p.stock_minimo) > 0 ? parseInt(p.stock_minimo) : 5;
+        const umbralAlt = Math.max(stockMin * 2, stockMin + 5);
+        let estadoStk = 'optimo';
+        let badgeStkHtml = '';
+        if (stockAct <= 0) {
+            estadoStk = 'sin_stock';
+            badgeStkHtml = `<span class="badge bg-danger text-white border border-danger px-3 py-2 fs-6 fw-bold">0 UND.</span><div class="text-danger small fw-bold mt-1" style="font-size: 0.78125rem;">Agotado</div>`;
+        } else if (stockAct <= stockMin) {
+            estadoStk = 'critico';
+            badgeStkHtml = `<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 fs-6 fw-bold">${stockAct} UND.</span><div class="text-danger small fw-bold mt-1" style="font-size: 0.78125rem;"><i class="bi bi-exclamation-triangle-fill me-1"></i>¡Crítico! Mín: ${stockMin}</div>`;
+        } else if (stockAct <= umbralAlt) {
+            estadoStk = 'alerta';
+            badgeStkHtml = `<span class="badge bg-warning-subtle text-dark border border-warning px-3 py-2 fs-6 fw-bold" style="background-color: #fef3c7 !important; color: #92400e !important;">${stockAct} UND.</span><div class="small fw-bold mt-1" style="font-size: 0.78125rem; color: #b45309;"><i class="bi bi-clock-history me-1"></i>Por agotarse (Mín: ${stockMin})</div>`;
+        } else {
+            badgeStkHtml = `<span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 fs-6 fw-bold">${stockAct} UND.</span><div class="text-success small fw-semibold mt-1" style="font-size: 0.78125rem;">Óptimo</div>`;
+        }
+        tr.setAttribute('data-estado-stock', estadoStk);
+        tr.setAttribute('data-stock', stockAct);
+        tr.setAttribute('data-precio-venta', parseFloat(p.precio_venta) || 0);
+        const tdStock = tr.querySelector('.col-stock');
+        if (tdStock) {
+            tdStock.setAttribute('data-sort-value', stockAct);
+            tdStock.innerHTML = badgeStkHtml;
         }
 
         // 8. Actualizar atributos en botón Editar
@@ -1394,6 +1948,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (idxCache !== -1) {
             cacheFilas[idxCache].texto = (tr.innerText || tr.textContent).toLowerCase();
             cacheFilas[idxCache].categoria = String(p.id_categoria || '');
+            cacheFilas[idxCache].estadoStock = tr.getAttribute('data-estado-stock') || '';
             const celdas = Array.from(tr.children);
             cacheFilas[idxCache].sortValues = celdas.map(td => {
                 const raw = td.getAttribute('data-sort-value') ?? '';
@@ -1402,6 +1957,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 return isNum ? n : raw.toLowerCase();
             });
         }
+        recalcularKpisProductos();
 
         // Destello visual sutil de confirmación
         tr.style.transition = 'background-color 0.4s ease';
@@ -1409,6 +1965,42 @@ document.addEventListener('DOMContentLoaded', function() {
         setTimeout(() => {
             tr.style.backgroundColor = '';
         }, 1200);
+    }
+
+    function recalcularKpisProductos() {
+        let total = cacheFilas.length;
+        let totalStock = 0;
+        let criticos = 0;
+        let alerta = 0;
+        let valor = 0;
+        cacheFilas.forEach(item => {
+            const stk = parseInt(item.tr.getAttribute('data-stock')) || 0;
+            const pv = parseFloat(item.tr.getAttribute('data-precio-venta')) || 0;
+            const est = item.tr.getAttribute('data-estado-stock') || '';
+            totalStock += stk;
+            valor += (stk * pv);
+            if (est === 'critico' || est === 'sin_stock') criticos++;
+            else if (est === 'alerta') alerta++;
+        });
+        const elTot = document.getElementById('kpiTotalProductos');
+        const elStk = document.getElementById('kpiTotalStock');
+        const elCri = document.getElementById('kpiProductosCriticos');
+        const elSub = document.getElementById('kpiSubCriticos');
+        const elVal = document.getElementById('kpiValorInventario');
+        if (elTot) elTot.textContent = total;
+        if (elStk) elStk.textContent = totalStock.toLocaleString('en-US');
+        if (elCri) {
+            elCri.textContent = criticos;
+            elCri.className = 'stat-val-prod ' + (criticos > 0 ? 'text-danger' : 'text-secondary');
+        }
+        if (elSub) {
+            elSub.innerHTML = alerta > 0
+                ? `<span class="text-warning-emphasis fw-bold">+${alerta} por agotarse</span>`
+                : 'artículos bajo mín.';
+        }
+        if (elVal) {
+            elVal.innerHTML = `<span class="stat-currency">${monedaSimbolo}</span> ${valor.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
     }
 
     // Interceptar guardado de edición vía AJAX (0 recargas, ultra-rápido)
@@ -1512,6 +2104,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             const idx = cacheFilas.findIndex(item => item.tr === tr);
                             if (idx !== -1) cacheFilas.splice(idx, 1);
                             filtrarTabla();
+                            recalcularKpisProductos();
                         }, 350);
                     }
 
@@ -1741,6 +2334,546 @@ document.addEventListener('DOMContentLoaded', function() {
                 aplicarCodigo(inNuevoNom, inNuevoCod);
             }
         });
+    }
+
+    const modalFlujoEl = document.getElementById('modalFlujoCompras');
+    if (modalFlujoEl) {
+        modalFlujoEl.addEventListener('show.bs.modal', function () {
+            recargarFlujoCompras();
+        });
+    }
+});
+
+function ejecutarExportacionProductos() {
+    const selector = document.getElementById('selectTipoExportacion');
+    const tipo = selector ? selector.value : '';
+
+    if (!tipo) {
+        if (typeof window.mostrarAlertaFlotante === 'function') {
+            window.mostrarAlertaFlotante('Por favor seleccione una opción en el listado antes de presionar Exportar.', 'warning', 4500);
+        } else {
+            alert('Por favor seleccione una opción en el listado antes de presionar Exportar.');
+        }
+        return;
+    }
+
+    if (tipo === 'catalogo') {
+        const buscar = document.getElementById('buscadorProductos')?.value || '';
+        const categoria = document.getElementById('filtroCategoria')?.value || '';
+        const estado_stock = document.getElementById('filtroStock')?.value || '';
+        
+        const params = new URLSearchParams();
+        if (buscar) params.append('buscar', buscar.trim());
+        if (categoria) params.append('categoria', categoria);
+        if (estado_stock) params.append('estado_stock', estado_stock);
+
+        const url = '{{ route("productos.exportar.excel") }}' + (params.toString() ? '?' + params.toString() : '');
+        window.location.href = url;
+    } else if (tipo === 'compras') {
+        const url = '{{ route("productos.flujoCompras.excel") }}';
+        window.location.href = url;
+    } else if (tipo === 'rentabilidad') {
+        const url = '{{ route("productos.rentabilidad.excel") }}';
+        window.location.href = url;
+    }
+}
+
+/* ======================================================== */
+/* LÓGICA DE FLUJO DE COMPRAS E INVERSIÓN (MODAL)           */
+/* ======================================================== */
+let periodoFlujoActual = 'mes';
+let debounceTimerFlujo = null;
+let proveedoresFlujoCargados = false;
+
+function abrirModalFlujoCompras() {
+    const modalEl = document.getElementById('modalFlujoCompras');
+    if (!modalEl) return;
+    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+    modalInstance.show();
+
+    // Cargar datos por defecto del mes en curso
+    recargarFlujoCompras();
+}
+
+function seleccionarPeriodoFlujo(periodo, btn) {
+    periodoFlujoActual = periodo;
+    
+    // Actualizar estilos de botones
+    const botones = document.querySelectorAll('.btn-periodo-flujo');
+    botones.forEach(b => {
+        b.classList.remove('btn-primary', 'fw-bold');
+        b.classList.add('btn-outline-secondary', 'fw-semibold');
+    });
+    if (btn) {
+        btn.classList.remove('btn-outline-secondary', 'fw-semibold');
+        btn.classList.add('btn-primary', 'fw-bold');
+    }
+
+    recargarFlujoCompras();
+}
+
+function debounceRecargarFlujoCompras() {
+    clearTimeout(debounceTimerFlujo);
+    debounceTimerFlujo = setTimeout(() => {
+        recargarFlujoCompras();
+    }, 350);
+}
+
+function recargarFlujoCompras() {
+    const proveedor = document.getElementById('filtroFlujoProveedor')?.value || '';
+    const buscar = document.getElementById('filtroFlujoBuscar')?.value || '';
+
+    const loadingEl = document.getElementById('loadingFlujoCompras');
+    const emptyEl = document.getElementById('emptyFlujoCompras');
+    const tbodyEl = document.getElementById('tbodyFlujoCompras');
+
+    if (loadingEl) loadingEl.style.display = 'block';
+    if (emptyEl) emptyEl.style.display = 'none';
+    if (tbodyEl) tbodyEl.innerHTML = '';
+
+    const params = new URLSearchParams();
+    params.append('periodo', periodoFlujoActual);
+    if (proveedor) params.append('proveedor', proveedor);
+    if (buscar.trim()) params.append('buscar', buscar.trim());
+
+    fetch('{{ route("productos.flujoCompras") }}?' + params.toString(), {
+        headers: {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (loadingEl) loadingEl.style.display = 'none';
+
+        if (!data || !data.success) {
+            if (emptyEl) emptyEl.style.display = 'block';
+            return;
+        }
+
+        const moneda = '{{ $monedaSimbolo ?? "Bs." }}';
+
+        // Actualizar KPIs
+        const totalInv = Number(data.totales?.total_inversion || 0);
+        const kpiInv = document.getElementById('kpiFlujoTotalInversion');
+        if (kpiInv) {
+            kpiInv.textContent = moneda + ' ' + totalInv.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        const totalUnid = Number(data.totales?.total_unidades || 0);
+        const kpiUnid = document.getElementById('kpiFlujoTotalUnidades');
+        if (kpiUnid) {
+            kpiUnid.innerHTML = totalUnid.toLocaleString() + ' <small class="fw-normal text-muted" style="font-size: 0.82rem;">u.</small>';
+        }
+
+        const totalMovs = Number(data.totales?.total_movimientos || 0);
+        const kpiMovs = document.getElementById('kpiFlujoTotalMovimientos');
+        if (kpiMovs) {
+            kpiMovs.innerHTML = totalMovs.toLocaleString() + ' <small class="fw-normal text-muted" style="font-size: 0.82rem;">entradas</small>';
+        }
+
+        const provPrinc = data.totales?.proveedor_principal || 'N/A';
+        const kpiProv = document.getElementById('kpiFlujoProveedorPrincipal');
+        if (kpiProv) {
+            kpiProv.textContent = provPrinc;
+            kpiProv.title = provPrinc;
+        }
+
+        // Descripción de Filtros Activos
+        const infoFiltros = document.getElementById('infoFiltrosFlujoCompras');
+        if (infoFiltros) {
+            infoFiltros.innerHTML = '<i class="bi bi-info-circle me-1 text-primary"></i> ' + (data.filtros || 'Movimientos analizados');
+        }
+
+        // Llenar listado de proveedores en el selector si aún no se poblaron
+        const selectProv = document.getElementById('filtroFlujoProveedor');
+        if (selectProv && data.proveedores_lista && data.proveedores_lista.length > 0 && !proveedoresFlujoCargados) {
+            const valorActual = selectProv.value;
+            selectProv.innerHTML = '<option value="">Todos los proveedores</option>';
+            data.proveedores_lista.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p;
+                opt.textContent = p;
+                if (p === valorActual) opt.selected = true;
+                selectProv.appendChild(opt);
+            });
+            proveedoresFlujoCargados = true;
+        }
+
+        // Renderizar Top Proveedores Pills
+        const contTopProv = document.getElementById('contenedorTopProveedores');
+        const pillsTopProv = document.getElementById('pillsTopProveedores');
+        if (contTopProv && pillsTopProv) {
+            if (data.totales?.top_proveedores && data.totales.top_proveedores.length > 0) {
+                contTopProv.style.display = 'flex';
+                pillsTopProv.innerHTML = '';
+                data.totales.top_proveedores.forEach(tp => {
+                    const pill = document.createElement('button');
+                    pill.type = 'button';
+                    pill.className = 'btn btn-xs btn-light border py-0 px-2 rounded-pill fw-semibold text-dark shadow-2xs d-inline-flex align-items-center gap-1';
+                    pill.style.fontSize = '0.78125rem';
+                    pill.title = `Filtrar por ${tp.proveedor} (${moneda} ${Number(tp.inversion).toFixed(2)})`;
+                    pill.innerHTML = `<span>${tp.proveedor}</span> <span class="badge bg-primary bg-opacity-10 text-primary py-0 px-1">${moneda} ${Number(tp.inversion).toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0})}</span>`;
+                    pill.onclick = () => filtrarPorProveedorChip(tp.proveedor);
+                    pillsTopProv.appendChild(pill);
+                });
+            } else {
+                contTopProv.style.display = 'none';
+            }
+        }
+
+        // Llenar Tabla de Movimientos
+        if (!data.items || data.items.length === 0) {
+            if (emptyEl) emptyEl.style.display = 'block';
+        } else {
+            if (emptyEl) emptyEl.style.display = 'none';
+            let html = '';
+            data.items.forEach(item => {
+                html += `
+                    <tr>
+                        <td class="ps-3 text-muted text-nowrap" style="font-size: 0.78125rem;">${item.fecha}</td>
+                        <td><span class="badge bg-light text-dark border font-monospace" style="font-size: 0.78125rem;">${item.codigo}</span></td>
+                        <td>
+                            <span class="fw-bold text-dark d-block text-truncate" style="max-width: 280px;" title="${item.producto}">${item.producto}</span>
+                            <small class="text-muted">${item.marca} • <span class="text-primary">${item.categoria}</span></small>
+                        </td>
+                        <td class="text-center fw-bold text-dark text-nowrap">
+                            ${Number(item.cantidad).toLocaleString()} <small class="text-muted fw-normal">${item.unidad}</small>
+                        </td>
+                        <td class="text-end text-muted text-nowrap">${moneda} ${item.costo_unit}</td>
+                        <td class="text-end fw-bold text-success text-nowrap" style="font-size: 0.88rem;">${moneda} ${item.costo_total}</td>
+                        <td>
+                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-1 text-truncate d-inline-block" style="max-width: 170px;" title="${item.proveedor}">
+                                <i class="bi bi-truck me-1"></i>${item.proveedor}
+                            </span>
+                        </td>
+                        <td class="text-muted small text-nowrap">${item.responsable}</td>
+                        <td class="pe-3 text-muted small text-truncate" style="max-width: 200px;" title="${item.motivo}">${item.motivo}</td>
+                    </tr>
+                `;
+            });
+            tbodyEl.innerHTML = html;
+        }
+    })
+    .catch(err => {
+        console.error('Error al cargar flujo de compras:', err);
+        if (loadingEl) loadingEl.style.display = 'none';
+        if (emptyEl) emptyEl.style.display = 'block';
+    });
+}
+
+function filtrarPorProveedorChip(proveedor) {
+    const selectProv = document.getElementById('filtroFlujoProveedor');
+    if (selectProv) {
+        selectProv.value = proveedor;
+        recargarFlujoCompras();
+    }
+}
+
+function exportarExcelFlujoComprasModal() {
+    const proveedor = document.getElementById('filtroFlujoProveedor')?.value || '';
+    const buscar = document.getElementById('filtroFlujoBuscar')?.value || '';
+
+    const params = new URLSearchParams();
+    params.append('periodo', periodoFlujoActual);
+    if (proveedor) params.append('proveedor', proveedor);
+    if (buscar.trim()) params.append('buscar', buscar.trim());
+
+    const url = '{{ route("productos.flujoCompras.excel") }}?' + params.toString();
+    window.location.href = url;
+}
+
+/* ======================================================== */
+/* LÓGICA DE ANÁLISIS DE RENTABILIDAD, ROTACIÓN Y CLIENTES  */
+/* ======================================================== */
+let debounceTimerRentabilidad = null;
+
+function abrirModalRentabilidad() {
+    const modalEl = document.getElementById('modalAnalisisRentabilidad');
+    if (!modalEl) return;
+    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+    modalInstance.show();
+
+    recargarRentabilidad();
+}
+
+function debounceRecargarRentabilidad() {
+    clearTimeout(debounceTimerRentabilidad);
+    debounceTimerRentabilidad = setTimeout(() => {
+        recargarRentabilidad();
+    }, 350);
+}
+
+function recargarRentabilidad() {
+    const periodo = document.getElementById('filtroRentPeriodo')?.value || 'mes';
+    const estado = document.getElementById('filtroRentEstado')?.value || 'todos';
+    const orden = document.getElementById('filtroRentOrden')?.value || 'cantidad_desc';
+    const buscar = document.getElementById('filtroRentBuscar')?.value || '';
+
+    const loadingEl = document.getElementById('loadingRentabilidad');
+    const emptyEl = document.getElementById('emptyRentabilidad');
+    const tablaContainer = document.getElementById('tablaContainerRentabilidad');
+    const tbodyEl = document.getElementById('tbodyRentabilidad');
+
+    if (loadingEl) loadingEl.style.display = 'block';
+    if (emptyEl) emptyEl.style.display = 'none';
+    if (tablaContainer) tablaContainer.style.opacity = '0.4';
+
+    const params = new URLSearchParams();
+    params.append('periodo', periodo);
+    if (estado !== 'todos') params.append('estado_rotacion', estado);
+    if (orden) params.append('orden', orden);
+    if (buscar.trim()) params.append('buscar', buscar.trim());
+
+    fetch('{{ route("productos.rentabilidad") }}?' + params.toString(), {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (loadingEl) loadingEl.style.display = 'none';
+        if (tablaContainer) tablaContainer.style.opacity = '1';
+
+        if (!data || !data.ok) {
+            if (emptyEl) emptyEl.style.display = 'block';
+            return;
+        }
+
+        // 1. Actualizar KPIs superiores
+        const kpiVentas = document.getElementById('kpiRentVentasTotal');
+        const kpiUtilidad = document.getElementById('kpiRentUtilidadTotal');
+        const kpiMargen = document.getElementById('kpiRentMargenPromedio');
+        const kpiEstancados = document.getElementById('kpiRentProdsEstancados');
+        const kpiCapitalEstancado = document.getElementById('kpiRentCapitalEstancado');
+
+        if (kpiVentas) kpiVentas.textContent = 'Bs. ' + Number(data.totales.ingreso_total || 0).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (kpiUtilidad) kpiUtilidad.textContent = 'Bs. ' + Number(data.totales.utilidad_total || 0).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (kpiMargen) kpiMargen.textContent = Number(data.totales.margen_promedio || 0).toFixed(1) + '%';
+        if (kpiEstancados) kpiEstancados.innerHTML = `${data.totales.productos_estancados || 0} <small class="fw-normal text-muted" style="font-size: 0.8125rem;">artículos</small>`;
+        if (kpiCapitalEstancado) kpiCapitalEstancado.textContent = 'Bs. ' + Number(data.totales.capital_estancado || 0).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' inmovilizado';
+
+        // 2. Info de filtros
+        const infoFiltros = document.getElementById('infoFiltrosRentabilidad');
+        if (infoFiltros && data.filtros) {
+            infoFiltros.innerHTML = `<i class="bi bi-info-circle me-1 text-primary"></i> ${data.filtros.join(' &bull; ')} &bull; <strong>${data.items.length}</strong> productos listados`;
+        }
+
+        // 3. Renderizar filas de tabla
+        if (!data.items || data.items.length === 0) {
+            if (emptyEl) emptyEl.style.display = 'block';
+            if (tbodyEl) tbodyEl.innerHTML = '';
+        } else {
+            if (emptyEl) emptyEl.style.display = 'none';
+            let html = '';
+            data.items.forEach((item, index) => {
+                // Insignia de rotación y color
+                let badgeClass = 'bg-secondary';
+                if (item.estado === 'alta_rotacion') badgeClass = 'bg-success text-white';
+                else if (item.estado === 'alta_rentabilidad') badgeClass = 'bg-primary text-white';
+                else if (item.estado === 'regular') badgeClass = 'bg-info text-dark';
+                else if (item.estado === 'bajo_margen') badgeClass = 'bg-danger text-white';
+                else if (item.estado === 'estancado') badgeClass = 'bg-warning text-dark';
+
+                // Margen badge
+                let margenBadgeColor = '#64748b';
+                let margenBg = '#f1f5f9';
+                if (item.margen_pct >= 40) { margenBadgeColor = '#059669'; margenBg = '#d1fae5'; }
+                else if (item.margen_pct >= 20) { margenBadgeColor = '#0284c7'; margenBg = '#e0f2fe'; }
+                else if (item.margen_pct >= 10) { margenBadgeColor = '#d97706'; margenBg = '#fef3c7'; }
+                else if (item.margen_pct > 0) { margenBadgeColor = '#dc2626'; margenBg = '#fee2e2'; }
+
+                // Top Clientes Chips
+                let clientesHtml = '';
+                if (item.top_clientes && item.top_clientes.length > 0) {
+                    clientesHtml = '<div class="d-flex flex-column gap-1">';
+                    item.top_clientes.forEach(c => {
+                        clientesHtml += `
+                            <div class="d-inline-flex align-items-center gap-1.5 text-truncate" style="max-width: 250px;" title="${c.nombre} compró ${c.cantidad} ${item.unidad} (Bs. ${Number(c.monto).toFixed(2)})">
+                                <i class="bi bi-person text-muted" style="font-size: 0.8rem;"></i>
+                                <span class="fw-semibold text-dark text-truncate" style="font-size: 0.8125rem;">${c.nombre}</span>
+                                <span class="badge bg-light text-secondary border px-1" style="font-size: 0.75rem;">${Number(c.cantidad).toLocaleString('es-BO')} u.</span>
+                            </div>
+                        `;
+                    });
+                    if (item.total_clientes > 0) {
+                        clientesHtml += `
+                            <button type="button" class="btn btn-link btn-sm p-0 text-primary text-decoration-none fw-bold text-start" style="font-size: 0.775rem;" onclick="verDetalleClientesProducto(${item.id})">
+                                <i class="bi bi-people-fill me-0.5"></i> Ver todos (${item.total_clientes} clientes) &rarr;
+                            </button>
+                        `;
+                    }
+                    clientesHtml += '</div>';
+                } else {
+                    clientesHtml = '<span class="text-muted small" style="font-size: 0.8rem;">Sin compradores en período</span>';
+                }
+
+                // Costo / Advertencia
+                const costoHtml = item.costo_definido 
+                    ? `<span class="text-muted small">C: Bs. ${Number(item.costo).toFixed(2)}</span>`
+                    : `<span class="badge bg-warning-subtle text-warning border px-1" title="Costo no registrado. Se usa estimación del 35%">Sin costo</span>`;
+
+                html += `
+                    <tr>
+                        <td class="text-center text-muted fw-bold">${index + 1}</td>
+                        <td class="ps-3">
+                            <div class="d-flex align-items-center gap-1.5 mb-0.5">
+                                <span class="badge bg-light text-dark border px-1.5 py-0.5" style="font-size: 0.75rem; font-family: monospace;">${item.codigo}</span>
+                                <span class="badge bg-light text-secondary border px-1.5 py-0.5" style="font-size: 0.75rem;">${item.marca}</span>
+                            </div>
+                            <strong class="text-dark d-block text-truncate" style="max-width: 280px;" title="${item.nombre}">${item.nombre}</strong>
+                            <small class="text-muted" style="font-size: 0.78rem;">Cat: ${item.categoria}</small>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge ${item.stock > 5 ? 'bg-success-subtle text-success border-success' : (item.stock > 0 ? 'bg-warning-subtle text-warning border-warning' : 'bg-danger-subtle text-danger border-danger')} border px-2 py-1" style="font-size: 0.82rem;">
+                                ${Number(item.stock).toLocaleString('es-BO')} ${item.unidad}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div>${costoHtml}</div>
+                            <strong class="text-dark" style="font-size: 0.875rem;">V: Bs. ${Number(item.precio_venta).toFixed(2)}</strong>
+                        </td>
+                        <td class="text-center">
+                            <span class="fw-bold ${item.cant_vendida > 0 ? 'text-primary' : 'text-muted'}" style="font-size: 0.95rem;">
+                                ${Number(item.cant_vendida).toLocaleString('es-BO')}
+                            </span>
+                            <small class="text-muted d-block" style="font-size: 0.75rem;">${item.operaciones} ventas</small>
+                        </td>
+                        <td class="text-end fw-bold text-dark font-monospace" style="font-size: 0.9rem;">
+                            Bs. ${Number(item.ingreso_total).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </td>
+                        <td class="text-end fw-bold font-monospace ${item.utilidad_bruta >= 0 ? 'text-success' : 'text-danger'}" style="font-size: 0.9rem;">
+                            Bs. ${Number(item.utilidad_bruta).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </td>
+                        <td class="text-center">
+                            <span class="badge px-2 py-1 fw-bold" style="background-color: ${margenBg}; color: ${margenBadgeColor}; font-size: 0.82rem; border: 1px solid ${margenBadgeColor}40;">
+                                ${Number(item.margen_pct).toFixed(1)}%
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge ${badgeClass} px-2 py-0.5 mb-1" style="font-size: 0.75rem;">${item.estado_badge}</span>
+                            <div class="small text-muted" style="font-size: 0.78rem;">
+                                ${item.ultima_venta !== 'Sin ventas' ? `<i class="bi bi-clock-history me-1"></i>${item.ultima_venta}` : '<span class="text-muted">Sin ventas</span>'}
+                            </div>
+                            ${item.dias_sin_venta !== null ? `<small class="text-muted" style="font-size: 0.72rem;">(hace ${item.dias_sin_venta} d.)</small>` : ''}
+                        </td>
+                        <td class="pe-3">
+                            ${clientesHtml}
+                        </td>
+                    </tr>
+                `;
+            });
+            if (tbodyEl) tbodyEl.innerHTML = html;
+        }
+    })
+    .catch(err => {
+        console.error('Error al cargar análisis de rentabilidad:', err);
+        if (loadingEl) loadingEl.style.display = 'none';
+        if (emptyEl) emptyEl.style.display = 'block';
+    });
+}
+
+function exportarExcelRentabilidadModal() {
+    const periodo = document.getElementById('filtroRentPeriodo')?.value || 'mes';
+    const estado = document.getElementById('filtroRentEstado')?.value || 'todos';
+    const orden = document.getElementById('filtroRentOrden')?.value || 'cantidad_desc';
+    const buscar = document.getElementById('filtroRentBuscar')?.value || '';
+
+    const params = new URLSearchParams();
+    params.append('periodo', periodo);
+    if (estado !== 'todos') params.append('estado_rotacion', estado);
+    if (orden) params.append('orden', orden);
+    if (buscar.trim()) params.append('buscar', buscar.trim());
+
+    const url = '{{ route("productos.rentabilidad.excel") }}?' + params.toString();
+    window.location.href = url;
+}
+
+function verDetalleClientesProducto(productoId) {
+    const modalEl = document.getElementById('modalDetalleClientesProducto');
+    if (!modalEl) return;
+    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+    modalInstance.show();
+
+    const periodo = document.getElementById('filtroRentPeriodo')?.value || 'mes';
+    const loadingEl = document.getElementById('loadingDetalleClientes');
+    const emptyEl = document.getElementById('emptyDetalleClientes');
+    const tbodyEl = document.getElementById('tbodyDetalleClientes');
+    const tablaContainer = document.getElementById('tablaDetalleClientesContainer');
+
+    if (loadingEl) loadingEl.style.display = 'block';
+    if (emptyEl) emptyEl.style.display = 'none';
+    if (tablaContainer) tablaContainer.style.opacity = '0.4';
+
+    fetch(`{{ route("productos.rentabilidad.clientes") }}?producto_id=${productoId}&periodo=${periodo}`, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (loadingEl) loadingEl.style.display = 'none';
+        if (tablaContainer) tablaContainer.style.opacity = '1';
+
+        document.getElementById('txtDetalleProdNombre').textContent = data.producto || 'Producto';
+        document.getElementById('txtDetalleProdCodigo').textContent = data.codigo || 'S/C';
+        document.getElementById('txtDetalleProdMarca').textContent = data.marca || 'Genérico';
+
+        if (!data.clientes || data.clientes.length === 0) {
+            if (emptyEl) emptyEl.style.display = 'block';
+            if (tbodyEl) tbodyEl.innerHTML = '';
+        } else {
+            if (emptyEl) emptyEl.style.display = 'none';
+            let html = '';
+            data.clientes.forEach((c, i) => {
+                html += `
+                    <tr>
+                        <td class="text-center fw-bold text-muted">${i + 1}</td>
+                        <td>
+                            <strong class="text-dark">${c.cliente}</strong>
+                        </td>
+                        <td>
+                            <div class="small text-muted"><i class="bi bi-telephone me-1"></i>${c.telefono}</div>
+                            <div class="small text-muted text-truncate" style="max-width: 180px;"><i class="bi bi-geo-alt me-1"></i>${c.direccion}</div>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-light text-dark border px-2">${c.compras} compras</span>
+                        </td>
+                        <td class="text-end fw-bold text-primary font-monospace">
+                            ${Number(c.cantidad).toLocaleString('es-BO')} ${data.unidad}
+                        </td>
+                        <td class="text-end fw-bold text-dark font-monospace">
+                            Bs. ${Number(c.monto).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </td>
+                        <td class="text-center small text-muted">
+                            ${c.ultima_compra}
+                        </td>
+                    </tr>
+                `;
+            });
+            if (tbodyEl) tbodyEl.innerHTML = html;
+        }
+    })
+    .catch(err => {
+        console.error('Error al cargar clientes de producto:', err);
+        if (loadingEl) loadingEl.style.display = 'none';
+        if (emptyEl) emptyEl.style.display = 'block';
+    });
+}
+
+// Auto-abrir modal si viene de redirección (Dashboard u otro módulo)
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('modal') === 'rentabilidad') {
+        const buscarParam = urlParams.get('buscar');
+        const periodoParam = urlParams.get('periodo');
+        if (buscarParam) {
+            const inputBuscar = document.getElementById('filtroRentBuscar');
+            if (inputBuscar) inputBuscar.value = buscarParam;
+        }
+        if (periodoParam) {
+            const selectPeriodo = document.getElementById('filtroRentPeriodo');
+            if (selectPeriodo) selectPeriodo.value = periodoParam;
+        }
+        setTimeout(() => {
+            abrirModalRentabilidad();
+        }, 150);
     }
 });
 </script>

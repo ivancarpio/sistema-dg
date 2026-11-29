@@ -21,9 +21,9 @@
     display: flex; align-items: center; justify-content: center;
     font-size: 1.5rem; flex-shrink: 0;
 }
-.metric-card .metric-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; }
+.metric-card .metric-label { font-size: 0.78125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; opacity: 0.9; }
 .metric-card .metric-value { font-size: 1.7rem; font-weight: 800; line-height: 1.1; margin-top: 6px; }
-.metric-card .metric-sub   { font-size: 0.75rem; margin-top: 4px; opacity: 0.75; }
+.metric-card .metric-sub   { font-size: 0.8125rem; margin-top: 4px; opacity: 0.9; }
 
 /* Tarjeta Efectivo */
 .metric-efectivo { background: linear-gradient(135deg, #f0fdf4, #dcfce7); }
@@ -32,15 +32,16 @@
 .metric-efectivo .metric-label,.metric-efectivo .metric-sub { color: #166534; }
 
 /* Tarjeta QR */
-.metric-qr { background: linear-gradient(135deg, #eff6ff, #dbeafe); }
-.metric-qr .metric-icon { background: rgba(37,99,235,0.12); color: #2563eb; }
-.metric-qr .metric-value { color: #2563eb; }
-.metric-qr .metric-label,.metric-qr .metric-sub { color: #1e40af; }
+.metric-qr { background: linear-gradient(135deg, #f0f9ff, #e0f2fe); }
+.metric-qr .metric-icon { background: rgba(2,132,199,0.12); color: #0284c7; }
+.metric-qr .metric-value { color: #0284c7; }
+.metric-qr .metric-label,.metric-qr .metric-sub { color: #0369a1; }
 
 /* Tarjeta Total */
-.metric-total { background: linear-gradient(135deg, #1e40af, #0ea5e9); }
+.metric-total { background: linear-gradient(135deg, #0b1a2d 0%, #0369a1 100%); }
 .metric-total .metric-icon { background: rgba(255,255,255,0.2); color: #fff; }
-.metric-total .metric-value,.metric-total .metric-label,.metric-total .metric-sub { color: #fff; }
+.metric-total .metric-value { color: #fff; }
+.metric-total .metric-label,.metric-total .metric-sub { color: #cbd5e1; }
 
 /* Tarjeta Productos */
 .metric-productos { background: linear-gradient(135deg, #faf5ff, #ede9fe); }
@@ -51,34 +52,34 @@
 /* Tabla */
 .table-custom-header th {
     background-color: #f1f5f9 !important;
-    font-size: 0.72rem; font-weight: 800; color: #64748b;
+    font-size: 0.78125rem; font-weight: 800; color: #475569;
     text-transform: uppercase; letter-spacing: 0.5px;
     padding: 13px 10px; border-bottom: none !important;
 }
 .table-custom-header th:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
 .table-custom-header th:last-child  { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
 .table-custom tbody tr { border-bottom: 1px solid #f0f2f5; transition: background-color 0.15s; }
-.table-custom tbody tr:hover { background-color: #f8faff; }
+.table-custom tbody tr:hover { background-color: #f0f9ff; }
 .table-custom td { vertical-align: middle; padding: 12px 10px; }
 
 /* Badges de método de pago */
-.badge-efectivo { background: #dcfce7; color: #16a34a; font-weight: 700; border-radius: 20px; padding: 4px 12px; font-size: 0.78rem; }
-.badge-qr       { background: #dbeafe; color: #2563eb; font-weight: 700; border-radius: 20px; padding: 4px 12px; font-size: 0.78rem; }
-.badge-por-pagar{ background: #fef3c7; color: #b45309; font-weight: 700; border-radius: 20px; padding: 4px 12px; font-size: 0.78rem; border: 1px solid #fde68a; }
+.badge-efectivo { background: #dcfce7; color: #16a34a; font-weight: 700; border-radius: 20px; padding: 4px 12px; font-size: 0.78125rem; }
+.badge-qr       { background: #e0f2fe; color: #0369a1; font-weight: 700; border-radius: 20px; padding: 4px 12px; font-size: 0.78125rem; }
+.badge-por-pagar{ background: #fef3c7; color: #b45309; font-weight: 700; border-radius: 20px; padding: 4px 12px; font-size: 0.78125rem; border: 1px solid #fde68a; }
 
 /* Tabs de período */
 .periodo-btn { border-radius: 8px !important; font-size: 0.82rem; font-weight: 600; border: 1px solid #e2e8f0; }
-.periodo-btn.activo { background: #1e40af !important; color: #fff !important; border-color: #1e40af !important; }
+.periodo-btn.activo { background: #0284c7 !important; color: #fff !important; border-color: #0284c7 !important; }
 
 /* Desglose de productos (accordion) */
-.detalle-productos { background: #f8faff; border-left: 3px solid #0ea5e9; border-radius: 0 8px 8px 0; }
-.detalle-prod-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed #e2e8f0; font-size: 0.84rem; }
+.detalle-productos { background: #f8faff; border-left: 3px solid #0284c7; border-radius: 0 8px 8px 0; }
+.detalle-prod-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed #e2e8f0; font-size: 0.875rem; }
 .detalle-prod-row:last-child { border-bottom: none; }
 
 /* Botón expandir */
-.btn-expandir { background: none; border: none; cursor: pointer; color: #94a3b8; font-size: 0.8rem; transition: all 0.2s; }
-.btn-expandir:hover { color: #0ea5e9; }
-.btn-expandir.abierto { color: #0ea5e9; }
+.btn-expandir { background: none; border: none; cursor: pointer; color: #475569; font-size: 0.875rem; transition: all 0.2s; }
+.btn-expandir:hover { color: #0284c7; }
+.btn-expandir.abierto { color: #0284c7; }
 
 /* Mini barra de método de pago */
 .mini-bar { height: 4px; border-radius: 4px; margin-top: 6px; }
@@ -123,7 +124,7 @@
         margin-bottom: 2px !important;
     }
     .metric-card .metric-label {
-        font-size: 0.65rem !important;
+        font-size: 0.78125rem !important;
         font-weight: 800 !important;
         letter-spacing: 0.3px !important;
         line-height: 1.2 !important;
@@ -141,7 +142,7 @@
         text-overflow: ellipsis !important;
     }
     .metric-card .metric-sub {
-        font-size: 0.65rem !important;
+        font-size: 0.78125rem !important;
         margin-top: 1px !important;
         line-height: 1.2 !important;
         width: 100% !important;
@@ -157,32 +158,32 @@
     /* Tabla de ventas compacta para móvil */
     .table-custom-header th {
         padding: 7px 6px !important;
-        font-size: 0.65rem !important;
+        font-size: 0.78125rem !important;
         letter-spacing: 0.3px !important;
     }
     .table-custom td {
         padding: 6px 6px !important;
-        font-size: 0.78rem !important;
+        font-size: 0.875rem !important;
     }
     .table-custom td.fw-bold {
-        font-size: 0.80rem !important;
+        font-size: 0.875rem !important;
     }
     .table-custom td .fw-semibold.text-dark {
-        font-size: 0.78rem !important;
+        font-size: 0.875rem !important;
         line-height: 1.2 !important;
     }
     .table-custom td small {
-        font-size: 0.68rem !important;
+        font-size: 0.78125rem !important;
     }
     .table-custom td .badge {
-        font-size: 0.70rem !important;
+        font-size: 0.78125rem !important;
         padding: 2px 6px !important;
     }
     .table-custom td.text-success {
-        font-size: 0.82rem !important;
+        font-size: 0.875rem !important;
     }
     .card-header .btn-sm {
-        font-size: 0.72rem !important;
+        font-size: 0.78125rem !important;
         padding: 3px 6px !important;
     }
 }
@@ -222,7 +223,7 @@
 
                 {{-- Período rápido --}}
                 <div class="col-12 mb-1">
-                    <label class="text-muted fw-bold" style="font-size:0.72rem; text-transform:uppercase; letter-spacing:1px;">
+                    <label class="text-muted fw-bold" style="font-size:0.78125rem; text-transform:uppercase; letter-spacing:1px;">
                         <i class="bi bi-calendar3 me-1"></i>Período
                     </label>
                     <div class="d-flex gap-2 flex-wrap mt-1">
@@ -326,7 +327,7 @@
                     <div class="metric-sub" title="Contado: {{ $monedaSimbolo }} {{ number_format($totales['efectivo_directo'] ?? 0, 2) }} | Créditos cobrados: {{ $monedaSimbolo }} {{ number_format($totales['efectivo_credito'] ?? 0, 2) }}">
                         {{ $totales['con_efectivo'] ?? 0 }} ventas
                         @if(($totales['cant_efectivo_credito'] ?? 0) > 0)
-                            <small class="text-muted d-block" style="font-size:0.65rem;">({{ $totales['cant_efectivo_directo'] }} contado + {{ $totales['cant_efectivo_credito'] }} crédito)</small>
+                            <small class="text-muted d-block" style="font-size:0.78125rem;">({{ $totales['cant_efectivo_directo'] }} contado + {{ $totales['cant_efectivo_credito'] }} crédito)</small>
                         @endif
                     </div>
                 </div>
@@ -350,7 +351,7 @@
                     <div class="metric-sub" title="Directas: {{ $monedaSimbolo }} {{ number_format($totales['qr_directo'] ?? 0, 2) }} | Créditos cobrados: {{ $monedaSimbolo }} {{ number_format($totales['qr_credito'] ?? 0, 2) }}">
                         {{ $totales['con_qr'] ?? 0 }} ventas
                         @if(($totales['cant_qr_credito'] ?? 0) > 0)
-                            <small class="text-muted d-block" style="font-size:0.65rem;">({{ $totales['cant_qr_directo'] }} directo + {{ $totales['cant_qr_credito'] }} crédito)</small>
+                            <small class="text-muted d-block" style="font-size:0.78125rem;">({{ $totales['cant_qr_directo'] }} directo + {{ $totales['cant_qr_credito'] }} crédito)</small>
                         @endif
                     </div>
                 </div>
@@ -358,8 +359,8 @@
             @php 
                 $pctQr = $totales['general'] > 0 ? ($totales['qr'] / $totales['general']) * 100 : 0; 
             @endphp
-            <div class="mini-bar mt-3" style="background:#bfdbfe;">
-                <div class="mini-bar" style="width:{{ min(100, $pctQr) }}%; background:#2563eb; margin:0;"></div>
+            <div class="mini-bar mt-3" style="background:#bae6fd;">
+                <div class="mini-bar" style="width:{{ min(100, $pctQr) }}%; background:#0284c7; margin:0;"></div>
             </div>
         </div>
     </div>
@@ -481,15 +482,15 @@
                                 </span>
                             @else
                                 @if(($venta->saldo_pendiente ?? 0) > 0)
-                                    <span class="badge" style="background:#fee2e2; color:#b91c1c; border:1px solid #fecaca; font-size:0.75rem;">
+                                    <span class="badge" style="background:#fee2e2; color:#b91c1c; border:1px solid #fecaca; font-size:0.78125rem;">
                                         <i class="bi bi-hourglass-split me-1"></i>Crédito Pendiente
                                     </span>
-                                    <small class="text-danger fw-bold d-block" style="font-size:0.75rem;">Debe: {{ $monedaSimbolo }} {{ number_format($venta->saldo_pendiente, 2) }}</small>
+                                    <small class="text-danger fw-bold d-block" style="font-size:0.78125rem;">Debe: {{ $monedaSimbolo }} {{ number_format($venta->saldo_pendiente, 2) }}</small>
                                     @if(($venta->monto_pagado ?? 0) > 0)
-                                        <small class="text-muted d-block" style="font-size:0.70rem;">Abonado: {{ $monedaSimbolo }} {{ number_format($venta->monto_pagado, 2) }}</small>
+                                        <small class="text-muted d-block" style="font-size:0.78125rem;">Abonado: {{ $monedaSimbolo }} {{ number_format($venta->monto_pagado, 2) }}</small>
                                     @endif
                                 @else
-                                    <span class="badge" style="background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; font-size:0.75rem;">
+                                    <span class="badge" style="background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; font-size:0.78125rem;">
                                         <i class="bi bi-check2-circle me-1"></i>Crédito Liquidado
                                     </span>
                                 @endif
@@ -520,12 +521,12 @@
                     <tr class="fila-detalle" id="detalle-{{ $venta->id }}" style="display:none;">
                         <td colspan="8" class="pb-3 pt-0 px-4">
                             <div class="detalle-productos p-3 ms-3">
-                                <div class="text-muted fw-bold mb-2" style="font-size:0.72rem; text-transform:uppercase; letter-spacing:1px;">
+                                <div class="text-muted fw-bold mb-2" style="font-size:0.78125rem; text-transform:uppercase; letter-spacing:0.8px;">
                                     <i class="bi bi-box-seam me-1 text-info"></i>
                                     Productos vendidos en esta nota
                                 </div>
                                 {{-- Encabezado mini tabla --}}
-                                <div class="detalle-prod-row" style="background:#eff6ff; border-radius:6px; padding: 6px 10px !important; font-weight:800; font-size:0.72rem; color:#1e40af; text-transform:uppercase; letter-spacing:0.5px; border:none !important;">
+                                <div class="detalle-prod-row" style="background:#f0f9ff; border-radius:6px; padding: 6px 10px !important; font-weight:800; font-size:0.78125rem; color:#0369a1; text-transform:uppercase; letter-spacing:0.5px; border:none !important;">
                                     <span style="flex:3;">Producto</span>
                                     <span style="flex:1; text-align:center;">Cantidad</span>
                                     <span style="flex:1.5; text-align:right;">Precio Unit.</span>
@@ -535,7 +536,7 @@
                                 @foreach($venta->detalles as $detalle)
                                 <div class="detalle-prod-row">
                                     <span style="flex:3; font-weight:600; color:#1e293b;">
-                                        <i class="bi bi-tools me-2 text-muted" style="font-size:0.8rem;"></i>
+                                        <i class="bi bi-tools me-2 text-muted" style="font-size:0.875rem;"></i>
                                         {{ optional($detalle->producto)->nombre ?? 'Producto eliminado' }}
                                     </span>
                                     <span style="flex:1; text-align:center;">
@@ -544,7 +545,7 @@
                                             {{ optional(optional($detalle->producto)->unidad)->nombre ?? 'u.' }}
                                         </span>
                                     </span>
-                                    <span style="flex:1.5; text-align:right; color:#64748b;">
+                                    <span style="flex:1.5; text-align:right; color:#475569;">
                                         {{ $monedaSimbolo }} {{ number_format($detalle->precio_unitario, 2) }}
                                     </span>
                                     <span style="flex:1.5; text-align:right; font-weight:700; color:#16a34a;">
@@ -553,8 +554,8 @@
                                 </div>
                                 @endforeach
                                 {{-- Total de la nota en el desglose --}}
-                                <div style="display:flex; justify-content:flex-end; margin-top:8px; padding-top:8px; border-top:2px solid #bfdbfe;">
-                                    <span style="font-weight:800; color:#1e40af; font-size:0.9rem;">
+                                <div style="display:flex; justify-content:flex-end; margin-top:8px; padding-top:8px; border-top:2px solid #bae6fd;">
+                                    <span style="font-weight:800; color:#0369a1; font-size:0.9375rem;">
                                         Total nota:&nbsp; {{ $monedaSimbolo }} {{ number_format($venta->total, 2) }}
                                         &nbsp;·&nbsp;
                                         @if(strtolower($venta->metodo_pago) == 'efectivo')
@@ -573,7 +574,7 @@
 
                                 {{-- Historial de cobros si es venta a crédito --}}
                                 @if($venta->metodo_pago === 'Por Pagar' && ($venta->pagos->isNotEmpty() || !empty($venta->metodo_adelanto)))
-                                <div style="margin-top:6px; padding-top:6px; font-size:0.75rem; color:#475569; display:flex; justify-content:flex-end; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <div style="margin-top:6px; padding-top:6px; font-size:0.78125rem; color:#475569; display:flex; justify-content:flex-end; align-items:center; gap:8px; flex-wrap:wrap;">
                                     <span class="fw-bold text-muted"><i class="bi bi-clock-history me-1"></i>Cobros registrados:</span>
                                     @if(!empty($venta->metodo_adelanto) && floatval($venta->monto_adelanto ?? 0) > 0)
                                         <span class="badge bg-light text-dark border">
@@ -606,7 +607,7 @@
                 {{-- Pie con totales --}}
                 @if($ventas->count() > 0)
                 <tfoot>
-                    <tr style="background: linear-gradient(135deg, #f8faff, #eff6ff); border-top: 2px solid #bfdbfe;">
+                    <tr style="background: linear-gradient(135deg, #f8fafc, #e0f2fe); border-top: 2px solid #bae6fd;">
                         <td colspan="4" class="ps-4 py-3">
                             <span class="fw-bold text-dark">Totales del período</span>
                             <small class="text-muted ms-2">{{ $periodoLabel }}</small>
