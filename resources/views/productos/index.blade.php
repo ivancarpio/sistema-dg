@@ -185,7 +185,7 @@
             line-height: 1.25 !important;
             margin-bottom: 2px !important;
         }
-        .col-nombre .bg-primary.bg-opacity-10 {
+        .col-nombre > div > .bg-primary.bg-opacity-10:not(.badge) {
             width: 24px !important;
             height: 24px !important;
             padding: 0 !important;
@@ -197,8 +197,23 @@
             flex-shrink: 0;
         }
         .col-nombre .bi-box { font-size: 0.875rem !important; }
-        .sub-info-prod { font-size: 0.78125rem !important; }
-        .sub-info-prod .badge { font-size: 0.78125rem !important; padding: 1px 4px !important; }
+        .sub-info-prod {
+            font-size: 0.78125rem !important;
+            display: flex !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            gap: 4px 6px !important;
+            margin-top: 3px !important;
+        }
+        .sub-info-prod .badge {
+            font-size: 0.78125rem !important;
+            padding: 2px 6px !important;
+            width: auto !important;
+            height: auto !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            white-space: nowrap !important;
+        }
         .prod-codigo { font-size: 0.78125rem !important; padding: 1.5px 5px !important; border-radius: 4px !important; }
         .prod-precio { font-size: 0.875rem !important; }
         .prod-precio-cliente { font-size: 0.875rem !important; }
@@ -596,15 +611,15 @@
                             </div>
                             <div>
                                 <div class="prod-nombre text-uppercase">{{ $producto->nombre }}</div>
-                                <div class="text-muted small sub-info-prod">
+                                <div class="text-muted small sub-info-prod d-flex flex-wrap align-items-center gap-1.5 mt-1">
                                     @if($producto->categoria)
-                                        <span class="badge bg-light text-secondary border me-1">{{ $producto->categoria->nombre }}</span>
+                                        <span class="badge bg-light text-secondary border">{{ $producto->categoria->nombre }}</span>
                                     @endif
                                     @if($producto->unidad)
-                                        <span><i class="bi bi-rulers me-1"></i>{{ $producto->unidad->nombre }}</span>
+                                        <span class="d-inline-flex align-items-center text-nowrap"><i class="bi bi-rulers me-1"></i>{{ $producto->unidad->nombre }}</span>
                                     @endif
                                     @if($producto->unidadSecundaria)
-                                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle ms-1" title="Venta dual: {{ $producto->unidadSecundaria->nombre }} con factor {{ number_format($producto->factor_conversion ?? 1, 0) }} {{ $producto->unidad->nombre ?? 'u.' }}">
+                                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle d-inline-flex align-items-center text-nowrap" style="width: auto; height: auto;" title="Venta dual: {{ $producto->unidadSecundaria->nombre }} con factor {{ number_format($producto->factor_conversion ?? 1, 0) }} {{ $producto->unidad->nombre ?? 'u.' }}">
                                             <i class="bi bi-boxes me-1"></i>{{ $producto->unidadSecundaria->nombre }} (x{{ number_format($producto->factor_conversion ?? 1, 0) }})
                                         </span>
                                     @endif
@@ -1799,15 +1814,15 @@ document.addEventListener('DOMContentLoaded', function() {
             if (subInfo) {
                 let htmlBadges = '';
                 if (p.categoria_nombre) {
-                    htmlBadges += `<span class="badge bg-light text-secondary border me-1">${escapeHtml(p.categoria_nombre)}</span>`;
+                    htmlBadges += `<span class="badge bg-light text-secondary border">${escapeHtml(p.categoria_nombre)}</span>`;
                 }
                 if (p.unidad_nombre) {
-                    htmlBadges += `<span><i class="bi bi-rulers me-1"></i>${escapeHtml(p.unidad_nombre)}</span>`;
+                    htmlBadges += `<span class="d-inline-flex align-items-center text-nowrap"><i class="bi bi-rulers me-1"></i>${escapeHtml(p.unidad_nombre)}</span>`;
                 }
                 if (p.id_unidad_secundaria && p.unidad_secundaria_nombre) {
                     const factor = formatEntero(p.factor_conversion);
                     htmlBadges += `
-                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle ms-1" title="Venta dual: ${escapeHtml(p.unidad_secundaria_nombre)} con factor ${factor} ${escapeHtml(p.unidad_nombre || 'u.')}">
+                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle d-inline-flex align-items-center text-nowrap" style="width: auto; height: auto;" title="Venta dual: ${escapeHtml(p.unidad_secundaria_nombre)} con factor ${factor} ${escapeHtml(p.unidad_nombre || 'u.')}">
                             <i class="bi bi-boxes me-1"></i>${escapeHtml(p.unidad_secundaria_nombre)} (x${factor})
                         </span>`;
                 }
