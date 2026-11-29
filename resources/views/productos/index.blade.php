@@ -742,7 +742,7 @@
                                     data-id-marca="{{ $producto->id_marca }}"
                                     data-id-unidad="{{ $producto->id_unidad }}"
                                     data-id-unidad-sec="{{ $producto->id_unidad_secundaria }}"
-                                    data-factor-conversion="{{ $producto->factor_conversion ? number_format($producto->factor_conversion, 0, '', '') : '' }}"
+                                    data-factor-conversion="{{ $producto->factor_conversion ? rtrim(rtrim(number_format($producto->factor_conversion, 2, '.', ''), '0'), '.') : '' }}"
                                     data-precio-venta-sec="{{ $producto->precio_venta_secundario }}"
                                     data-precio-cliente-sec="{{ $producto->precio_cliente_secundario }}"
                                     data-stock-minimo="{{ $producto->stock_minimo }}"
@@ -928,19 +928,19 @@
                         <div id="cajaUnidadSecundariaNuevo" style="display: none;" class="pt-3 mt-2 border-top">
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label text-dark fw-bold small">Unidad Secundaria (Empaque / Paquete / Caja)</label>
+                                    <label class="form-label text-dark fw-bold small">Unidad Secundaria (Empaque / Paquete / Caja) *</label>
                                     <select name="id_unidad_secundaria" class="form-select">
                                         <option value="">Seleccionar unidad (Caja, Paquete, Rollo...)</option>
                                         @foreach($unidades as $unidad)
                                             <option value="{{ $unidad->id }}">{{ $unidad->nombre }}</option>
                                         @endforeach
                                     </select>
-                                    <small class="text-muted" style="font-size: 0.78125rem;">Ej. Paquete, Caja, Rollo.</small>
+                                    <small class="text-muted" style="font-size: 0.78125rem;">Obligatorio al habilitar segunda medida (Ej. Caja, Paquete).</small>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label text-dark fw-bold small">Contenido (Unidades Base por Empaque)</label>
                                     <div class="input-group">
-                                        <input type="number" name="factor_conversion" step="1" min="1" class="form-control fw-bold" placeholder="Ej. 50">
+                                        <input type="number" name="factor_conversion" step="any" min="0.01" class="form-control fw-bold" placeholder="Ej. 50">
                                         <span class="input-group-text bg-white small text-muted">unidades</span>
                                     </div>
                                     <small class="text-muted" style="font-size: 0.78125rem;">¿Cuántas piezas/unidades base contiene 1 empaque?</small>
@@ -1065,8 +1065,8 @@
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label text-muted small fw-bold">Unidad de Medida (Principal)</label>
-                            <select name="id_unidad" id="editUnidad" class="form-select">
+                            <label class="form-label text-muted small fw-bold">Unidad de Medida (Principal) *</label>
+                            <select name="id_unidad" id="editUnidad" class="form-select" required>
                                 <option value="">Seleccionar...</option>
                                 @foreach($unidades as $unidad)
                                     <option value="{{ $unidad->id }}">{{ $unidad->nombre }}</option>
@@ -1096,19 +1096,19 @@
                         <div id="cajaUnidadSecundariaEdit" style="display: none;" class="pt-3 mt-2 border-top">
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label text-dark fw-bold small">Unidad Secundaria (Empaque / Paquete / Caja)</label>
+                                    <label class="form-label text-dark fw-bold small">Unidad Secundaria (Empaque / Paquete / Caja) *</label>
                                     <select name="id_unidad_secundaria" id="editUnidadSec" class="form-select">
                                         <option value="">Seleccionar unidad (Caja, Paquete, Rollo...)</option>
                                         @foreach($unidades as $unidad)
                                             <option value="{{ $unidad->id }}">{{ $unidad->nombre }}</option>
                                         @endforeach
                                     </select>
-                                    <small class="text-muted" style="font-size: 0.78125rem;">Ej. Paquete, Caja, Rollo.</small>
+                                    <small class="text-muted" style="font-size: 0.78125rem;">Obligatorio al habilitar segunda medida (Ej. Caja, Paquete).</small>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label text-dark fw-bold small">Contenido (Unidades Base por Empaque)</label>
                                     <div class="input-group">
-                                        <input type="number" name="factor_conversion" id="editFactorConversion" step="1" min="1" class="form-control fw-bold" placeholder="Ej. 50">
+                                        <input type="number" name="factor_conversion" id="editFactorConversion" step="any" min="0.01" class="form-control fw-bold" placeholder="Ej. 50">
                                         <span class="input-group-text bg-white small text-muted">unidades</span>
                                     </div>
                                     <small class="text-muted" style="font-size: 0.78125rem;">¿Cuántas piezas/unidades base contiene 1 empaque?</small>
@@ -1627,10 +1627,15 @@
 window.toggleSeccionUnidadSecundaria = function(checkbox, targetId) {
     const contenedor = document.getElementById(targetId);
     if (!contenedor) return;
+    const selectSec = contenedor.querySelector('select[name="id_unidad_secundaria"]');
+    const inputFactor = contenedor.querySelector('input[name="factor_conversion"]');
     if (checkbox.checked) {
         contenedor.style.display = 'block';
+        if (selectSec) selectSec.required = true;
+        if (inputFactor && !inputFactor.value) inputFactor.value = '1';
     } else {
         contenedor.style.display = 'none';
+        if (selectSec) selectSec.required = false;
         // Limpiar campos si se apaga el switch
         contenedor.querySelectorAll('input, select').forEach(el => {
             el.value = '';
@@ -1677,22 +1682,22 @@ document.addEventListener('DOMContentLoaded', function() {
             const factorConv = parseFloat(btnEdit.dataset.factorConversion) || 1;
             const pVentaSec = btnEdit.dataset.precioVentaSec;
             const pClienteSec = btnEdit.dataset.precioClienteSec;
-            const tieneSec = !!(idSec && idSec !== '' && idSec !== 'null' && (
-                (pVentaSec && parseFloat(pVentaSec) > 0) ||
-                (pClienteSec && parseFloat(pClienteSec) > 0) ||
-                (factorConv > 1)
-            ));
+            const tieneSec = !!(idSec && idSec !== '' && idSec !== 'null');
 
             const checkSec = document.getElementById('checkHabilitarSecEdit');
             const cajaSec = document.getElementById('cajaUnidadSecundariaEdit');
+            const selectUnidadSec = document.getElementById('editUnidadSec');
 
             if (checkSec && cajaSec) {
                 checkSec.checked = tieneSec;
                 cajaSec.style.display = tieneSec ? 'block' : 'none';
-                document.getElementById('editUnidadSec').value = idSec || '';
-                document.getElementById('editFactorConversion').value = btnEdit.dataset.factorConversion || '1';
-                document.getElementById('editPrecioVentaSec').value = (pVentaSec && parseFloat(pVentaSec) > 0) ? pVentaSec : '';
-                document.getElementById('editPrecioClienteSec').value = (pClienteSec && parseFloat(pClienteSec) > 0) ? pClienteSec : '';
+                if (selectUnidadSec) {
+                    selectUnidadSec.required = tieneSec;
+                    selectUnidadSec.value = tieneSec ? idSec : '';
+                }
+                document.getElementById('editFactorConversion').value = tieneSec ? (btnEdit.dataset.factorConversion || '1') : '';
+                document.getElementById('editPrecioVentaSec').value = (tieneSec && pVentaSec && parseFloat(pVentaSec) > 0) ? pVentaSec : '';
+                document.getElementById('editPrecioClienteSec').value = (tieneSec && pClienteSec && parseFloat(pClienteSec) > 0) ? pClienteSec : '';
             }
 
             if (modalEditar) modalEditar.show();
@@ -1931,9 +1936,9 @@ document.addEventListener('DOMContentLoaded', function() {
             btnEdit.dataset.idMarca = p.id_marca || '';
             btnEdit.dataset.idUnidad = p.id_unidad || '';
             btnEdit.dataset.idUnidadSec = p.id_unidad_secundaria || '';
-            btnEdit.dataset.factorConversion = p.factor_conversion ? formatEntero(p.factor_conversion) : '1';
-            btnEdit.dataset.precioVentaSec = (p.precio_venta_secundario !== null) ? p.precio_venta_secundario : '';
-            btnEdit.dataset.precioClienteSec = (p.precio_cliente_secundario !== null) ? p.precio_cliente_secundario : '';
+            btnEdit.dataset.factorConversion = p.factor_conversion ? String(parseFloat(p.factor_conversion)) : '1';
+            btnEdit.dataset.precioVentaSec = (p.precio_venta_secundario !== null && p.precio_venta_secundario !== undefined) ? p.precio_venta_secundario : '';
+            btnEdit.dataset.precioClienteSec = (p.precio_cliente_secundario !== null && p.precio_cliente_secundario !== undefined) ? p.precio_cliente_secundario : '';
             btnEdit.dataset.stockMinimo = p.stock_minimo || '5';
         }
 

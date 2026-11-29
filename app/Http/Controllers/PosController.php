@@ -253,20 +253,8 @@ class PosController extends Controller
             }
         }
 
-        // 2. Validación de número de nota manual (solo permitido en Notas de Venta 'T')
+        // 2. Número de nota / talonario manual (solo permitido en Notas de Venta 'T'; se permite repetir el número entre distintos métodos de pago como Efectivo, QR o Por Pagar)
         $notaManual = ($tipoDoc === 'T') ? trim($request->input('numero_nota', '')) : '';
-        if ($notaManual !== '') {
-            $notaExistente = Venta::where(function($q) use ($notaManual) {
-                    $q->where('numero_nota', $notaManual)
-                      ->orWhere('numero_completo', $notaManual);
-                })
-                ->where('estado', '!=', 'Anulada')
-                ->first();
-            if ($notaExistente) {
-                if ($busyKey) Cache::forget($busyKey);
-                return back()->withInput()->with('error', "El número de talonario '{$notaManual}' ya está registrado en otra venta activa (#{$notaExistente->id}). Verifica el correlativo o déjalo vacío.");
-            }
-        }
 
         DB::beginTransaction();
 

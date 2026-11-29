@@ -85,15 +85,12 @@ class ProductoController extends Controller
             'precio_cliente_secundario' => 'nullable|numeric|min:0',
         ]);
 
-        if ($request->filled('id_unidad_secundaria')) {
-            $pvsCheck = floatval($request->input('precio_venta_secundario', 0));
-            $pcsCheck = floatval($request->input('precio_cliente_secundario', 0));
-            if ($pvsCheck <= 0 && $pcsCheck <= 0) {
-                return back()->withInput()->with('error', 'Si habilitas unidad secundaria/empaque, debes ingresar un precio de venta secundario mayor a 0.');
-            }
+        $productoTemp = new Producto();
+        if ($errorSec = $this->aplicarUnidadSecundaria($request, $productoTemp)) {
+            return back()->withInput()->with('error', $errorSec);
         }
 
-        DB::transaction(function () use ($request) {
+        DB::transaction(function () use ($request, $productoTemp) {
             $producto = new Producto();
             $producto->codigo = $request->codigo;
             $producto->nombre = $request->nombre;
@@ -105,30 +102,11 @@ class ProductoController extends Controller
             $producto->precio_venta = floatval($request->precio_venta);
             $producto->precio_cliente = ($request->filled('precio_cliente') && is_numeric($request->precio_cliente)) ? floatval($request->precio_cliente) : null;
 
-            // Unidad secundaria / empaque
-            if ($request->filled('id_unidad_secundaria')) {
-                $producto->id_unidad_secundaria = intval($request->id_unidad_secundaria);
-                $producto->factor_conversion = ($request->filled('factor_conversion') && is_numeric($request->factor_conversion) && floatval($request->factor_conversion) > 0)
-                    ? floatval($request->factor_conversion)
-                    : 1.00;
-
-                $pvs = ($request->filled('precio_venta_secundario') && is_numeric($request->precio_venta_secundario)) ? floatval($request->precio_venta_secundario) : null;
-                $pcs = ($request->filled('precio_cliente_secundario') && is_numeric($request->precio_cliente_secundario)) ? floatval($request->precio_cliente_secundario) : null;
-
-                if (($pvs === null || $pvs <= 0) && ($pcs !== null && $pcs > 0)) {
-                    $pvs = $pcs;
-                } elseif (($pcs === null || $pcs <= 0) && ($pvs !== null && $pvs > 0)) {
-                    $pcs = $pvs;
-                }
-
-                $producto->precio_venta_secundario = $pvs;
-                $producto->precio_cliente_secundario = $pcs;
-            } else {
-                $producto->id_unidad_secundaria = null;
-                $producto->factor_conversion = 1.00;
-                $producto->precio_venta_secundario = null;
-                $producto->precio_cliente_secundario = null;
-            }
+            // Unidad secundaria / empaque (validada previamente)
+            $producto->id_unidad_secundaria      = $productoTemp->id_unidad_secundaria;
+            $producto->factor_conversion         = $productoTemp->factor_conversion;
+            $producto->precio_venta_secundario   = $productoTemp->precio_venta_secundario;
+            $producto->precio_cliente_secundario = $productoTemp->precio_cliente_secundario;
 
             $stockIni = max(0, intval($request->stock_inicial ?? 0));
             $producto->stock = $stockIni;
@@ -180,22 +158,18 @@ class ProductoController extends Controller
             'precio_cliente_secundario' => 'nullable|numeric|min:0',
         ]);
 
-        if ($request->filled('id_unidad_secundaria')) {
-            $pvsCheck = floatval($request->input('precio_venta_secundario', 0));
-            $pcsCheck = floatval($request->input('precio_cliente_secundario', 0));
-            if ($pvsCheck <= 0 && $pcsCheck <= 0) {
-                if ($request->ajax() || $request->wantsJson()) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Si habilitas unidad secundaria/empaque, debes ingresar un precio de venta secundario mayor a 0.'
-                    ], 422);
-                }
-                return back()->withInput()->with('error', 'Si habilitas unidad secundaria/empaque, debes ingresar un precio de venta secundario mayor a 0.');
+        $producto = Producto::findOrFail($id);
+
+        if ($errorSec = $this->aplicarUnidadSecundaria($request, $producto)) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $errorSec
+                ], 422);
             }
+            return back()->withInput()->with('error', $errorSec);
         }
 
-        $producto = Producto::findOrFail($id);
-        
         $producto->codigo = $request->codigo;
         $producto->nombre = $request->nombre;
         $producto->descripcion = $request->descripcion;
@@ -205,32 +179,6 @@ class ProductoController extends Controller
         $producto->costo = $request->costo ?? 0;
         $producto->precio_venta = $request->precio_venta;
         $producto->precio_cliente = ($request->filled('precio_cliente') && is_numeric($request->precio_cliente)) ? floatval($request->precio_cliente) : null;
-        
-        // Unidad secundaria / empaque
-        if ($request->filled('id_unidad_secundaria')) {
-            $producto->id_unidad_secundaria = intval($request->id_unidad_secundaria);
-            $producto->factor_conversion = ($request->filled('factor_conversion') && is_numeric($request->factor_conversion) && floatval($request->factor_conversion) > 0)
-                ? floatval($request->factor_conversion)
-                : 1.00;
-
-            $pvs = ($request->filled('precio_venta_secundario') && is_numeric($request->precio_venta_secundario)) ? floatval($request->precio_venta_secundario) : null;
-            $pcs = ($request->filled('precio_cliente_secundario') && is_numeric($request->precio_cliente_secundario)) ? floatval($request->precio_cliente_secundario) : null;
-
-            if (($pvs === null || $pvs <= 0) && ($pcs !== null && $pcs > 0)) {
-                $pvs = $pcs;
-            } elseif (($pcs === null || $pcs <= 0) && ($pvs !== null && $pvs > 0)) {
-                $pcs = $pvs;
-            }
-
-            $producto->precio_venta_secundario = $pvs;
-            $producto->precio_cliente_secundario = $pcs;
-        } else {
-            $producto->id_unidad_secundaria = null;
-            $producto->factor_conversion = 1.00;
-            $producto->precio_venta_secundario = null;
-            $producto->precio_cliente_secundario = null;
-        }
-        
         $producto->stock_minimo = $request->stock_minimo ?? 0;
 
         $producto->save();
@@ -266,6 +214,47 @@ class ProductoController extends Controller
         }
 
         return back()->with('success', '¡Producto actualizado correctamente!');
+    }
+
+    /**
+     * Valida y asigna los campos de segunda unidad de medida / empaque sin borrar datos silenciosamente.
+     */
+    private function aplicarUnidadSecundaria(Request $request, Producto $producto): ?string
+    {
+        $pvs = ($request->filled('precio_venta_secundario') && is_numeric($request->precio_venta_secundario))
+            ? floatval($request->precio_venta_secundario) : null;
+        $pcs = ($request->filled('precio_cliente_secundario') && is_numeric($request->precio_cliente_secundario))
+            ? floatval($request->precio_cliente_secundario) : null;
+        $factor = ($request->filled('factor_conversion') && is_numeric($request->factor_conversion))
+            ? floatval($request->factor_conversion) : 1.00;
+
+        if ($request->filled('id_unidad_secundaria')) {
+            if (($pvs ?? 0) <= 0 && ($pcs ?? 0) <= 0) {
+                return 'Si habilitas unidad secundaria/empaque, debes ingresar un precio de venta secundario mayor a 0.';
+            }
+
+            if (($pvs === null || $pvs <= 0) && ($pcs !== null && $pcs > 0)) {
+                $pvs = $pcs;
+            } elseif (($pcs === null || $pcs <= 0) && ($pvs !== null && $pvs > 0)) {
+                $pcs = $pvs;
+            }
+
+            $producto->id_unidad_secundaria      = intval($request->id_unidad_secundaria);
+            $producto->factor_conversion         = $factor > 0 ? $factor : 1.00;
+            $producto->precio_venta_secundario   = $pvs;
+            $producto->precio_cliente_secundario = $pcs;
+            return null;
+        }
+
+        if (($pvs ?? 0) > 0 || ($pcs ?? 0) > 0 || $factor > 1) {
+            return 'Debes seleccionar la Unidad Secundaria (Caja, Paquete, Rollo, etc.) para guardar los precios de segunda medida.';
+        }
+
+        $producto->id_unidad_secundaria      = null;
+        $producto->factor_conversion         = 1.00;
+        $producto->precio_venta_secundario   = null;
+        $producto->precio_cliente_secundario = null;
+        return null;
     }
 
     // 4. Eliminar el producto (El Basurero)
