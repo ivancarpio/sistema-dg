@@ -217,20 +217,35 @@ class ProductoController extends Controller
     }
 
     /**
-     * Valida y asigna los campos de segunda unidad de medida / empaque sin borrar datos silenciosamente.
+     * Valida y asigna los campos de segunda unidad de medida sin borrar datos silenciosamente.
      */
     private function aplicarUnidadSecundaria(Request $request, Producto $producto): ?string
     {
+        $habilitada = $request->boolean('habilitar_unidad_secundaria');
         $pvs = ($request->filled('precio_venta_secundario') && is_numeric($request->precio_venta_secundario))
             ? floatval($request->precio_venta_secundario) : null;
         $pcs = ($request->filled('precio_cliente_secundario') && is_numeric($request->precio_cliente_secundario))
             ? floatval($request->precio_cliente_secundario) : null;
-        $factor = ($request->filled('factor_conversion') && is_numeric($request->factor_conversion))
-            ? floatval($request->factor_conversion) : 1.00;
+        $tieneFactor = $request->filled('factor_conversion') && is_numeric($request->factor_conversion);
+        $factor = $tieneFactor ? floatval($request->factor_conversion) : 0.0;
 
-        if ($request->filled('id_unidad_secundaria')) {
+        $intentoActivar = $habilitada
+            || $request->filled('id_unidad_secundaria')
+            || ($pvs ?? 0) > 0
+            || ($pcs ?? 0) > 0
+            || ($tieneFactor && $factor > 0);
+
+        if ($intentoActivar) {
+            if (!$request->filled('id_unidad_secundaria')) {
+                return 'Debes seleccionar la Unidad Secundaria (Caja, Paquete, Rollo, etc.) para guardar la segunda medida.';
+            }
+
+            if (!$tieneFactor || $factor <= 0) {
+                return 'Debes ingresar el Contenido (unidades base por empaque) mayor a 0 para la Segunda Unidad de Medida.';
+            }
+
             if (($pvs ?? 0) <= 0 && ($pcs ?? 0) <= 0) {
-                return 'Si habilitas unidad secundaria/empaque, debes ingresar un precio de venta secundario mayor a 0.';
+                return 'Debes ingresar al menos un Precio por Empaque (Precio Venta o Precio Cliente) mayor a 0.';
             }
 
             if (($pvs === null || $pvs <= 0) && ($pcs !== null && $pcs > 0)) {
@@ -240,14 +255,10 @@ class ProductoController extends Controller
             }
 
             $producto->id_unidad_secundaria      = intval($request->id_unidad_secundaria);
-            $producto->factor_conversion         = $factor > 0 ? $factor : 1.00;
+            $producto->factor_conversion         = $factor;
             $producto->precio_venta_secundario   = $pvs;
             $producto->precio_cliente_secundario = $pcs;
             return null;
-        }
-
-        if (($pvs ?? 0) > 0 || ($pcs ?? 0) > 0 || $factor > 1) {
-            return 'Debes seleccionar la Unidad Secundaria (Caja, Paquete, Rollo, etc.) para guardar los precios de segunda medida.';
         }
 
         $producto->id_unidad_secundaria      = null;

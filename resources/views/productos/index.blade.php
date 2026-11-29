@@ -829,7 +829,7 @@
     <!-- MODAL: NUEVO PRODUCTO (Con código estándar automático) -->
     <div class="modal fade" id="modalNuevoProducto" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-            <form action="/productos" method="POST" class="modal-content">
+            <form id="formNuevoProducto" action="/productos" method="POST" class="modal-content">
                 @csrf
                 <div class="modal-header">
                     <h5 class="modal-title"><i class="bi bi-box-seam me-2"></i>Registrar Nuevo Producto</h5>
@@ -922,7 +922,7 @@
                         </div>
                     </div>
 
-                    <!-- SECCIÓN: UNIDAD SECUNDARIA / EMPAQUE / VENTA POR MAYOR (OPCIONAL) -->
+                    <!-- SECCIÓN: SEGUNDA UNIDAD DE MEDIDA (OPCIONAL) -->
                     <div class="card border border-primary-subtle bg-light bg-opacity-50 rounded-3 mb-3 p-3 shadow-none">
                         <div class="d-flex align-items-center justify-content-between">
                             <div class="d-flex align-items-center">
@@ -930,13 +930,14 @@
                                     <i class="bi bi-boxes fs-5"></i>
                                 </div>
                                 <div>
-                                    <span class="fw-bold text-dark" style="font-size: 0.92rem;">Segunda Unidad de Medida / Venta por Mayor</span>
+                                    <span class="fw-bold text-dark" style="font-size: 0.92rem;">Segunda Unidad de Medida</span>
                                     <span class="badge bg-light text-secondary border ms-1" style="font-size: 0.78125rem;">Opcional</span>
                                     <div class="text-muted" style="font-size: 0.78125rem;">Para productos con 2 formas de venta (ej. Pieza y Caja, Pieza y Paquete, etc.)</div>
                                 </div>
                             </div>
                             <div class="form-check form-switch m-0">
-                                <input class="form-check-input" type="checkbox" id="checkHabilitarUnidadSecundaria" onchange="toggleSeccionUnidadSecundaria(this, 'cajaUnidadSecundariaNuevo')" style="cursor: pointer; width: 2.2rem; height: 1.2rem;">
+                                <input type="hidden" name="habilitar_unidad_secundaria" id="inputHabilitarSecNuevo" value="0">
+                                <input class="form-check-input" type="checkbox" id="checkHabilitarUnidadSecundaria" onchange="toggleSeccionUnidadSecundaria(this, 'cajaUnidadSecundariaNuevo', 'inputHabilitarSecNuevo')" style="cursor: pointer; width: 2.2rem; height: 1.2rem;">
                             </div>
                         </div>
 
@@ -953,7 +954,7 @@
                                     <small class="text-muted" style="font-size: 0.78125rem;">Obligatorio al habilitar segunda medida (Ej. Caja, Paquete).</small>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label text-dark fw-bold small">Contenido (Unidades Base por Empaque)</label>
+                                    <label class="form-label text-dark fw-bold small">Contenido (Unidades Base por Empaque) *</label>
                                     <div class="input-group">
                                         <input type="number" name="factor_conversion" step="any" min="0.01" class="form-control fw-bold" placeholder="Ej. 50">
                                         <span class="input-group-text bg-white small text-muted">unidades</span>
@@ -961,7 +962,7 @@
                                     <small class="text-muted" style="font-size: 0.78125rem;">¿Cuántas piezas/unidades base contiene 1 empaque?</small>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label text-dark fw-bold small">Precio Venta por Empaque ({{ $monedaSimbolo }})</label>
+                                    <label class="form-label text-dark fw-bold small">Precio Venta por Empaque ({{ $monedaSimbolo }}) *</label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-light fw-bold text-success">{{ $monedaSimbolo }}</span>
                                         <input type="number" name="precio_venta_secundario" step="0.01" min="0" class="form-control fw-bold text-success fs-5" placeholder="0.00">
@@ -1090,7 +1091,7 @@
                         </div>
                     </div>
                     
-                    <!-- SECCIÓN: UNIDAD SECUNDARIA / EMPAQUE / VENTA POR MAYOR (OPCIONAL) -->
+                    <!-- SECCIÓN: SEGUNDA UNIDAD DE MEDIDA (OPCIONAL) -->
                     <div class="card border border-primary-subtle bg-light bg-opacity-50 rounded-3 mb-3 p-3 shadow-none">
                         <div class="d-flex align-items-center justify-content-between">
                             <div class="d-flex align-items-center">
@@ -1098,13 +1099,14 @@
                                     <i class="bi bi-boxes fs-5"></i>
                                 </div>
                                 <div>
-                                    <span class="fw-bold text-dark" style="font-size: 0.92rem;">Segunda Unidad de Medida / Venta por Mayor</span>
+                                    <span class="fw-bold text-dark" style="font-size: 0.92rem;">Segunda Unidad de Medida</span>
                                     <span class="badge bg-light text-secondary border ms-1" style="font-size: 0.78125rem;">Opcional</span>
                                     <div class="text-muted" style="font-size: 0.78125rem;">Para productos con 2 formas de venta (ej. Pieza y Caja, Pieza y Paquete, etc.)</div>
                                 </div>
                             </div>
                             <div class="form-check form-switch m-0">
-                                <input class="form-check-input" type="checkbox" id="checkHabilitarSecEdit" onchange="toggleSeccionUnidadSecundaria(this, 'cajaUnidadSecundariaEdit')" style="cursor: pointer; width: 2.2rem; height: 1.2rem;">
+                                <input type="hidden" name="habilitar_unidad_secundaria" id="inputHabilitarSecEdit" value="0">
+                                <input class="form-check-input" type="checkbox" id="checkHabilitarSecEdit" onchange="toggleSeccionUnidadSecundaria(this, 'cajaUnidadSecundariaEdit', 'inputHabilitarSecEdit')" style="cursor: pointer; width: 2.2rem; height: 1.2rem;">
                             </div>
                         </div>
 
@@ -1121,7 +1123,7 @@
                                     <small class="text-muted" style="font-size: 0.78125rem;">Obligatorio al habilitar segunda medida (Ej. Caja, Paquete).</small>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label text-dark fw-bold small">Contenido (Unidades Base por Empaque)</label>
+                                    <label class="form-label text-dark fw-bold small">Contenido (Unidades Base por Empaque) *</label>
                                     <div class="input-group">
                                         <input type="number" name="factor_conversion" id="editFactorConversion" step="any" min="0.01" class="form-control fw-bold" placeholder="Ej. 50">
                                         <span class="input-group-text bg-white small text-muted">unidades</span>
@@ -1129,7 +1131,7 @@
                                     <small class="text-muted" style="font-size: 0.78125rem;">¿Cuántas piezas/unidades base contiene 1 empaque?</small>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label text-dark fw-bold small">Precio Venta por Empaque ({{ $monedaSimbolo }})</label>
+                                    <label class="form-label text-dark fw-bold small">Precio Venta por Empaque ({{ $monedaSimbolo }}) *</label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-light fw-bold text-success">{{ $monedaSimbolo }}</span>
                                         <input type="number" name="precio_venta_secundario" id="editPrecioVentaSec" step="0.01" min="0" class="form-control fw-bold text-success fs-5" placeholder="0.00">
@@ -1639,23 +1641,81 @@
 <!-- JAVASCRIPT DEL CATÁLOGO DE PRODUCTOS (ULTRA-RÁPIDO) -->
 <!-- ============================================== -->
 <script>
-window.toggleSeccionUnidadSecundaria = function(checkbox, targetId) {
+window.toggleSeccionUnidadSecundaria = function(checkbox, targetId, hiddenInputId) {
     const contenedor = document.getElementById(targetId);
     if (!contenedor) return;
     const selectSec = contenedor.querySelector('select[name="id_unidad_secundaria"]');
     const inputFactor = contenedor.querySelector('input[name="factor_conversion"]');
+    const hiddenFlag = hiddenInputId ? document.getElementById(hiddenInputId) : null;
+    if (hiddenFlag) hiddenFlag.value = checkbox.checked ? '1' : '0';
+
     if (checkbox.checked) {
         contenedor.style.display = 'block';
         if (selectSec) selectSec.required = true;
-        if (inputFactor && !inputFactor.value) inputFactor.value = '1';
+        if (inputFactor) inputFactor.required = true;
     } else {
         contenedor.style.display = 'none';
         if (selectSec) selectSec.required = false;
-        // Limpiar campos si se apaga el switch
+        if (inputFactor) inputFactor.required = false;
+        // Limpiar campos y estados de error si se apaga el switch
         contenedor.querySelectorAll('input, select').forEach(el => {
             el.value = '';
+            el.classList.remove('is-invalid');
         });
     }
+};
+
+window.validarSegundaUnidadFormulario = function(form, checkboxId, cajaId) {
+    if (!form) return true;
+    const checkbox = document.getElementById(checkboxId);
+    const caja = document.getElementById(cajaId);
+    if (!caja) return true;
+
+    const selectSec = caja.querySelector('select[name="id_unidad_secundaria"]');
+    const inputFactor = caja.querySelector('input[name="factor_conversion"]');
+    const inputPVSec = caja.querySelector('input[name="precio_venta_secundario"]');
+    const inputPCSec = caja.querySelector('input[name="precio_cliente_secundario"]');
+
+    [selectSec, inputFactor, inputPVSec, inputPCSec].forEach(el => el && el.classList.remove('is-invalid'));
+
+    const factorVal = parseFloat(inputFactor?.value || '');
+    const pvsVal = parseFloat(inputPVSec?.value || '');
+    const pcsVal = parseFloat(inputPCSec?.value || '');
+    const tieneAlgunDato = !!(
+        (selectSec && selectSec.value) ||
+        (!isNaN(factorVal) && factorVal > 0) ||
+        (!isNaN(pvsVal) && pvsVal > 0) ||
+        (!isNaN(pcsVal) && pcsVal > 0)
+    );
+
+    if (!((checkbox && checkbox.checked) || tieneAlgunDato)) {
+        return true;
+    }
+
+    const notificarError = (el, msg) => {
+        if (el) {
+            el.classList.add('is-invalid');
+            el.focus();
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (typeof window.mostrarAlertaFlotante === 'function') {
+            window.mostrarAlertaFlotante(msg, 'warning', 5500);
+        } else {
+            alert(msg);
+        }
+        return false;
+    };
+
+    if (!selectSec || !selectSec.value) {
+        return notificarError(selectSec, 'Debes seleccionar la Unidad Secundaria (Caja, Paquete, Rollo, etc.).');
+    }
+    if (!inputFactor || isNaN(factorVal) || factorVal <= 0) {
+        return notificarError(inputFactor, 'Debes ingresar el Contenido (unidades base por empaque) mayor a 0.');
+    }
+    if ((isNaN(pvsVal) || pvsVal <= 0) && (isNaN(pcsVal) || pcsVal <= 0)) {
+        return notificarError(inputPVSec, 'Debes ingresar al menos un Precio por Empaque (Precio Venta o Precio Cliente) mayor a 0.');
+    }
+    return true;
 };
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -1702,15 +1762,22 @@ document.addEventListener('DOMContentLoaded', function() {
             const checkSec = document.getElementById('checkHabilitarSecEdit');
             const cajaSec = document.getElementById('cajaUnidadSecundariaEdit');
             const selectUnidadSec = document.getElementById('editUnidadSec');
+            const inputFactorEdit = document.getElementById('editFactorConversion');
+            const hiddenFlagEdit = document.getElementById('inputHabilitarSecEdit');
 
             if (checkSec && cajaSec) {
                 checkSec.checked = tieneSec;
+                if (hiddenFlagEdit) hiddenFlagEdit.value = tieneSec ? '1' : '0';
                 cajaSec.style.display = tieneSec ? 'block' : 'none';
+                cajaSec.querySelectorAll('input, select').forEach(el => el.classList.remove('is-invalid'));
                 if (selectUnidadSec) {
                     selectUnidadSec.required = tieneSec;
                     selectUnidadSec.value = tieneSec ? idSec : '';
                 }
-                document.getElementById('editFactorConversion').value = tieneSec ? (btnEdit.dataset.factorConversion || '1') : '';
+                if (inputFactorEdit) {
+                    inputFactorEdit.required = tieneSec;
+                    inputFactorEdit.value = tieneSec ? (btnEdit.dataset.factorConversion || '') : '';
+                }
                 document.getElementById('editPrecioVentaSec').value = (tieneSec && pVentaSec && parseFloat(pVentaSec) > 0) ? pVentaSec : '';
                 document.getElementById('editPrecioClienteSec').value = (tieneSec && pClienteSec && parseFloat(pClienteSec) > 0) ? pClienteSec : '';
             }
@@ -2023,10 +2090,24 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    // Validación estricta de Segunda Unidad al crear Nuevo Producto
+    const formNuevo = document.getElementById('formNuevoProducto');
+    if (formNuevo) {
+        formNuevo.addEventListener('submit', function(e) {
+            if (!window.validarSegundaUnidadFormulario(formNuevo, 'checkHabilitarUnidadSecundaria', 'cajaUnidadSecundariaNuevo')) {
+                e.preventDefault();
+            }
+        });
+    }
+
     // Interceptar guardado de edición vía AJAX (0 recargas, ultra-rápido)
     if (formEditar) {
         formEditar.addEventListener('submit', async function(e) {
             e.preventDefault();
+
+            if (!window.validarSegundaUnidadFormulario(formEditar, 'checkHabilitarSecEdit', 'cajaUnidadSecundariaEdit')) {
+                return;
+            }
 
             const btnSubmit = formEditar.querySelector('button[type="submit"]');
             const originalText = btnSubmit ? btnSubmit.innerHTML : 'Actualizar Producto';
