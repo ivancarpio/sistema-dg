@@ -259,18 +259,8 @@ class PosController extends Controller
         DB::beginTransaction();
 
         try {
-            // 1. Obtener sesión activa de arqueo de caja con bloqueo (o abrir una automática si no existía)
+            // 1. Obtener sesión activa de Gaveta de Efectivo solo si el usuario la abrió manualmente (no abrir automática)
             $arqueoActivo = ArqueoCaja::sesionActivaLocked();
-            if (!$arqueoActivo) {
-                $arqueoActivo = ArqueoCaja::create([
-                    'id_usuario'     => $idUsuario,
-                    'fecha_apertura' => now(),
-                    'monto_inicial'  => 0.00,
-                    'estado'         => 'abierto',
-                    'observaciones'  => 'Sesión iniciada automáticamente desde POS',
-                ]);
-                $arqueoActivo = ArqueoCaja::whereKey($arqueoActivo->id)->lockForUpdate()->first();
-            }
 
             // Bloqueo y validación de venta rehecha antes de operar pagos/stock
             $ventaOrigen = null;
@@ -520,23 +510,16 @@ class PosController extends Controller
                     // ESCENARIO B: El total SUBIÓ (el cliente paga la diferencia hoy)
                     $metodoDif = $request->input('metodo_diferencia', $metodoPago);
                     $sim = Configuracion::monedaSimbolo();
-                    PagoVenta::create([
-                        'id_venta'       => $venta->id,
-                        'arqueo_caja_id' => $arqueoActivo->id,
-                        'id_cliente'     => $idCliente,
-                        'id_usuario'     => $idUsuario,
-                        'monto'          => $diferencia,
-                        'metodo_pago'    => $metodoDif,
-                        'referencia'     => $request->input('referencia_diferencia', null),
-                        'observacion'    => "Diferencia por venta rehecha #{$ventaOrigen->numero_nota} (+{$sim} " . number_format($diferencia, 2) . ")",
-                        'fecha'          => now(),
-                    ]);
-
-                    if ($metodoDif === 'QR') {
-                        $arqueoActivo->increment('total_qr_sistema', $diferencia);
-                    } else {
-                        $arqueoActivo->increment('total_efectivo_sistema', $diferencia);
-                    }
+                    $this->registrarPagoPos(
+                        $venta->id,
+                        $arqueoActivo,
+                        $idCliente,
+                        $idUsuario,
+                        $diferencia,
+                        $metodoDif,
+                        "Diferencia por venta rehecha #{$ventaOrigen->numero_nota} (+{$sim} " . number_format($diferencia, 2) . ")",
+                        $request->input('referencia_diferencia', null)
+                    );
 
                     $mensajeDiferencia = " | Se cobró la diferencia de +{$sim} " . number_format($diferencia, 2) . " mediante " . $metodoDif;
 
@@ -547,6 +530,9 @@ class PosController extends Controller
                     $sim = Configuracion::monedaSimbolo();
 
                     if ($resolucion === 'devolucion_efectivo') {
+                        if (!$arqueoActivo) {
+                            throw new \RuntimeException('No hay una sesión abierta en Gaveta de Efectivo para registrar devolución física. Abre turno en Gaveta o elige acreditar Saldo a Favor.');
+                        }
                         if ($arqueoActivo->efectivo_esperado < $sobrante) {
                             throw new \RuntimeException("Efectivo insuficiente en Gaveta para devolver {$sim} " . number_format($sobrante, 2) . " (Disponible: {$sim} " . number_format($arqueoActivo->efectivo_esperado, 2) . ").");
                         }
@@ -579,39 +565,25 @@ class PosController extends Controller
             } else {
                 // Venta normal directa o venta rehecha de una no pagada
                 if ($metodoPago === 'Efectivo' || $metodoPago === 'QR') {
-                    PagoVenta::create([
-                        'id_venta'       => $venta->id,
-                        'arqueo_caja_id' => $arqueoActivo->id,
-                        'id_cliente'     => $idCliente,
-                        'id_usuario'     => Auth::id() ?? 1,
-                        'monto'          => $montoPagado,
-                        'metodo_pago'    => $metodoPago,
-                        'observacion'    => 'Cobro POS Nota #' . $numeroFinal,
-                        'fecha'          => now(),
-                    ]);
-
-                    if ($metodoPago === 'QR') {
-                        $arqueoActivo->increment('total_qr_sistema', $montoPagado);
-                    } else {
-                        $arqueoActivo->increment('total_efectivo_sistema', $montoPagado);
-                    }
+                    $this->registrarPagoPos(
+                        $venta->id,
+                        $arqueoActivo,
+                        $idCliente,
+                        Auth::id() ?? 1,
+                        $montoPagado,
+                        $metodoPago,
+                        'Cobro POS Nota #' . $numeroFinal
+                    );
                 } elseif ($metodoPago === 'Por Pagar' && $montoAdelanto > 0) {
-                    PagoVenta::create([
-                        'id_venta'       => $venta->id,
-                        'arqueo_caja_id' => $arqueoActivo->id,
-                        'id_cliente'     => $idCliente,
-                        'id_usuario'     => Auth::id() ?? 1,
-                        'monto'          => $montoAdelanto,
-                        'metodo_pago'    => $metodoAdelanto,
-                        'observacion'    => 'Adelanto en Nota #' . $numeroFinal,
-                        'fecha'          => now(),
-                    ]);
-
-                    if ($metodoAdelanto === 'QR') {
-                        $arqueoActivo->increment('total_qr_sistema', $montoAdelanto);
-                    } else {
-                        $arqueoActivo->increment('total_efectivo_sistema', $montoAdelanto);
-                    }
+                    $this->registrarPagoPos(
+                        $venta->id,
+                        $arqueoActivo,
+                        $idCliente,
+                        Auth::id() ?? 1,
+                        $montoAdelanto,
+                        $metodoAdelanto,
+                        'Adelanto en Nota #' . $numeroFinal
+                    );
                 }
             }
 
@@ -640,6 +612,40 @@ class PosController extends Controller
                 Cache::forget($busyKey);
             }
             return back()->withInput()->with('error', 'Error al procesar la venta: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Registra un PagoVenta desde el POS y, solo si hay turno abierto manualmente en Gaveta, actualiza su acumulado.
+     */
+    private function registrarPagoPos(
+        int $ventaId,
+        ?ArqueoCaja $arqueoActivo,
+        ?int $idCliente,
+        int $idUsuario,
+        float $monto,
+        string $metodoPago,
+        string $observacion,
+        ?string $referencia = null
+    ): void {
+        PagoVenta::create([
+            'id_venta'       => $ventaId,
+            'arqueo_caja_id' => $arqueoActivo?->id,
+            'id_cliente'     => $idCliente,
+            'id_usuario'     => $idUsuario,
+            'monto'          => $monto,
+            'metodo_pago'    => $metodoPago,
+            'referencia'     => $referencia,
+            'observacion'    => $observacion,
+            'fecha'          => now(),
+        ]);
+
+        if ($arqueoActivo) {
+            if ($metodoPago === 'QR') {
+                $arqueoActivo->increment('total_qr_sistema', $monto);
+            } else {
+                $arqueoActivo->increment('total_efectivo_sistema', $monto);
+            }
         }
     }
 }

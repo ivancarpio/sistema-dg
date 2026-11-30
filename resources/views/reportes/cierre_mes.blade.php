@@ -358,64 +358,6 @@
 @endif
 
 {{-- ===== TARJETAS DE MÉTRICAS Y PROGRESO ===== --}}
-{{-- ===== BALANCE FINANCIERO OFICIAL (ESTADO DE RESULTADOS) ===== --}}
-<div class="card mb-4 border-0 shadow-sm rounded-4 bg-white overflow-hidden">
-    <div class="card-header bg-white py-3 px-3 px-md-4 border-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <h6 class="fw-bold m-0 text-dark d-flex align-items-center">
-            <i class="bi bi-cash-coin me-2 text-primary fs-5"></i>
-            Estado de Resultados Financiero Oficial &bull; {{ \Carbon\Carbon::parse($mesSeleccionado . '-01')->translatedFormat('F Y') }}
-        </h6>
-        @if($cierreActual && $cierreActual->isCerrado())
-            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2.5 py-1 small fw-bold">
-                <i class="bi bi-lock-fill me-1"></i> Snapshot Financiero Congelado
-            </span>
-        @else
-            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2.5 py-1 small fw-bold">
-                <i class="bi bi-arrow-repeat me-1"></i> Calculado en Tiempo Real
-            </span>
-        @endif
-    </div>
-    <div class="card-body p-3 p-md-4 pt-1">
-        <div class="row g-2 g-md-3">
-            <div class="col-6 col-md">
-                <div class="p-3 rounded-3 bg-light border text-center h-100">
-                    <span class="text-muted small fw-bold text-uppercase d-block" style="font-size: 0.78125rem;">Ventas Facturadas</span>
-                    <strong class="text-dark fs-5 my-1 d-block">{{ $monedaSimbolo }} {{ number_format($ingresosVentas, 2) }}</strong>
-                    <span class="text-muted small">100% ingresos</span>
-                </div>
-            </div>
-            <div class="col-6 col-md">
-                <div class="p-3 rounded-3 bg-light border text-center h-100">
-                    <span class="text-muted small fw-bold text-uppercase d-block" style="font-size: 0.78125rem;">(-) Costo Mercadería (CMV)</span>
-                    <strong class="text-secondary fs-5 my-1 d-block">{{ $monedaSimbolo }} {{ number_format($costoVentas, 2) }}</strong>
-                    <span class="text-muted small">Costo catálogo</span>
-                </div>
-            </div>
-            <div class="col-6 col-md">
-                <div class="p-3 rounded-3 bg-light border text-center h-100">
-                    <span class="text-muted small fw-bold text-uppercase d-block" style="font-size: 0.78125rem;">(=) Utilidad Bruta</span>
-                    <strong class="text-primary fs-5 my-1 d-block">{{ $monedaSimbolo }} {{ number_format($utilidadBruta, 2) }}</strong>
-                    <span class="badge bg-info bg-opacity-10 text-info small">Margen comercial</span>
-                </div>
-            </div>
-            <div class="col-6 col-md">
-                <div class="p-3 rounded-3 bg-danger bg-opacity-10 border border-danger border-opacity-25 text-center h-100">
-                    <span class="text-danger small fw-bold text-uppercase d-block" style="font-size: 0.78125rem;">(-) Gastos Operativos</span>
-                    <strong class="text-danger fs-5 my-1 d-block">{{ $monedaSimbolo }} {{ number_format($gastosOperativos, 2) }}</strong>
-                    <span class="badge bg-danger text-white small">Egresos negocio</span>
-                </div>
-            </div>
-            <div class="col-12 col-md">
-                <div class="p-3 rounded-3 {{ $utilidadNeta >= 0 ? 'bg-success bg-opacity-10 border-success' : 'bg-danger bg-opacity-10 border-danger' }} border border-opacity-25 text-center h-100">
-                    <span class="{{ $utilidadNeta >= 0 ? 'text-success' : 'text-danger' }} small fw-bold text-uppercase d-block" style="font-size: 0.78125rem;">(=) UTILIDAD NETA</span>
-                    <strong class="{{ $utilidadNeta >= 0 ? 'text-success' : 'text-danger' }} fs-4 my-1 d-block">{{ $monedaSimbolo }} {{ number_format($utilidadNeta, 2) }}</strong>
-                    <span class="badge {{ $utilidadNeta >= 0 ? 'bg-success' : 'bg-danger' }} text-white small">Ganancia Líquida</span>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
         <div class="metric-cierre h-100">
@@ -496,7 +438,7 @@
                 <div class="input-group">
                     <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
                     <input type="text" id="buscadorProductos" class="form-control border-start-0 bg-light"
-                           placeholder="Escribe código o nombre del producto (ej: Codo, Tubo, Cable)...">
+                           placeholder="Escribe código, nombre o marca del producto (ej: Codo, Tubo, TIGRE)...">
                 </div>
             </div>
 
@@ -546,6 +488,7 @@
                     <tr>
                         <th style="width: 110px; text-align: center;">CÓDIGO</th>
                         <th>PRODUCTO</th>
+                        <th style="width: 140px; text-align: center;">MARCA</th>
                         <th style="width: 120px; text-align: center;" title="Stock anterior o inicial del período">
                             CANTIDAD ANTERIOR
                         </th>
@@ -567,6 +510,7 @@
                         data-id="{{ $item['id'] }}"
                         data-codigo="{{ strtolower($item['codigo']) }}"
                         data-nombre="{{ strtolower($item['nombre']) }}"
+                        data-marca="{{ strtolower($item['marca'] ?? '') }}"
                         data-estado="{{ $item['verificado'] ? 'ok' : 'pendiente' }}">
                         
                         {{-- CÓDIGO --}}
@@ -579,6 +523,15 @@
                         {{-- PRODUCTO --}}
                         <td class="fw-bold text-dark col-prod-cierre">
                             {{ $item['nombre'] }}
+                        </td>
+
+                        {{-- MARCA --}}
+                        <td class="text-center">
+                            @if(!empty($item['marca']) && $item['marca'] !== '—')
+                                <span class="badge bg-light text-dark border px-2 py-1 fw-bold">{{ $item['marca'] }}</span>
+                            @else
+                                <span class="text-muted small">—</span>
+                            @endif
                         </td>
 
                         {{-- CANTIDAD (Stock anterior / inicial) --}}
@@ -625,7 +578,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="text-center py-5 text-muted">
+                        <td colspan="7" class="text-center py-5 text-muted">
                             <i class="bi bi-inbox fs-1 d-block mb-2 opacity-25"></i>
                             <p class="fw-bold mb-1">No hay productos registrados en el inventario</p>
                         </td>
@@ -635,7 +588,7 @@
                 {{-- Fila de Totales --}}
                 <tfoot>
                     <tr style="background: #f8fafc; border-top: 2px solid #cbd5e1; font-weight: 800;">
-                        <td colspan="2" class="ps-4 text-dark text-uppercase" style="font-size:0.85rem;">
+                        <td colspan="3" class="ps-4 text-dark text-uppercase" style="font-size:0.85rem;">
                             Totales Consolidados del Período
                         </td>
                         <td class="text-center fs-6 text-secondary">
@@ -793,23 +746,9 @@
                             <span class="text-muted">Ventas consolidadas del mes:</span>
                             <strong class="text-primary">{{ number_format($totalVendidos, 0) }} unidades</strong>
                         </div>
-                        <div class="d-flex justify-content-between mb-2 small">
+                        <div class="d-flex justify-content-between small">
                             <span class="text-muted">Stock actual en tienda:</span>
                             <strong class="text-dark">{{ number_format($totalStockTienda, 0) }} unidades</strong>
-                        </div>
-                        <div class="border-top pt-2 mt-2">
-                            <div class="d-flex justify-content-between mb-1 small">
-                                <span class="text-muted">Ventas Facturadas:</span>
-                                <strong class="text-dark">{{ $monedaSimbolo }} {{ number_format($ingresosVentas, 2) }}</strong>
-                            </div>
-                            <div class="d-flex justify-content-between mb-1 small">
-                                <span class="text-muted">Gastos Operativos:</span>
-                                <strong class="text-danger">{{ $monedaSimbolo }} {{ number_format($gastosOperativos, 2) }}</strong>
-                            </div>
-                            <div class="d-flex justify-content-between small">
-                                <span class="text-muted fw-bold">Utilidad Neta Oficial:</span>
-                                <strong class="{{ $utilidadNeta >= 0 ? 'text-success' : 'text-danger' }}">{{ $monedaSimbolo }} {{ number_format($utilidadNeta, 2) }}</strong>
-                            </div>
                         </div>
                     </div>
 
@@ -888,10 +827,14 @@
 const MES_ACTUAL = "{{ $mesSeleccionado }}";
 const ES_MES_CERRADO = {{ ($cierreActual && $cierreActual->isCerrado()) ? 'true' : 'false' }};
 
-// 1. Alternar Check interactivo (AJAX instantáneo)
-function toggleCheck(idProducto) {
+// 1. Alternar Check interactivo (confirmación obligatoria al destiquear un producto ya OK)
+async function toggleCheck(idProducto) {
     if (ES_MES_CERRADO) {
-        alert('Este mes ya ha sido cerrado oficialmente y sus cifras están archivadas.\nSi necesitas realizar correcciones, un administrador debe reabrir el mes.');
+        if (typeof window.mostrarAlertaFlotante === 'function') {
+            window.mostrarAlertaFlotante('Este mes ya ha sido cerrado oficialmente. Si necesitas correcciones, un administrador debe reabrirlo.', 'warning', 4500);
+        } else {
+            alert('Este mes ya ha sido cerrado oficialmente y sus cifras están archivadas.\nSi necesitas realizar correcciones, un administrador debe reabrir el mes.');
+        }
         return;
     }
 
@@ -901,9 +844,33 @@ function toggleCheck(idProducto) {
 
     const icono = btn.querySelector('i');
     const label = btn.querySelector('.label-ok');
-
-    // Feedback optimista inmediato en la interfaz
     const eraOk = btn.classList.contains('is-ok');
+
+    if (eraOk) {
+        const nombreProd = fila.querySelector('.col-prod-cierre')?.textContent?.trim() || 'este producto';
+        const marcaTxt = fila.dataset.marca && fila.dataset.marca !== '—' ? fila.dataset.marca.toUpperCase() : '';
+        let confirmado = false;
+
+        if (typeof window.mostrarModalConfirmacion === 'function') {
+            confirmado = await window.mostrarModalConfirmacion({
+                title: '¿Destiquear producto verificado?',
+                html: `<p class="mb-2 text-dark">Este producto ya estaba marcado como <strong>OK</strong>. ¿Estás seguro de destiquearlo y regresarlo a <strong>Revisar</strong>?</p>
+                       <div class="p-2.5 rounded-3 bg-light border small text-dark">
+                           <strong>${nombreProd}</strong>${marcaTxt ? ` <span class="badge bg-white text-secondary border ms-1">${marcaTxt}</span>` : ''}
+                       </div>`,
+                icon: 'warning',
+                danger: true,
+                confirmText: 'Sí, destiquear OK',
+                cancelText: 'Mantener OK'
+            });
+        } else {
+            confirmado = confirm(`¿Estás seguro de destiquear el OK de "${nombreProd}"?`);
+        }
+
+        if (!confirmado) return;
+    }
+
+    // Feedback optimista inmediato en la interfaz tras validar
     if (eraOk) {
         btn.classList.remove('is-ok');
         btn.classList.add('is-pending');
@@ -944,7 +911,7 @@ function toggleCheck(idProducto) {
 }
 
 // 2. Marcar todos o desmarcar todos
-function marcarTodos(accion) {
+async function marcarTodos(accion) {
     if (ES_MES_CERRADO) {
         if (typeof window.mostrarAlertaFlotante === 'function') {
             window.mostrarAlertaFlotante('Este mes ya ha sido cerrado oficialmente y sus cifras están archivadas.', 'warning', 4000);
@@ -954,11 +921,23 @@ function marcarTodos(accion) {
         return;
     }
 
-    const confirmMsg = accion === 'marcar'
-        ? '¿Estás seguro de marcar TODOS los productos como OK?'
-        : '¿Estás seguro de desmarcar TODOS los productos?';
-
-    if (!confirm(confirmMsg)) return;
+    const esDesmarcar = accion !== 'marcar';
+    let confirmado = false;
+    if (typeof window.mostrarModalConfirmacion === 'function') {
+        confirmado = await window.mostrarModalConfirmacion({
+            title: esDesmarcar ? '¿Desmarcar TODOS los productos?' : '¿Marcar TODOS como OK?',
+            text: esDesmarcar
+                ? 'Esta acción quitará el check OK de todos los productos del mes actual. ¿Deseas continuar?'
+                : 'Se marcarán todos los productos del período como verificados (OK).',
+            icon: 'warning',
+            danger: esDesmarcar,
+            confirmText: esDesmarcar ? 'Sí, desmarcar todos' : 'Sí, marcar todos',
+            cancelText: 'Cancelar'
+        });
+    } else {
+        confirmado = confirm(esDesmarcar ? '¿Estás seguro de desmarcar TODOS los productos?' : '¿Estás seguro de marcar TODOS los productos como OK?');
+    }
+    if (!confirmado) return;
 
     const btnMarcar = document.getElementById('btnMarcarTodos');
     const btnDesmarcar = document.getElementById('btnDesmarcarTodos');
@@ -1095,8 +1074,9 @@ function filtrarTabla() {
     document.querySelectorAll('.fila-producto').forEach(fila => {
         const codigo = (fila.dataset.codigo || '').toLowerCase();
         const nombre = (fila.dataset.nombre || '').toLowerCase();
+        const marca = (fila.dataset.marca || '').toLowerCase();
         const estado = fila.dataset.estado || '';
-        const textoFila = `${codigo} ${nombre}`;
+        const textoFila = `${codigo} ${nombre} ${marca}`;
 
         const coincideTexto = palabras.length === 0 || palabras.every(p => textoFila.includes(p));
         const coincideEstado = (estadoFiltroActivo === 'todos') || (estado === estadoFiltroActivo);

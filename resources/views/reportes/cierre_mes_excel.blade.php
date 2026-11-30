@@ -1,18 +1,18 @@
 <table>
     {{-- FILA 1: Encabezado General --}}
     <tr>
-        <th colspan="6" style="background-color: #1E293B; color: #FFFFFF; font-size: 14pt; font-weight: bold; text-align: center; height: 35px;">
+        <th colspan="7" style="background-color: #1E293B; color: #FFFFFF; font-size: 14pt; font-weight: bold; text-align: center; height: 35px;">
             DISTRIBUIDORA GUADALUPE — REPORTE DE CIERRE DE MES (CUADRE DE STOCK)
         </th>
     </tr>
 
     {{-- FILA 2: Info del Período --}}
     <tr>
-        <td colspan="6" style="text-align: center; color: #64748B; font-size: 10pt; height: 22px;">
+        <td colspan="7" style="text-align: center; color: #64748B; font-size: 10pt; height: 22px;">
             Período: {{ $periodo_label ?? '' }} | Generado el: {{ now()->format('d/m/Y H:i') }} | Estado: Auditoría de Inventario Físico
         </td>
     </tr>
-    <tr><td colspan="6"></td></tr>
+    <tr><td colspan="7"></td></tr>
 
     {{-- FILA 4: Cabeceras de Columnas Profesionales --}}
     <tr>
@@ -21,6 +21,9 @@
         </th>
         <th style="background-color: #1E293B; color: #FFFFFF; font-weight: bold; text-align: left; border: 1px solid #334155;">
             PRODUCTO
+        </th>
+        <th style="background-color: #1E293B; color: #FFFFFF; font-weight: bold; text-align: center; border: 1px solid #334155;">
+            MARCA
         </th>
         <th style="background-color: #334155; color: #FFFFFF; font-weight: bold; text-align: center; border: 1px solid #334155;">
             STOCK INICIAL
@@ -57,6 +60,9 @@
             {{ $item['nombre'] }}
         </td>
         <td style="text-align: center; border: 1px solid #E2E8F0;">
+            {{ $item['marca'] ?? '—' }}
+        </td>
+        <td style="text-align: center; border: 1px solid #E2E8F0;">
             {{ number_format($item['cantidad_anterior'] ?? 0, 0) }}
         </td>
         <td style="text-align: center; border: 1px solid #E2E8F0;">
@@ -73,7 +79,7 @@
 
     {{-- FILA DE TOTALES --}}
     <tr style="background-color: #E2E8F0; font-weight: bold; height: 26px;">
-        <td colspan="2" style="text-align: right; border: 1px solid #CBD5E1;">
+        <td colspan="3" style="text-align: right; border: 1px solid #CBD5E1;">
             <strong>TOTALES ({{ count($items) }} PRODUCTOS):</strong>
         </td>
         <td style="text-align: center; border: 1px solid #CBD5E1;">
