@@ -64,30 +64,99 @@
         color: #334155 !important;
     }
 
-    /* Botones de acción en tabla de ventas: compactos, nítidos y sin saltos de línea */
+    /* Botones de acción en tabla de ventas: compactos, nítidos y alineados sin romper el ancho */
+    .ventas-acciones-wrap {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+        min-width: 112px;
+    }
+    .ventas-acciones-row {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 4px;
+        flex-wrap: nowrap;
+    }
     .btn-venta-accion {
-        height: 32px !important;
+        height: 30px !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
-        gap: 5px;
-        padding: 0 11px !important;
-        font-size: 0.8125rem !important;
+        gap: 4px;
+        padding: 0 8px !important;
+        font-size: 0.78125rem !important;
         font-weight: 700 !important;
-        border-radius: 8px !important;
+        border-radius: 7px !important;
         white-space: nowrap !important;
         flex-shrink: 0 !important;
         line-height: 1 !important;
     }
+    .btn-venta-cobrar {
+        width: 100% !important;
+        height: 28px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 5px;
+        padding: 0 8px !important;
+        font-size: 0.78125rem !important;
+        font-weight: 700 !important;
+        border-radius: 7px !important;
+        white-space: nowrap !important;
+        line-height: 1 !important;
+    }
     .btn-venta-icon {
-        width: 32px !important;
-        height: 32px !important;
+        width: 30px !important;
+        height: 30px !important;
         padding: 0 !important;
-        border-radius: 8px !important;
+        border-radius: 7px !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
         flex-shrink: 0 !important;
+    }
+    #tablaVentas th,
+    #tablaVentas td {
+        padding: 10px 7px;
+    }
+    .tabla-ventas-col-cajero {
+        max-width: 120px;
+        line-height: 1.25;
+    }
+    .tabla-ventas-col-estado {
+        min-width: 125px;
+    }
+    @media (min-width: 768px) and (max-width: 1279.98px) {
+        #tablaVentas th,
+        #tablaVentas td {
+            padding: 9px 5px !important;
+        }
+        #tablaVentas .table-custom-header th {
+            font-size: 0.72rem !important;
+            letter-spacing: 0.25px !important;
+        }
+        #tablaVentas .btn-venta-icon {
+            width: 28px !important;
+            height: 28px !important;
+        }
+        #tablaVentas .btn-venta-accion {
+            height: 28px !important;
+            padding: 0 6px !important;
+            font-size: 0.75rem !important;
+        }
+        #tablaVentas .btn-venta-cobrar {
+            height: 26px !important;
+            padding: 0 6px !important;
+            font-size: 0.75rem !important;
+        }
+        .tabla-ventas-col-cajero {
+            max-width: 98px;
+        }
+        .tabla-ventas-col-estado {
+            min-width: 115px;
+        }
     }
 
     /* Opciones rápidas de motivo en modal */
@@ -250,9 +319,82 @@
             font-size: 0.78125rem !important;
             padding: 2px 6px !important;
         }
-        .table-custom td .btn-sm {
+        .table-custom td .btn-sm:not(.btn-venta-icon):not(.btn-venta-accion):not(.btn-venta-cobrar) {
             padding: 3px 8px !important;
             font-size: 0.78125rem !important;
+        }
+        .btn-venta-icon {
+            width: 32px !important;
+            height: 32px !important;
+        }
+        .btn-venta-accion {
+            height: 32px !important;
+            padding: 0 10px !important;
+            font-size: 0.8125rem !important;
+        }
+        .btn-venta-cobrar {
+            width: auto !important;
+            height: 32px !important;
+            padding: 0 12px !important;
+            font-size: 0.8125rem !important;
+        }
+        /* Convertir cada venta en tarjeta limpia sin corte horizontal en teléfonos */
+        #tablaVentas thead {
+            display: none !important;
+        }
+        #tablaVentas,
+        #tablaVentas tbody {
+            display: block !important;
+            width: 100% !important;
+        }
+        #tablaVentas tbody tr {
+            display: grid !important;
+            grid-template-columns: 1fr auto;
+            gap: 6px 10px;
+            padding: 12px 14px !important;
+            border-bottom: 6px solid #f1f5f9 !important;
+            background: #ffffff;
+        }
+        #tablaVentas tbody tr.fila-anulada {
+            background: #fafafa !important;
+        }
+        #tablaVentas tbody tr > td {
+            display: block !important;
+            padding: 0 !important;
+            border: none !important;
+            width: auto !important;
+            max-width: none !important;
+            min-width: 0 !important;
+            text-align: left !important;
+            background: transparent !important;
+            --bs-table-bg: transparent !important;
+            --bs-table-accent-bg: transparent !important;
+            box-shadow: none !important;
+        }
+        /* Posición en tarjeta: Nota (izq) + Total (der), Cliente, Fecha+Cajero, Estado, Acciones */
+        #tablaVentas tbody tr > td:nth-child(1) { grid-column: 1; grid-row: 1; }
+        #tablaVentas tbody tr > td:nth-child(4) { grid-column: 2; grid-row: 1; text-align: right !important; align-self: start; }
+        #tablaVentas tbody tr > td:nth-child(3) { grid-column: 1 / -1; grid-row: 2; }
+        #tablaVentas tbody tr > td:nth-child(2) { grid-column: 1; grid-row: 3; }
+        #tablaVentas tbody tr > td:nth-child(5) { grid-column: 2; grid-row: 3; text-align: right !important; }
+        #tablaVentas tbody tr > td:nth-child(6) { grid-column: 1 / -1; grid-row: 4; padding-top: 2px !important; }
+        #tablaVentas tbody tr > td:nth-child(7) { grid-column: 1 / -1; grid-row: 5; padding-top: 6px !important; border-top: 1px dashed #e2e8f0 !important; }
+        #tablaVentas tbody tr > td:only-child { grid-column: 1 / -1; text-align: center !important; padding: 24px 8px !important; }
+        #tablaVentas .ventas-acciones-wrap {
+            width: 100%;
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: wrap !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            gap: 6px !important;
+        }
+        #tablaVentas .ventas-acciones-row {
+            justify-content: flex-start !important;
+            gap: 6px !important;
+        }
+        #tablaVentas .btn-venta-cobrar {
+            flex: 1 1 auto !important;
         }
     }
 </style>
@@ -429,33 +571,33 @@
                 <table class="table table-custom align-middle m-0" id="tablaVentas">
                     <thead class="table-custom-header">
                         <tr>
-                            <th class="ps-4" style="width: 14%;">
+                            <th class="ps-3 ps-xl-4" style="width: 1%;">
                                 <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'numero_nota', 'sort_order' => (request('sort_by') == 'numero_nota' && request('sort_order') == 'asc') ? 'desc' : 'asc']) }}" class="text-decoration-none text-secondary d-flex align-items-center gap-1">
                                     Nº de Nota 
                                     @if(request('sort_by') == 'numero_nota') <i class="bi bi-sort-alpha-{{ request('sort_order') == 'asc' ? 'down' : 'up-alt' }} text-primary fs-6"></i> @else <i class="bi bi-arrow-down-up opacity-25"></i> @endif
                                 </a>
                             </th>
-                            <th style="width: 14%;">
+                            <th style="width: 1%;">
                                 <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'fecha', 'sort_order' => (request('sort_by', 'fecha') == 'fecha' && request('sort_order', 'desc') == 'desc') ? 'asc' : 'desc']) }}" class="text-decoration-none text-secondary d-flex align-items-center gap-1">
                                     Fecha y Hora
                                     @if(request('sort_by', 'fecha') == 'fecha') <i class="bi bi-sort-numeric-{{ request('sort_order', 'desc') == 'desc' ? 'down-alt' : 'up' }} text-primary fs-6"></i> @else <i class="bi bi-arrow-down-up opacity-25"></i> @endif
                                 </a>
                             </th>
-                            <th style="width: 20%;">
+                            <th class="tabla-ventas-col-cliente">
                                 <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'cliente', 'sort_order' => (request('sort_by') == 'cliente' && request('sort_order') == 'asc') ? 'desc' : 'asc']) }}" class="text-decoration-none text-secondary d-flex align-items-center gap-1">
                                     Cliente
                                     @if(request('sort_by') == 'cliente') <i class="bi bi-sort-alpha-{{ request('sort_order') == 'asc' ? 'down' : 'up-alt' }} text-primary fs-6"></i> @else <i class="bi bi-arrow-down-up opacity-25"></i> @endif
                                 </a>
                             </th>
-                            <th style="width: 12%;">
+                            <th class="text-nowrap" style="width: 1%;">
                                 <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'total', 'sort_order' => (request('sort_by') == 'total' && request('sort_order') == 'asc') ? 'desc' : 'asc']) }}" class="text-decoration-none text-secondary d-flex align-items-center gap-1">
                                     Total
                                     @if(request('sort_by') == 'total') <i class="bi bi-sort-numeric-{{ request('sort_order') == 'asc' ? 'down' : 'up-alt' }} text-primary fs-6"></i> @else <i class="bi bi-arrow-down-up opacity-25"></i> @endif
                                 </a>
                             </th>
-                            <th style="width: 11%;">Cajero</th>
-                            <th style="width: 18%;">Estado y Auditoría</th>
-                            <th class="text-end pe-4" style="width: 1%; white-space: nowrap;">Acciones</th>
+                            <th class="text-nowrap" style="width: 1%;">Cajero</th>
+                            <th class="tabla-ventas-col-estado">Estado y Auditoría</th>
+                            <th class="text-end pe-3 pe-xl-4 text-nowrap" style="width: 1%;">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -470,8 +612,8 @@
                         <tr class="{{ $esAnulada ? 'fila-anulada' : '' }}">
                             
                             {{-- Nº de Nota / Comprobante --}}
-                            <td class="ps-4">
-                                <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                            <td class="ps-3 ps-xl-4">
+                                <div class="d-flex align-items-center gap-1.5 flex-nowrap">
                                     @if($venta->tipo_documento === '01')
                                         <span class="badge bg-primary text-white" style="font-size:0.78125rem; padding: 2px 6px;">FAC</span>
                                     @elseif($venta->tipo_documento === '03')
@@ -479,7 +621,7 @@
                                     @else
                                         <span class="badge bg-secondary text-white" style="font-size:0.78125rem; padding: 2px 6px;">NV</span>
                                     @endif
-                                    <a href="{{ route('ventas.show', $venta->id) }}" class="fw-bold text-decoration-none {{ $esAnulada ? 'text-decoration-line-through text-muted' : 'text-dark hover-primary' }}" title="Ver detalle del comprobante">
+                                    <a href="{{ route('ventas.show', $venta->id) }}" class="fw-bold text-nowrap text-decoration-none {{ $esAnulada ? 'text-decoration-line-through text-muted' : 'text-dark hover-primary' }}" title="Ver detalle del comprobante">
                                         {{ $venta->numero_identificador }}
                                     </a>
                                 </div>
@@ -503,18 +645,18 @@
                             </td>
 
                             {{-- Fecha y Hora --}}
-                            <td>
+                            <td class="text-nowrap">
                                 <div class="fw-bold {{ $esAnulada ? 'text-muted' : 'text-dark' }}">{{ \Carbon\Carbon::parse($venta->fecha)->format('d/m/Y') }}</div>
                                 <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ \Carbon\Carbon::parse($venta->fecha)->format('H:i') }}</small>
                             </td>
 
                             {{-- Cliente --}}
-                            <td>
+                            <td class="tabla-ventas-col-cliente">
                                 <div class="d-flex align-items-center">
-                                    <div class="bg-light rounded-circle p-1 me-2 text-secondary d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
+                                    <div class="bg-light rounded-circle p-1 me-2 text-secondary d-none d-xxl-flex align-items-center justify-content-center flex-shrink-0" style="width: 28px; height: 28px;">
                                         <i class="bi bi-person"></i>
                                     </div>
-                                    <div>
+                                    <div class="min-w-0">
                                         <span class="fw-bold {{ $esAnulada ? 'text-muted' : 'text-dark' }}">
                                             {{ $venta->cliente }}
                                         </span>
@@ -526,20 +668,19 @@
                             </td>
 
                             {{-- Total --}}
-                            <td class="fw-bold {{ $esAnulada ? 'text-muted text-decoration-line-through' : 'text-success' }}" style="font-size: 0.95rem;">
+                            <td class="fw-bold text-nowrap {{ $esAnulada ? 'text-muted text-decoration-line-through' : 'text-success' }}" style="font-size: 0.92rem;">
                                 {{ $monedaSimbolo }} {{ number_format($venta->total, 2) }}
                             </td>
 
                             {{-- Cajero --}}
-                            <td>
+                            <td class="tabla-ventas-col-cajero">
                                 <div class="small fw-semibold text-dark">
-                                    <i class="bi bi-person-circle me-1 text-secondary"></i>
-                                    {{ optional($venta->usuario)->name ?? 'Cajero' }}
+                                    <i class="bi bi-person-circle me-1 text-secondary"></i>{{ optional($venta->usuario)->name ?? 'Cajero' }}
                                 </div>
                             </td>
                             
                             {{-- Estado y Detalle de Anulación / SUNAT --}}
-                            <td>
+                            <td class="tabla-ventas-col-estado">
                                 @if($esAnulada)
                                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 fw-bold">
                                         <i class="bi bi-x-circle-fill me-1"></i> Anulada
@@ -561,7 +702,10 @@
                                     <div class="d-flex align-items-center gap-1 flex-wrap">
                                         @if(floatval($venta->saldo_pendiente ?? 0) > 0)
                                             <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1 fw-bold">
-                                                <i class="bi bi-clock-history me-1"></i>Por Cobrar ({{ $monedaSimbolo }} {{ number_format($venta->saldo_pendiente, 2) }})
+                                                <i class="bi bi-clock-history me-1"></i>Por Cobrar
+                                            </span>
+                                            <span class="small fw-bold text-warning-emphasis text-nowrap" style="font-size: 0.78125rem;">
+                                                Saldo: {{ $monedaSimbolo }} {{ number_format($venta->saldo_pendiente, 2) }}
                                             </span>
                                         @else
                                             <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fw-bold">
@@ -604,17 +748,46 @@
                             </td>
 
                             {{-- Acciones --}}
-                            <td class="text-end pe-4" style="white-space: nowrap;">
-                                <div class="d-inline-flex align-items-center justify-content-end gap-1 flex-nowrap">
-                                    <!-- Botón Ver Detalle / Comprobante -->
-                                    <a href="{{ route('ventas.show', $venta->id) }}" class="btn btn-sm btn-outline-primary btn-venta-icon" title="Ver detalle completo del comprobante">
-                                        <i class="bi bi-eye-fill fs-6"></i>
-                                    </a>
+                            <td class="text-end pe-3 pe-xl-4" style="white-space: nowrap;">
+                                <div class="ventas-acciones-wrap">
+                                    <div class="ventas-acciones-row">
+                                        <!-- Botón Ver Detalle / Comprobante -->
+                                        <a href="{{ route('ventas.show', $venta->id) }}" class="btn btn-sm btn-outline-primary btn-venta-icon" title="Ver detalle completo del comprobante">
+                                            <i class="bi bi-eye-fill fs-6"></i>
+                                        </a>
 
-                                    <!-- Botón Cobrar Saldo Pendiente (oculto si la nota ya fue consolidada) -->
+                                        <!-- Botón Ver PDF Clásico -->
+                                        <a href="/ventas/{{ $venta->id }}/pdf" target="_blank" class="btn btn-sm btn-outline-danger btn-venta-accion" title="Descargar / Imprimir Comprobante en PDF">
+                                            <i class="bi bi-file-earmark-pdf-fill"></i> <span>PDF</span>
+                                        </a>
+
+                                        <!-- Botón Rehacer Venta (Únicamente visible en ventas anuladas) -->
+                                        @if($esAnulada)
+                                            <a href="/pos?rehacer_venta={{ $venta->id }}" class="btn btn-sm btn-outline-primary shadow-sm btn-venta-accion" title="Rehacer esta venta anulada en caja (cargar productos y precios automáticamente)">
+                                                <i class="bi bi-arrow-repeat"></i> <span>Rehacer</span>
+                                            </a>
+                                        @else
+                                            <!-- Botón Anular con Modal (Para notas activas / completadas) -->
+                                            @if(auth()->check() && auth()->user()->tienePermiso('anular_ventas'))
+                                            <button type="button" 
+                                                    class="btn btn-sm btn-outline-warning btn-venta-accion btn-abrir-modal-anular" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#modalAnularVenta"
+                                                    data-id="{{ $venta->id }}"
+                                                    data-nota="{{ $venta->numero_nota ?? ('SYS-'.str_pad($venta->id, 6, '0', STR_PAD_LEFT)) }}"
+                                                    data-cliente="{{ $venta->cliente }}"
+                                                    data-total="{{ number_format($venta->total, 2) }}"
+                                                    title="Anular venta y registrar motivo">
+                                                <i class="bi bi-x-octagon-fill"></i> <span>Anular</span>
+                                            </button>
+                                            @endif
+                                        @endif
+                                    </div>
+
+                                    <!-- Botón Cobrar Saldo Pendiente debajo sin ensanchar la columna -->
                                     @if(!$esAnulada && empty($venta->comprobante_consolidado_id) && floatval($venta->saldo_pendiente ?? 0) > 0)
                                     <button type="button" 
-                                            class="btn btn-sm btn-success shadow-sm btn-venta-accion btn-abrir-modal-cobro" 
+                                            class="btn btn-sm btn-success shadow-sm btn-venta-cobrar btn-abrir-modal-cobro" 
                                             data-bs-toggle="modal" 
                                             data-bs-target="#modalCobrarNotaVenta"
                                             data-id="{{ $venta->id }}"
@@ -626,33 +799,6 @@
                                             title="Cobrar o abonar saldo pendiente">
                                         <i class="bi bi-cash-coin"></i> <span>Cobrar</span>
                                     </button>
-                                    @endif
-
-                                    <!-- Botón Ver PDF Clásico -->
-                                    <a href="/ventas/{{ $venta->id }}/pdf" target="_blank" class="btn btn-sm btn-outline-danger btn-venta-accion" title="Descargar / Imprimir Comprobante en PDF">
-                                        <i class="bi bi-file-earmark-pdf-fill"></i> <span>PDF</span>
-                                    </a>
-
-                                    <!-- Botón Rehacer Venta (Únicamente visible en ventas anuladas) -->
-                                    @if($esAnulada)
-                                        <a href="/pos?rehacer_venta={{ $venta->id }}" class="btn btn-sm btn-outline-primary shadow-sm btn-venta-accion" title="Rehacer esta venta anulada en caja (cargar productos y precios automáticamente)">
-                                            <i class="bi bi-arrow-repeat"></i> <span>Rehacer</span>
-                                        </a>
-                                    @else
-                                        <!-- Botón Anular con Modal (Para notas activas / completadas) -->
-                                        @if(auth()->check() && auth()->user()->tienePermiso('anular_ventas'))
-                                        <button type="button" 
-                                                class="btn btn-sm btn-outline-warning btn-venta-accion btn-abrir-modal-anular" 
-                                                data-bs-toggle="modal" 
-                                                data-bs-target="#modalAnularVenta"
-                                                data-id="{{ $venta->id }}"
-                                                data-nota="{{ $venta->numero_nota ?? ('SYS-'.str_pad($venta->id, 6, '0', STR_PAD_LEFT)) }}"
-                                                data-cliente="{{ $venta->cliente }}"
-                                                data-total="{{ number_format($venta->total, 2) }}"
-                                                title="Anular venta y registrar motivo">
-                                            <i class="bi bi-x-octagon-fill"></i> <span>Anular</span>
-                                        </button>
-                                        @endif
                                     @endif
                                 </div>
                             </td>
