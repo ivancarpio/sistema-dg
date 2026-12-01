@@ -222,14 +222,17 @@ class ArqueoController extends Controller
             : round(floatval($turno->monto_inicial) + floatval($turno->total_efectivo_sistema) + $ingresosExtraEfectivo - $egresosEfectivo, 2);
 
         $pagos = $turno->pagos
-            ->filter(fn ($p) => !$p->venta || $p->venta->estado !== 'Anulada')
             ->sortByDesc('id')->values()->map(function ($p) {
+            $obs = $p->observacion ?: 'Cobro de venta';
+            if ($p->venta && $p->venta->estado === 'Anulada') {
+                $obs .= ' (Venta anulada posteriormente)';
+            }
             return [
                 'hora'        => $p->fecha ? Carbon::parse($p->fecha)->format('d/m H:i') : $p->created_at->format('d/m H:i'),
                 'nota'        => optional($p->venta)->numero_nota ?? ('Nota #' . $p->id_venta),
                 'cliente'     => optional($p->cliente)->nombre ?? (optional($p->venta)->cliente ?? 'Cliente Ocasional'),
                 'metodo'      => $p->metodo_pago,
-                'observacion' => $p->observacion ?: 'Cobro de venta',
+                'observacion' => $obs,
                 'monto'       => floatval($p->monto),
             ];
         });

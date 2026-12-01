@@ -90,8 +90,8 @@ class User extends Authenticatable
                 'color' => 'success',
             ],
             'anular_ventas' => [
-                'nombre' => 'Anulación de Ventas',
-                'descripcion' => 'Permiso especial para anular ventas y devolver stock.',
+                'nombre' => 'Anular y Corregir Ventas',
+                'descripcion' => 'Permiso especial para corregir notas activas o anular ventas y devolver stock.',
                 'icono' => 'bi-slash-circle',
                 'color' => 'danger',
             ],

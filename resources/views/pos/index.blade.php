@@ -436,35 +436,6 @@
     }
 </style>
 
-@if(isset($ventaRehacer) && $ventaRehacer)
-    <div class="alert alert-warning border-0 shadow-sm d-flex flex-wrap align-items-center justify-content-between mb-4 p-3 rounded-4" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-left: 5px solid #f59e0b !important;">
-        <div class="d-flex align-items-center gap-3">
-            <div class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 44px; height: 44px; font-size: 1.3rem;">
-                <i class="bi bi-arrow-repeat"></i>
-            </div>
-            <div>
-                <h6 class="fw-bold mb-0 text-dark">
-                    Rehaciendo Venta: <span class="text-primary">{{ $ventaRehacer->numero_nota ?? ('SYS-'.str_pad($ventaRehacer->id, 6, '0', STR_PAD_LEFT)) }}</span>
-                    @if($ventaRehacer->estado === 'Anulada')
-                        <span class="badge bg-danger ms-2">Anulada</span>
-                    @endif
-                </h6>
-                <small class="text-secondary">
-                    Cliente: <strong>{{ $ventaRehacer->cliente }}</strong> (Tarifa {{ $ventaRehacer->tipo_tarifa ?? 'Ocasional' }}) • Se cargaron automáticamente los <strong>{{ count($carritoRehacer) }} productos</strong> con sus precios cobrados.
-                </small>
-            </div>
-        </div>
-        <div class="d-flex align-items-center gap-2 mt-2 mt-md-0">
-            <span class="badge bg-white text-dark border px-2.5 py-1.5 shadow-sm fw-bold">
-                Total Original: <span class="text-success">{{ $monedaSimbolo }} {{ number_format($ventaRehacer->total, 2) }}</span>
-            </span>
-            <a href="/pos" class="btn btn-sm btn-outline-secondary fw-semibold bg-white rounded-pill px-3 shadow-sm" title="Descartar y empezar una nueva venta vacía">
-                <i class="bi bi-x-circle me-1"></i> Descartar
-            </a>
-        </div>
-    </div>
-@endif
-
 <!-- ENCABEZADO PRINCIPAL (ESTILO UNIFICADO DEL SISTEMA) -->
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 header-pos">
     <div class="d-flex align-items-center header-pos-title">
@@ -804,10 +775,6 @@
                     <!-- Inputs ocultos para enviar los productos -->
                     <input type="hidden" name="_submit_token" id="inputSubmitToken" value="">
                     <input type="hidden" name="total_venta" id="inputTotalVenta" value="0">
-                    <input type="hidden" name="venta_origen_id" id="inputVentaOrigenId" value="{{ isset($ventaRehacer) && $ventaRehacer ? $ventaRehacer->id : '' }}">
-                    <input type="hidden" name="resolucion_diferencia" id="inputResolucionDiferencia" value="">
-                    <input type="hidden" name="metodo_diferencia" id="inputMetodoDiferencia" value="">
-                    <input type="hidden" name="referencia_diferencia" id="inputReferenciaDiferencia" value="">
                     <div id="inputsOcultosCarrito"></div>
 
                     @if($modalidadPeruActiva)
@@ -1168,106 +1135,6 @@
     </div>
 </div>
 
-<!-- ============================================== -->
-<!-- MODAL DE RESOLUCIÓN DE DIFERENCIAS (REHACER)  -->
-<!-- ============================================== -->
-<div class="modal fade" id="modalDiferenciaRehacer" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title d-flex align-items-center gap-2">
-                    <i class="bi bi-arrow-repeat"></i>
-                    <span id="tituloModalDiferencia">Ajuste por Venta Rehecha</span>
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-            </div>
-            <div class="modal-body text-start">
-                <div class="p-3 rounded-3 mb-3 border bg-light">
-                    <div class="d-flex justify-content-between mb-1 text-muted small">
-                        <span>Total Pagado Originalmente:</span>
-                        <strong class="text-dark" id="txtOrigModalDif">{{ $monedaSimbolo }} 0.00</strong>
-                    </div>
-                    <div class="d-flex justify-content-between mb-1 text-muted small">
-                        <span>Nuevo Total Corregido:</span>
-                        <strong class="text-dark" id="txtNuevoModalDif">{{ $monedaSimbolo }} 0.00</strong>
-                    </div>
-                    <hr class="my-2">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="fw-bold" id="lblResultadoDif">Diferencia:</span>
-                        <span class="fs-4 fw-bold" id="txtMontoResultadoDif">{{ $monedaSimbolo }} 0.00</span>
-                    </div>
-                </div>
-
-                <!-- PANEL CASO C: El total BAJÓ (A favor del cliente) -->
-                <div id="panelCasoBaja" style="display: none;">
-                    <p class="small text-muted mb-2 fw-semibold">
-                        <i class="bi bi-info-circle text-primary me-1"></i>
-                        Como el cliente pagó de más en la primera venta, selecciona cómo resolver la diferencia a su favor:
-                    </p>
-
-                    <div class="list-group gap-2 mb-3">
-                        <label class="list-group-item list-group-item-action d-flex align-items-center gap-3 rounded-3 border p-3 cursor-pointer">
-                            <input class="form-check-input flex-shrink-0 fs-5 mt-0" type="radio" name="opt_resolucion" value="saldo_favor" checked>
-                            <div>
-                                <strong class="d-block text-dark fw-bold">
-                                    <i class="bi bi-wallet2 text-success me-1"></i> Acreditar como Saldo a Favor del Cliente
-                                </strong>
-                                <small class="text-muted" style="font-size:0.78125rem;">
-                                    El monto queda como crédito a favor del cliente para descontar en futuras compras. No sale dinero físico de la caja de hoy.
-                                </small>
-                            </div>
-                        </label>
-                        <label class="list-group-item list-group-item-action d-flex align-items-center gap-3 rounded-3 border p-3 cursor-pointer">
-                            <input class="form-check-input flex-shrink-0 fs-5 mt-0" type="radio" name="opt_resolucion" value="devolucion_efectivo">
-                            <div>
-                                <strong class="d-block text-dark fw-bold">
-                                    <i class="bi bi-cash-stack text-danger me-1"></i> Devolución en Efectivo de Caja
-                                </strong>
-                                <small class="text-muted" style="font-size:0.78125rem;">
-                                    Entregar el dinero físico en efectivo al cliente. Se registrará un egreso de caja en el turno de hoy para que tu gaveta cuadre exacta.
-                                </small>
-                            </div>
-                        </label>
-                    </div>
-                </div>
-
-                <!-- PANEL CASO B: El total SUBIÓ (El cliente paga la diferencia) -->
-                <div id="panelCasoSube" style="display: none;">
-                    <p class="small text-muted mb-2 fw-semibold">
-                        <i class="bi bi-info-circle text-primary me-1"></i>
-                        El nuevo pedido tiene mayor valor. ¿Cómo abonará el cliente los <span id="txtDiferenciaPagarSpan" class="fw-bold text-success">{{ $monedaSimbolo }} 0.00</span> restantes?
-                    </p>
-
-                    <div class="row g-2 mb-3">
-                        <div class="col-6">
-                            <input type="radio" class="btn-check" name="opt_metodo_dif" id="opt_dif_efectivo" value="Efectivo" checked>
-                            <label class="btn btn-outline-success w-100 py-3 fw-bold rounded-3" for="opt_dif_efectivo">
-                                <i class="bi bi-cash-coin fs-4 d-block mb-1"></i>
-                                Efectivo
-                            </label>
-                        </div>
-                        <div class="col-6">
-                            <input type="radio" class="btn-check" name="opt_metodo_dif" id="opt_dif_qr" value="QR">
-                            <label class="btn btn-outline-primary w-100 py-3 fw-bold rounded-3" for="opt_dif_qr">
-                                <i class="bi bi-qr-code-scan fs-4 d-block mb-1"></i>
-                                QR Simple
-                            </label>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer justify-content-between">
-                <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">
-                    Cancelar
-                </button>
-                <button type="button" class="btn btn-primary px-4 fw-bold" id="btnConfirmarResolucionDiferencia">
-                    <i class="bi bi-check2-circle me-1"></i> Confirmar y Finalizar Venta
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
 <!-- JAVASCRIPT DEL CARRITO Y COBRO INTELIGENTE -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -1276,8 +1143,6 @@ document.addEventListener('DOMContentLoaded', function() {
     let restaurandoStorage = false;
     const MODALIDAD_PERU_ACTIVA = {{ $modalidadPeruActiva ? 'true' : 'false' }};
     const VENTA_COMPLETADA_EXITOSA = @if(session('success_venta_id')) true @else false @endif;
-    const VENTA_REHACER = @json($ventaRehacer ?? null);
-    const CARRITO_REHACER = @json($carritoRehacer ?? []);
 
     // Configuración Multimoneda y Tipo de Cambio Ragnar Capital
     const monedaSimbolo = '{{ $monedaSimbolo ?? "Bs." }}';
@@ -1549,15 +1414,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    const modalDifEl = document.getElementById('modalDiferenciaRehacer');
-    if (modalDifEl) {
-        modalDifEl.addEventListener('hidden.bs.modal', function() {
-            if (!resolucionDiferenciaConfirmada) {
-                restaurarEstadoBotonCobrar();
-            }
-        });
-    }
-
     // Flujo para botón de confirmación dentro del Modal QR
     const formVenta = document.getElementById('formVenta');
     const btnConfirmarPagoQR = document.getElementById('btnConfirmarPagoQR');
@@ -1572,8 +1428,6 @@ document.addEventListener('DOMContentLoaded', function() {
             window.ejecutarCobroPos();
         });
     }
-
-    let resolucionDiferenciaConfirmada = false;
 
     if (formVenta) {
         // PREVENIR QUE PRESIONAR ENTER EN CUALQUIER INPUT DISPARE EL COBRO DE LA VENTA
@@ -1594,99 +1448,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            // Si es venta rehecha y no se ha confirmado la resolución de la diferencia
-            if (VENTA_REHACER && !resolucionDiferenciaConfirmada) {
-                const origPagado = parseFloat(VENTA_REHACER.monto_pagado || 0);
-                const nuevoTotal = parseFloat(inputTotalVenta.value) || 0;
-                const diff = Math.round((nuevoTotal - origPagado) * 100) / 100;
-
-                // Solo si la venta original YA había sido pagada y hay diferencia real
-                if (origPagado > 0 && Math.abs(diff) > 0.01) {
-                    e.preventDefault();
-                    abrirModalResolucionDiferencia(origPagado, nuevoTotal, diff);
-                    return;
-                }
-            }
-
             // Guardar estado en localStorage por si ocurre algún error de validación en servidor
             guardarCarritoEnStorage();
-        });
-    }
-
-    function abrirModalResolucionDiferencia(origPagado, nuevoTotal, diff) {
-        const modalEl = document.getElementById('modalDiferenciaRehacer');
-        if (!modalEl || typeof bootstrap === 'undefined') return;
-
-        document.getElementById('txtOrigModalDif').textContent = `${monedaSimbolo} ${origPagado.toFixed(2)}`;
-        document.getElementById('txtNuevoModalDif').textContent = `${monedaSimbolo} ${nuevoTotal.toFixed(2)}`;
-        
-        const panelBaja = document.getElementById('panelCasoBaja');
-        const panelSube = document.getElementById('panelCasoSube');
-        const lblRes = document.getElementById('lblResultadoDif');
-        const txtRes = document.getElementById('txtMontoResultadoDif');
-        const titulo = document.getElementById('tituloModalDiferencia');
-
-        if (diff < 0) {
-            // El total BAJÓ: dinero a favor del cliente
-            const sobrante = Math.abs(diff);
-            titulo.innerHTML = '<i class="bi bi-wallet2 text-success fs-5"></i> Diferencia a Favor del Cliente';
-            lblRes.textContent = 'Monto a favor del cliente:';
-            lblRes.className = 'fw-bold text-success';
-            txtRes.textContent = `${monedaSimbolo} ${sobrante.toFixed(2)}`;
-            txtRes.className = 'fs-4 fw-bold text-success';
-
-            // Si es Cliente Varios (sin id_cliente seleccionado), bloquear saldo a favor y marcar devolución
-            const optSaldo = modalEl.querySelector('input[name="opt_resolucion"][value="saldo_favor"]');
-            const optDevol = modalEl.querySelector('input[name="opt_resolucion"][value="devolucion_efectivo"]');
-            const tieneCliReg = !!(inputIdCliente && inputIdCliente.value);
-            if (optSaldo && optDevol) {
-                optSaldo.disabled = !tieneCliReg;
-                if (!tieneCliReg) {
-                    optDevol.checked = true;
-                } else {
-                    optSaldo.checked = true;
-                }
-            }
-
-            panelBaja.style.display = 'block';
-            panelSube.style.display = 'none';
-        } else {
-            // El total SUBIÓ: cliente debe pagar la diferencia
-            titulo.innerHTML = '<i class="bi bi-cash-coin text-danger fs-5"></i> Diferencia Adicional por Cobrar';
-            lblRes.textContent = 'Monto adicional a pagar:';
-            lblRes.className = 'fw-bold text-danger';
-            txtRes.textContent = `+${monedaSimbolo} ${diff.toFixed(2)}`;
-            txtRes.className = 'fs-4 fw-bold text-danger';
-
-            document.getElementById('txtDiferenciaPagarSpan').textContent = `${monedaSimbolo} ${diff.toFixed(2)}`;
-            panelBaja.style.display = 'none';
-            panelSube.style.display = 'block';
-        }
-
-        const m = bootstrap.Modal.getOrCreateInstance(modalEl);
-        m.show();
-    }
-
-    const btnConfirmarDif = document.getElementById('btnConfirmarResolucionDiferencia');
-    if (btnConfirmarDif) {
-        btnConfirmarDif.addEventListener('click', function() {
-            const nuevoTotal = parseFloat(inputTotalVenta.value) || 0;
-            const origPagado = parseFloat(VENTA_REHACER.monto_pagado || 0);
-            const diff = Math.round((nuevoTotal - origPagado) * 100) / 100;
-
-            if (diff < 0) {
-                const opt = document.querySelector('input[name="opt_resolucion"]:checked');
-                document.getElementById('inputResolucionDiferencia').value = opt ? opt.value : 'devolucion_efectivo';
-            } else if (diff > 0) {
-                const opt = document.querySelector('input[name="opt_metodo_dif"]:checked');
-                document.getElementById('inputMetodoDiferencia').value = opt ? opt.value : 'Efectivo';
-            }
-
-            resolucionDiferenciaConfirmada = true;
-            cobroEnProceso = true;
-            this.disabled = true;
-            guardarCarritoEnStorage();
-            formVenta.submit();
         });
     }
 
@@ -1828,18 +1591,6 @@ document.addEventListener('DOMContentLoaded', function() {
         if (radioQR && radioQR.checked && MOSTRAR_MODAL_QR && !qrConfirmadoManual) {
             abrirModalQRManual();
             return;
-        }
-
-        // Si es venta rehecha y no se ha confirmado la resolución de la diferencia
-        if (VENTA_REHACER && !resolucionDiferenciaConfirmada) {
-            const origPagado = parseFloat(VENTA_REHACER.monto_pagado || 0);
-            const nuevoTotal = parseFloat(inputTotalVenta.value) || 0;
-            const diff = Math.round((nuevoTotal - origPagado) * 100) / 100;
-
-            if (origPagado > 0 && Math.abs(diff) > 0.01) {
-                abrirModalResolucionDiferencia(origPagado, nuevoTotal, diff);
-                return;
-            }
         }
 
         // Bloqueo inmediato para evitar ventas duplicadas por doble clic
@@ -2596,63 +2347,6 @@ document.addEventListener('DOMContentLoaded', function() {
     function restaurarCarritoDesdeStorage() {
         restaurandoStorage = true;
         try {
-            // 1. Si se solicitó rehacer una venta específica, se restaura tal como fue cobrada
-            if (VENTA_REHACER && Array.isArray(CARRITO_REHACER) && CARRITO_REHACER.length > 0) {
-                carrito = CARRITO_REHACER;
-                if (VENTA_REHACER.tipo_tarifa) {
-                    cambiarTarifa(VENTA_REHACER.tipo_tarifa, false, true);
-                }
-                if (inputCliente) {
-                    inputCliente.value = VENTA_REHACER.cliente || 'Cliente Varios';
-                }
-                if (VENTA_REHACER.id_cliente && inputIdCliente) {
-                    inputIdCliente.value = VENTA_REHACER.id_cliente;
-                    if (badgeCliente) {
-                        if (txtNomReg) txtNomReg.textContent = VENTA_REHACER.cliente;
-                        if (txtDetReg) txtDetReg.textContent = 'Cliente Regular Registrado';
-                        badgeCliente.style.setProperty('display', 'flex', 'important');
-                    }
-                }
-                if (VENTA_REHACER.tipo_documento) {
-                    const radDocRehacer = document.querySelector(`input[name="tipo_documento"][value="${VENTA_REHACER.tipo_documento}"]`);
-                    if (radDocRehacer) {
-                        radDocRehacer.checked = true;
-                        cambiarTipoComprobante(VENTA_REHACER.tipo_documento, false);
-                    }
-                } else {
-                    const radioDocInicial = document.querySelector('input[name="tipo_documento"]:checked');
-                    if (radioDocInicial) cambiarTipoComprobante(radioDocInicial.value, false);
-                }
-                if (VENTA_REHACER.cliente_relacionado) {
-                    const cliRel = VENTA_REHACER.cliente_relacionado;
-                    const inpDoc = document.getElementById('inputNumeroDocumento');
-                    const selDoc = document.getElementById('selectTipoDocIdentidad');
-                    const inpDir = document.getElementById('inputDireccionClientePos');
-                    if (inpDoc && (cliRel.numero_documento || cliRel.ci_nit)) {
-                        inpDoc.value = cliRel.numero_documento || cliRel.ci_nit;
-                    }
-                    if (selDoc && cliRel.tipo_documento_identidad && cliRel.tipo_documento_identidad !== '0') {
-                        selDoc.value = cliRel.tipo_documento_identidad;
-                    }
-                    if (inpDir && cliRel.direccion) {
-                        inpDir.value = cliRel.direccion;
-                    }
-                }
-                if (VENTA_REHACER.metodo_pago) {
-                    const radioPago = document.querySelector(`input[name="metodo_pago"][value="${VENTA_REHACER.metodo_pago}"]`);
-                    if (radioPago) {
-                        radioPago.checked = true;
-                        if (panelPorPagar) {
-                            panelPorPagar.style.display = (VENTA_REHACER.metodo_pago === 'Por Pagar') ? 'block' : 'none';
-                        }
-                    }
-                }
-                restaurandoStorage = false;
-                renderizarCarrito();
-                guardarCarritoEnStorage();
-                return;
-            }
-
             if (VENTA_COMPLETADA_EXITOSA) {
                 try {
                     localStorage.removeItem(POS_STORAGE_KEY);

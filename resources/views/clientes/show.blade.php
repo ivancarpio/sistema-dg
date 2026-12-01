@@ -322,7 +322,13 @@
                                     <span class="text-muted">—</span>
                                 @endif
                             </td>
-                            <td class="text-end fw-bold text-success fs-6">{{ $monedaSimbolo }} {{ number_format($p->monto, 2) }}</td>
+                            @php
+                                $montoPagoCli = floatval($p->monto);
+                                $esDevCli = $montoPagoCli < 0;
+                            @endphp
+                            <td class="text-end fw-bold {{ $esDevCli ? 'text-danger' : 'text-success' }} fs-6">
+                                {{ $esDevCli ? '- ' : '' }}{{ $monedaSimbolo }} {{ number_format(abs($montoPagoCli), 2) }}
+                            </td>
                             <td>
                                 @if($p->metodo_pago === 'Efectivo')
                                     <span class="badge-efectivo"><i class="bi bi-cash me-1"></i>Efectivo</span>
@@ -336,6 +342,9 @@
                                 </span>
                             </td>
                             <td class="pe-4 text-muted small">
+                                @if($esDevCli)
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle me-1">Ajuste / Devolución</span>
+                                @endif
                                 {{ $p->observacion ?? 'Cobro de saldo pendiente' }}
                             </td>
                         </tr>

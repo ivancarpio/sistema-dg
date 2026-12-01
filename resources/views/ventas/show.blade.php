@@ -3,6 +3,7 @@
 @section('title', 'Comprobante ' . $venta->numero_identificador)
 
 @section('content')
+@php $sim = $monedaSimbolo ?? \App\Models\Configuracion::monedaSimbolo(); @endphp
 <div class="container-fluid px-3 px-md-4 py-3">
 
     <!-- MENSAJES DE ESTADO FLASH -->
@@ -61,6 +62,12 @@
                     @else
                         <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1">
                             <i class="bi bi-clock"></i> Pendiente
+                        </span>
+                    @endif
+
+                    @if($venta->fue_corregida)
+                        <span class="badge bg-info-subtle text-primary border border-info-subtle px-2 py-1" title="Esta venta ha sido corregida manteniendo su fecha original">
+                            <i class="bi bi-pencil-square"></i> Corregida
                         </span>
                     @endif
 
@@ -143,12 +150,42 @@
                 </ul>
             </div>
 
-            <!-- BOTÓN ANULAR (SI NO ESTÁ ANULADA) -->
+            <!-- BOTONES CORREGIR Y ANULAR (SOLO 2 ACCIONES EN ACTIVAS) -->
             @if($venta->estado !== 'Anulada')
                 @if(auth()->user() && auth()->user()->tienePermiso('anular_ventas'))
-                    <button type="button" class="btn btn-outline-danger px-3" data-bs-toggle="modal" data-bs-target="#modalAnularVenta">
-                        <i class="bi bi-slash-circle me-1"></i> Anular
-                    </button>
+                    @php
+                        $bloqueadoSunatShow = $modalidadPeruActiva && $venta->es_comprobante_electronico && $venta->estado_sunat === 'ACEPTADO';
+                        $bloqueadoConsolidadoShow = !empty($venta->comprobante_consolidado_id) || ($venta->notasConsolidadas && $venta->notasConsolidadas->count() > 0);
+                        $bloqueadoMesShow = !empty($msgMesCerrado);
+                        $razonBloqueoCorregirShow = $bloqueadoMesShow
+                            ? $msgMesCerrado
+                            : ($bloqueadoSunatShow
+                                ? 'Comprobante oficial aceptado por SUNAT (no modificable).'
+                                : ($bloqueadoConsolidadoShow ? 'Comprobante vinculado a consolidación de notas.' : ''));
+                        $razonBloqueoAnularShow = $bloqueadoMesShow
+                            ? $msgMesCerrado
+                            : (!empty($venta->comprobante_consolidado_id) ? 'Esta nota ya fue consolidada en otro comprobante.' : '');
+                    @endphp
+
+                    @if($razonBloqueoCorregirShow)
+                        <button type="button" class="btn btn-outline-secondary px-3" disabled title="{{ $razonBloqueoCorregirShow }}">
+                            <i class="bi bi-lock-fill me-1"></i> Corregir
+                        </button>
+                    @else
+                        <a href="{{ route('ventas.corregir', $venta->id) }}" class="btn btn-outline-primary fw-semibold px-3" title="Corregir productos, cantidades, datos o devolución parcial">
+                            <i class="bi bi-pencil-square me-1"></i> Corregir
+                        </a>
+                    @endif
+
+                    @if($razonBloqueoAnularShow)
+                        <button type="button" class="btn btn-outline-secondary px-3" disabled title="{{ $razonBloqueoAnularShow }}">
+                            <i class="bi bi-lock-fill me-1"></i> Anular
+                        </button>
+                    @else
+                        <button type="button" class="btn btn-outline-danger px-3" data-bs-toggle="modal" data-bs-target="#modalAnularVenta">
+                            <i class="bi bi-slash-circle me-1"></i> Anular
+                        </button>
+                    @endif
                 @endif
             @endif
         </div>
@@ -165,6 +202,30 @@
                         <strong>Motivo:</strong> {{ $venta->motivo_anulacion ?: 'Sin motivo registrado' }} &bull;
                         <strong>Anulado por:</strong> {{ $venta->usuarioAnulacion?->name ?: 'Sistema' }} &bull;
                         <strong>Fecha:</strong> {{ $venta->fecha_anulacion ? \Carbon\Carbon::parse($venta->fecha_anulacion)->format('d/m/Y H:i') : '---' }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    <!-- ALERTA SI LA VENTA FUE CORREGIDA -->
+    @if($venta->fue_corregida)
+        <div class="alert alert-info border-info border-2 rounded-3 shadow-sm mb-4">
+            <div class="d-flex align-items-start gap-3">
+                <i class="bi bi-pencil-square fs-3 text-primary flex-shrink-0"></i>
+                <div class="flex-grow-1">
+                    <h6 class="fw-bold text-primary mb-1">
+                        Nota Corregida ({{ max(1, (int) ($venta->correcciones_count ?? 1)) }} {{ ($venta->correcciones_count ?? 1) == 1 ? 'vez' : 'veces' }}) &bull; Conserva fecha original ({{ \Carbon\Carbon::parse($venta->fecha)->format('d/m/Y') }})
+                    </h6>
+                    <p class="mb-0 small">
+                        <strong>Último motivo:</strong> {{ $venta->motivo_correccion ?: 'Sin motivo registrado' }} &bull;
+                        <strong>Corregido por:</strong> {{ $venta->usuarioCorreccion?->name ?: 'Sistema' }} &bull;
+                        <strong>Fecha corrección:</strong> {{ $venta->fecha_correccion ? \Carbon\Carbon::parse($venta->fecha_correccion)->format('d/m/Y H:i') : '---' }}
+                        @if($venta->monto_anterior_correccion !== null)
+                            &bull; <strong>Monto última corrección:</strong>
+                            Antes {{ $sim }} {{ number_format($venta->monto_anterior_correccion, 2) }} &rarr;
+                            Ahora <span class="fw-bold">{{ $sim }} {{ number_format($venta->total, 2) }}</span>
+                        @endif
                     </p>
                 </div>
             </div>
@@ -567,15 +628,97 @@
                         <div class="fw-bold text-uppercase text-muted mb-2" style="font-size: 0.78125rem;">Abonos Registrados</div>
                         <ul class="list-unstyled mb-0 small">
                             @foreach($venta->pagos as $pago)
-                                <li class="d-flex justify-content-between py-1 border-bottom">
+                                @php
+                                    $montoPagoShow = floatval($pago->monto);
+                                    $esAjusteNegShow = $montoPagoShow < 0;
+                                @endphp
+                                <li class="d-flex justify-content-between align-items-start py-1 border-bottom gap-2">
                                     <div>
                                         <span class="fw-semibold">{{ $pago->metodo_pago }}</span>
+                                        @if($esAjusteNegShow)
+                                            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle ms-1" style="font-size: 0.72rem;">Ajuste / Devolución</span>
+                                        @endif
                                         <div class="text-muted" style="font-size: 0.78125rem;">{{ \Carbon\Carbon::parse($pago->fecha)->format('d/m/y H:i') }}</div>
+                                        @if(!empty($pago->observacion))
+                                            <div class="text-muted" style="font-size: 0.75rem;">{{ $pago->observacion }}</div>
+                                        @endif
                                     </div>
-                                    <span class="fw-bold text-dark font-monospace">{{ $sim }} {{ number_format($pago->monto, 2) }}</span>
+                                    <span class="fw-bold font-monospace {{ $esAjusteNegShow ? 'text-danger' : 'text-dark' }}" style="white-space: nowrap;">
+                                        {{ $esAjusteNegShow ? '- ' : '' }}{{ $sim }} {{ number_format(abs($montoPagoShow), 2) }}
+                                    </span>
                                 </li>
                             @endforeach
                         </ul>
+                    </div>
+                @endif
+
+                @if($venta->correcciones && $venta->correcciones->count() > 0)
+                    <div class="mt-3 pt-2 border-top">
+                        <div class="fw-bold text-uppercase text-primary mb-2" style="font-size: 0.78125rem;">
+                            <i class="bi bi-pencil-square me-1"></i> Historial de Correcciones ({{ $venta->correcciones->count() }})
+                        </div>
+                        <div class="d-flex flex-column gap-2">
+                            @foreach($venta->correcciones->sortByDesc('id') as $corr)
+                                @php
+                                    $resumenArr = is_array($corr->resumen_cambios) ? $corr->resumen_cambios : [];
+                                    $metodoAdjCorr = $resumenArr['metodo_ajuste'] ?? 'Efectivo';
+                                    $etiquetaCajaCorr = match ($corr->resolucion_caja) {
+                                        'ajuste_caja_hoy' => 'Ajuste físico hoy (' . $metodoAdjCorr . ')',
+                                        'ajuste_turno_abierto' => 'Ajuste en turno actual',
+                                        'credito_pendiente' => 'Ajuste en saldo por cobrar',
+                                        'solo_digitacion' => 'Solo error de digitación (sin mov. caja hoy)',
+                                        'sin_gaveta' => 'Ajuste sin gaveta abierta',
+                                        default => 'Sin cambio de monto',
+                                    };
+                                    $resumenDatosCorr = $resumenArr['datos'] ?? [];
+                                    $resumenItemsCorr = $resumenArr['items'] ?? [];
+                                @endphp
+                                <div class="p-2 rounded border bg-light small">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="fw-bold text-dark">{{ $corr->usuario?->name ?: 'Sistema' }}</span>
+                                        <span class="text-muted" style="font-size: 0.75rem;">
+                                            {{ \Carbon\Carbon::parse($corr->fecha_correccion ?? $corr->created_at)->format('d/m/y H:i') }}
+                                        </span>
+                                    </div>
+                                    <div class="mb-1">
+                                        <span class="badge bg-white text-dark border fw-semibold">
+                                            {{ $sim }} {{ number_format($corr->monto_anterior, 2) }} &rarr; {{ $sim }} {{ number_format($corr->monto_nuevo, 2) }}
+                                        </span>
+                                        <span class="badge bg-info-subtle text-primary border border-info-subtle ms-1">
+                                            {{ $etiquetaCajaCorr }}
+                                        </span>
+                                    </div>
+                                    <div class="text-muted mb-1" style="font-size: 0.78rem;">
+                                        <strong>Motivo:</strong> {{ $corr->motivo }}
+                                    </div>
+                                    @if(is_array($resumenDatosCorr) && count($resumenDatosCorr) > 0)
+                                        <ul class="mb-1 ps-3 text-muted" style="font-size: 0.74rem;">
+                                            @foreach($resumenDatosCorr as $rd)
+                                                <li>{{ $rd }}</li>
+                                            @endforeach
+                                        </ul>
+                                    @endif
+                                    @if(is_array($resumenItemsCorr) && count($resumenItemsCorr) > 0)
+                                        <ul class="mb-0 ps-3 text-muted" style="font-size: 0.74rem;">
+                                            @foreach($resumenItemsCorr as $rc)
+                                                @php
+                                                    $nomRc = $rc['nombre'] ?? ($rc['producto'] ?? 'Producto');
+                                                    $antRc = (float) ($rc['antes'] ?? ($rc['antes_unidades'] ?? 0));
+                                                    $despRc = (float) ($rc['despues'] ?? ($rc['despues_unidades'] ?? 0));
+                                                    $difRc = (float) ($rc['diff'] ?? ($rc['delta_unidades'] ?? 0));
+                                                @endphp
+                                                <li>
+                                                    {{ $nomRc }}:
+                                                    {{ number_format($antRc, 0) }}u &rarr;
+                                                    {{ number_format($despRc, 0) }}u
+                                                    ({{ $difRc > 0 ? '+' : '' }}{{ number_format($difRc, 0) }}u)
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
                 @endif
             </div>
@@ -587,7 +730,12 @@
 </div>
 
 <!-- MODAL DE ANULACIÓN DE VENTA -->
-@if($venta->estado !== 'Anulada')
+@if($venta->estado !== 'Anulada' && empty($msgMesCerrado))
+@php
+    $esCajaPasadaAnulShow = ($contextoCaja['es_dia_anterior_o_cerrado'] ?? false)
+        && floatval($contextoCaja['pagado_anterior'] ?? 0) > 0
+        && (!$venta->notasConsolidadas || $venta->notasConsolidadas->count() === 0);
+@endphp
 <div class="modal fade" id="modalAnularVenta" tabindex="-1" aria-labelledby="modalAnularVentaLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -597,7 +745,7 @@
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
-            <form action="{{ route('ventas.anular', $venta->id) }}" method="POST">
+            <form action="{{ route('ventas.anular', $venta->id) }}" method="POST" id="formAnularVentaShow">
                 @csrf
                 <div class="modal-body">
                     <div class="alert alert-warning border-0 small mb-3">
@@ -614,6 +762,46 @@
                         <input type="text" class="form-control bg-light fw-bold" value="{{ $venta->numero_identificador }} - Total: {{ $sim }} {{ number_format($venta->total, 2) }}" readonly>
                     </div>
 
+                    @if($esCajaPasadaAnulShow)
+                        <div class="p-3 rounded-3 border border-info bg-info bg-opacity-10 mb-3" id="boxCajaPasadaAnularShow">
+                            <div class="fw-bold small text-primary mb-1">
+                                <i class="bi bi-safe2 me-1"></i> Venta de día anterior / turno ya cerrado
+                            </div>
+                            <div class="text-muted small mb-2">
+                                El arqueo anterior no se alterará. Elige qué ocurrió hoy con los <strong>{{ $sim }} {{ number_format($contextoCaja['pagado_anterior'], 2) }}</strong> cobrados en esa venta:
+                            </div>
+
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="accion_caja_anulacion" id="radDevolverHoyShow" value="devolver_hoy"
+                                       {{ $arqueoActivo ? 'checked' : 'disabled' }}>
+                                <label class="form-check-label small fw-semibold {{ $arqueoActivo ? 'text-dark' : 'text-muted' }}" for="radDevolverHoyShow">
+                                    Hubo devolución física de dinero hoy en Gaveta
+                                </label>
+                                @if(!$arqueoActivo)
+                                    <div class="text-danger" style="font-size: 0.76rem;">No tienes turno abierto hoy en Gaveta para registrar egreso físico.</div>
+                                @endif
+                            </div>
+
+                            @if($arqueoActivo)
+                                <div class="ms-4 mb-2" id="wrapMetodoDevolucionShow">
+                                    <label class="form-label small fw-bold text-muted mb-1">Método de devolución hoy:</label>
+                                    <select name="metodo_devolucion" id="metodoDevolucionShow" class="form-select form-select-sm w-auto">
+                                        <option value="Efectivo" {{ strtolower($venta->metodo_pago ?? '') !== 'qr' ? 'selected' : '' }}>Efectivo</option>
+                                        <option value="QR" {{ strtolower($venta->metodo_pago ?? '') === 'qr' ? 'selected' : '' }}>QR</option>
+                                    </select>
+                                </div>
+                            @endif
+
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="accion_caja_anulacion" id="radSoloAnulacionShow" value="solo_anulacion"
+                                       {{ !$arqueoActivo ? 'checked' : '' }}>
+                                <label class="form-check-label small fw-semibold text-dark" for="radSoloAnulacionShow">
+                                    Fue nota duplicada / error de digitación (hoy no sale dinero)
+                                </label>
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="mb-3">
                         <label for="motivo" class="form-label fw-bold small text-slate-700">Motivo de anulación <span class="text-danger">*</span></label>
                         <textarea class="form-control" name="motivo" id="motivo" rows="3" required placeholder="Ej: Error en digitación de productos, devolución del cliente..."></textarea>
@@ -623,17 +811,40 @@
                         <span class="text-muted me-1" style="font-size: 0.78125rem;">Motivos rápidos:</span>
                         <button type="button" class="btn btn-outline-secondary btn-xs py-0 px-2" onclick="document.getElementById('motivo').value='Error en digitación de productos'">Error en digitación</button>
                         <button type="button" class="btn btn-outline-secondary btn-xs py-0 px-2" onclick="document.getElementById('motivo').value='Devolución total por el cliente'">Devolución de cliente</button>
-                        <button type="button" class="btn btn-outline-secondary btn-xs py-0 px-2" onclick="document.getElementById('motivo').value='Cambio de método de pago'">Cambio método de pago</button>
+                        <button type="button" class="btn btn-outline-secondary btn-xs py-0 px-2" onclick="document.getElementById('motivo').value='Registro duplicado'">Registro duplicado</button>
                     </div>
                 </div>
                 <div class="modal-footer d-flex justify-content-between">
                     <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-danger fw-bold px-4">Confirmar Anulación</button>
+                    <button type="submit" class="btn btn-danger fw-bold px-4" id="btnConfirmarAnularShow">Confirmar Anulación</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var radDevolver = document.getElementById('radDevolverHoyShow');
+    var radSolo = document.getElementById('radSoloAnulacionShow');
+    var wrapMetodo = document.getElementById('wrapMetodoDevolucionShow');
+    function syncMetodoAnulShow() {
+        if (!wrapMetodo || !radDevolver) return;
+        wrapMetodo.style.display = radDevolver.checked ? '' : 'none';
+    }
+    if (radDevolver) radDevolver.addEventListener('change', syncMetodoAnulShow);
+    if (radSolo) radSolo.addEventListener('change', syncMetodoAnulShow);
+    syncMetodoAnulShow();
+
+    var formAnul = document.getElementById('formAnularVentaShow');
+    var btnAnul = document.getElementById('btnConfirmarAnularShow');
+    if (formAnul && btnAnul) {
+        formAnul.addEventListener('submit', function() {
+            btnAnul.disabled = true;
+            btnAnul.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Anulando...';
+        });
+    }
+});
+</script>
 @endif
 
 @endsection

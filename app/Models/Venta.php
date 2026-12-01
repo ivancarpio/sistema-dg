@@ -39,6 +39,16 @@ class Venta extends Model
         return $this->belongsTo(User::class, 'id_usuario_anulacion');
     }
 
+    public function usuarioCorreccion()
+    {
+        return $this->belongsTo(User::class, 'id_usuario_correccion');
+    }
+
+    public function correcciones()
+    {
+        return $this->hasMany(VentaCorreccion::class, 'id_venta')->orderByDesc('fecha_correccion')->orderByDesc('id');
+    }
+
     public function pagos()
     {
         return $this->hasMany(PagoVenta::class, 'id_venta');

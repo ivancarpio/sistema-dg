@@ -1213,13 +1213,6 @@
                                     </a>
                                 </div>
                             @endif
-                            @if(session('anulada_id'))
-                                <div class="mt-2">
-                                    <a href="/pos?rehacer_venta={{ session('anulada_id') }}" class="btn btn-sm btn-primary text-white fw-bold shadow-sm rounded-pill px-3 py-1" style="font-size: 0.8rem;">
-                                        <i class="bi bi-arrow-repeat me-1"></i> Rehacer esta Venta en Caja Ahora
-                                    </a>
-                                </div>
-                            @endif
                         </div>
                     </div>
                     <button type="button" class="btn-close-toast" data-bs-dismiss="alert" aria-label="Cerrar" title="Cerrar"><i class="bi bi-x-lg"></i></button>

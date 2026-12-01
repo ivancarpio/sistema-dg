@@ -69,18 +69,22 @@
         display: inline-flex;
         flex-direction: column;
         align-items: stretch;
-        gap: 5px;
-        min-width: 112px;
+        gap: 4px;
+        min-width: 154px;
     }
     .ventas-acciones-row {
-        display: inline-flex;
+        display: flex;
         align-items: center;
         justify-content: flex-end;
         gap: 4px;
         flex-wrap: nowrap;
     }
+    .ventas-acciones-row > .btn-venta-accion,
+    .ventas-acciones-row > .btn-venta-half {
+        flex: 1 1 0;
+    }
     .btn-venta-accion {
-        height: 30px !important;
+        height: 29px !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -108,8 +112,8 @@
         line-height: 1 !important;
     }
     .btn-venta-icon {
-        width: 30px !important;
-        height: 30px !important;
+        width: 29px !important;
+        height: 29px !important;
         padding: 0 !important;
         border-radius: 7px !important;
         display: inline-flex !important;
@@ -603,11 +607,25 @@
                     <tbody>
                         @php
                             $entornoSunatActual = \App\Models\ConfiguracionFiscal::datos()->sunat_entorno ?? 'SIMULADO';
+                            $puedeEditarVentas = auth()->check() && auth()->user()->tienePermiso('anular_ventas');
+                            $mesesCerradosArr = $mesesCerrados ?? [];
                         @endphp
                         @forelse($ventas as $venta)
                         @php
                             $esAnulada = ($venta->estado === 'Anulada');
                             $esFisica  = empty($venta->serie) && ($venta->tipo_documento === 'T' || empty($venta->tipo_documento)) && !str_starts_with($venta->numero_nota ?? '', 'SYS-');
+                            $mesVenta  = !empty($venta->fecha) ? \Carbon\Carbon::parse($venta->fecha)->format('Y-m') : null;
+                            $esMesCerrado = $mesVenta && in_array($mesVenta, $mesesCerradosArr, true);
+                            $esAceptadoSunat = ($venta->es_comprobante_electronico && $venta->estado_sunat === 'ACEPTADO');
+                            $esConsolidadaNota = !empty($venta->comprobante_consolidado_id);
+                            $esConsolidadoPadre = ($venta->notasConsolidadas && $venta->notasConsolidadas->count() > 0);
+                            $ctxV = $contextosCaja[$venta->id] ?? ['pagado_anterior' => floatval($venta->monto_pagado ?? 0), 'es_dia_anterior_o_cerrado' => false, 'metodo_sugerido' => 'Efectivo'];
+                            $puedeCorregir = !$esAnulada && !$esMesCerrado && !$esAceptadoSunat && !$esConsolidadaNota && !$esConsolidadoPadre;
+                            $razonBloqueoCorregir = $esMesCerrado
+                                ? "Mes {$mesVenta} cerrado oficialmente en Cierre de Mes"
+                                : ($esAceptadoSunat
+                                    ? 'Comprobante electrónico oficial aceptado ante impuestos (bloqueado)'
+                                    : (($esConsolidadaNota || $esConsolidadoPadre) ? 'Comprobante vinculado a consolidación de notas' : ''));
                         @endphp
                         <tr class="{{ $esAnulada ? 'fila-anulada' : '' }}">
                             
@@ -739,7 +757,22 @@
                                             @endif
                                         </div>
                                     @endif
-                                    @if($venta->venta_origen_id)
+                                    @if($venta->fue_corregida)
+                                        <div class="mt-1 p-1.5 rounded-2 bg-primary bg-opacity-10 border border-primary-subtle" style="font-size: 0.74rem; line-height: 1.25;">
+                                            <div class="fw-bold text-primary">
+                                                <i class="bi bi-pencil-square me-0.5"></i> Corregida{{ ($venta->correcciones_count ?? 1) > 1 ? ' (' . $venta->correcciones_count . 'x)' : '' }}
+                                            </div>
+                                            <div class="text-dark">
+                                                Por {{ $venta->usuarioCorreccion->name ?? 'Usuario' }} · {{ $venta->fecha_correccion ? \Carbon\Carbon::parse($venta->fecha_correccion)->format('d/m H:i') : '' }}
+                                            </div>
+                                            @if($venta->monto_anterior_correccion !== null && floatval($venta->monto_anterior_correccion) != floatval($venta->total))
+                                                <div class="text-muted">Antes: {{ $monedaSimbolo }} {{ number_format($venta->monto_anterior_correccion, 2) }} → {{ $monedaSimbolo }} {{ number_format($venta->total, 2) }}</div>
+                                            @endif
+                                            @if($venta->motivo_correccion)
+                                                <div class="text-secondary fst-italic text-truncate" style="max-width: 210px;" title="{{ $venta->motivo_correccion }}">"{{ $venta->motivo_correccion }}"</div>
+                                            @endif
+                                        </div>
+                                    @elseif($venta->venta_origen_id)
                                         <div class="small text-primary fw-semibold" style="font-size: 0.78125rem;">
                                             <i class="bi bi-arrow-repeat me-0.5"></i> Corregida de #{{ optional($venta->ventaOrigen)->numero_nota ?? ('SYS-'.$venta->venta_origen_id) }}
                                         </div>
@@ -751,7 +784,7 @@
                             <td class="text-end pe-3 pe-xl-4" style="white-space: nowrap;">
                                 <div class="ventas-acciones-wrap">
                                     <div class="ventas-acciones-row">
-                                        <!-- Botón Ver Detalle / Comprobante -->
+                                        <!-- Botón Ver Detalle / Comprobante (Ojito) -->
                                         <a href="{{ route('ventas.show', $venta->id) }}" class="btn btn-sm btn-outline-primary btn-venta-icon" title="Ver detalle completo del comprobante">
                                             <i class="bi bi-eye-fill fs-6"></i>
                                         </a>
@@ -760,35 +793,58 @@
                                         <a href="/ventas/{{ $venta->id }}/pdf" target="_blank" class="btn btn-sm btn-outline-danger btn-venta-accion" title="Descargar / Imprimir Comprobante en PDF">
                                             <i class="bi bi-file-earmark-pdf-fill"></i> <span>PDF</span>
                                         </a>
+                                    </div>
 
-                                        <!-- Botón Rehacer Venta (Únicamente visible en ventas anuladas) -->
-                                        @if($esAnulada)
-                                            <a href="/pos?rehacer_venta={{ $venta->id }}" class="btn btn-sm btn-outline-primary shadow-sm btn-venta-accion" title="Rehacer esta venta anulada en caja (cargar productos y precios automáticamente)">
-                                                <i class="bi bi-arrow-repeat"></i> <span>Rehacer</span>
+                                    @if(!$esAnulada && $puedeEditarVentas)
+                                    <div class="ventas-acciones-row">
+                                        <!-- Botón Corregir (reemplaza a Rehacer; bloqueado si mes cerrado o SUNAT ACEPTADO) -->
+                                        @if($puedeCorregir)
+                                            <a href="{{ route('ventas.corregir', $venta->id) }}"
+                                               class="btn btn-sm btn-outline-primary btn-venta-accion btn-venta-half"
+                                               title="Corregir productos, cantidades, devolución parcial o datos manteniendo fecha original">
+                                                <i class="bi bi-pencil-square"></i> <span>Corregir</span>
                                             </a>
                                         @else
-                                            <!-- Botón Anular con Modal (Para notas activas / completadas) -->
-                                            @if(auth()->check() && auth()->user()->tienePermiso('anular_ventas'))
-                                            <button type="button" 
-                                                    class="btn btn-sm btn-outline-warning btn-venta-accion btn-abrir-modal-anular" 
-                                                    data-bs-toggle="modal" 
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-secondary btn-venta-accion btn-venta-half opacity-50"
+                                                    disabled
+                                                    title="{{ $razonBloqueoCorregir }}">
+                                                <i class="bi bi-lock-fill"></i> <span>Corregir</span>
+                                            </button>
+                                        @endif
+
+                                        <!-- Botón Anular (exclusivo cancelación total / duplicado; bloqueado si mes cerrado) -->
+                                        @if($esMesCerrado || $esConsolidadaNota)
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-secondary btn-venta-accion btn-venta-half opacity-50"
+                                                    disabled
+                                                    title="{{ $esMesCerrado ? "Mes {$mesVenta} cerrado oficialmente en Cierre de Mes" : 'Nota consolidada: anula primero el comprobante consolidado' }}">
+                                                <i class="bi bi-lock-fill"></i> <span>Anular</span>
+                                            </button>
+                                        @else
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-warning btn-venta-accion btn-venta-half btn-abrir-modal-anular"
+                                                    data-bs-toggle="modal"
                                                     data-bs-target="#modalAnularVenta"
                                                     data-id="{{ $venta->id }}"
-                                                    data-nota="{{ $venta->numero_nota ?? ('SYS-'.str_pad($venta->id, 6, '0', STR_PAD_LEFT)) }}"
+                                                    data-nota="{{ $venta->numero_identificador }}"
                                                     data-cliente="{{ $venta->cliente }}"
                                                     data-total="{{ number_format($venta->total, 2) }}"
-                                                    title="Anular venta y registrar motivo">
+                                                    data-requiere-caja-hoy="{{ ($ctxV['es_dia_anterior_o_cerrado'] && $ctxV['pagado_anterior'] > 0) ? '1' : '0' }}"
+                                                    data-monto-pagado="{{ number_format($ctxV['pagado_anterior'], 2, '.', '') }}"
+                                                    data-metodo-sugerido="{{ $ctxV['metodo_sugerido'] }}"
+                                                    title="Anular venta completa y devolver 100% de stock">
                                                 <i class="bi bi-x-octagon-fill"></i> <span>Anular</span>
                                             </button>
-                                            @endif
                                         @endif
                                     </div>
+                                    @endif
 
                                     <!-- Botón Cobrar Saldo Pendiente debajo sin ensanchar la columna -->
                                     @if(!$esAnulada && empty($venta->comprobante_consolidado_id) && floatval($venta->saldo_pendiente ?? 0) > 0)
-                                    <button type="button" 
-                                            class="btn btn-sm btn-success shadow-sm btn-venta-cobrar btn-abrir-modal-cobro" 
-                                            data-bs-toggle="modal" 
+                                    <button type="button"
+                                            class="btn btn-sm btn-success shadow-sm btn-venta-cobrar btn-abrir-modal-cobro"
+                                            data-bs-toggle="modal"
                                             data-bs-target="#modalCobrarNotaVenta"
                                             data-id="{{ $venta->id }}"
                                             data-nota="{{ $venta->numero_nota ?? ('SYS-'.str_pad($venta->id, 6, '0', STR_PAD_LEFT)) }}"
@@ -966,7 +1022,43 @@
 
                     <div class="alert alert-warning border-0 small py-2 mb-3">
                         <i class="bi bi-info-circle me-1"></i>
-                        Al anular, el monto se descontará de la caja, todos los artículos vendidos <strong>volverán automáticamente al stock</strong> y se guardará tu nombre en la bitácora de auditoría.
+                        Al anular, todos los artículos vendidos <strong>volverán automáticamente al 100% al stock</strong> y se guardará tu nombre en la bitácora. Si solo necesitas devolver una parte o cambiar ítems, usa <strong>Corregir</strong>.
+                    </div>
+
+                    <!-- Bloque dinámico cuando es venta pagada de día anterior / turno cerrado -->
+                    <div id="boxCajaPasadaAnular" class="p-3 rounded-3 border border-warning bg-warning bg-opacity-10 mb-3 text-start" style="display:none;">
+                        <div class="fw-bold text-dark small mb-2">
+                            <i class="bi bi-safe2-fill text-warning-emphasis me-1"></i> Venta de Día / Turno Anterior (Ya cobrada: {{ $monedaSimbolo }} <span id="anularMontoPagadoSpan">0.00</span>)
+                        </div>
+                        <div class="list-group gap-2 mb-2">
+                            <label class="list-group-item list-group-item-action rounded-3 border p-2 small cursor-pointer">
+                                <div class="d-flex align-items-start gap-2">
+                                    <input class="form-check-input mt-1" type="radio" name="accion_caja_anulacion" id="anularOptDevolverHoy" value="devolver_hoy" {{ !empty($arqueoActivo) ? '' : 'disabled' }}>
+                                    <div>
+                                        <strong class="d-block text-dark">Sí, se devolvió dinero de la caja hoy</strong>
+                                        <small class="text-muted">Registra un egreso en tu Gaveta abierta actual ({{ !empty($arqueoActivo) ? 'Turno #' . $arqueoActivo->id : 'Sin turno abierto hoy' }}) sin alterar el arqueo cerrado anterior.</small>
+                                    </div>
+                                </div>
+                            </label>
+                            <label class="list-group-item list-group-item-action rounded-3 border p-2 small cursor-pointer">
+                                <div class="d-flex align-items-start gap-2">
+                                    <input class="form-check-input mt-1" type="radio" name="accion_caja_anulacion" id="anularOptSoloDuplicado" value="solo_anulacion" checked>
+                                    <div>
+                                        <strong class="d-block text-dark">Fue registro duplicado / error (hoy NO sale dinero)</strong>
+                                        <small class="text-muted">Anula la nota y devuelve el stock sin tocar la caja de hoy ni arqueos cerrados.</small>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div id="boxMetodoDevAnular" class="pt-2 border-top border-warning-subtle" style="display:none;">
+                            <label class="form-label fw-bold small text-dark mb-1">Método devuelto hoy:</label>
+                            <div class="btn-group btn-group-sm w-100" role="group">
+                                <input type="radio" class="btn-check" name="metodo_devolucion" id="anularMetEf" value="Efectivo" checked>
+                                <label class="btn btn-outline-success fw-bold" for="anularMetEf"><i class="bi bi-cash me-1"></i>Efectivo</label>
+                                <input type="radio" class="btn-check" name="metodo_devolucion" id="anularMetQr" value="QR">
+                                <label class="btn btn-outline-primary fw-bold" for="anularMetQr"><i class="bi bi-qr-code me-1"></i>QR</label>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Motivo obligatorio -->
@@ -977,11 +1069,9 @@
 
                         <!-- Botones rápidos de motivo -->
                         <div class="d-flex flex-wrap gap-1 mb-2">
-                            <button type="button" class="btn-motivo-rapido" onclick="seleccionarMotivoRapido('Error de digitación o monto')">Error de tipeo</button>
-                            <button type="button" class="btn-motivo-rapido" onclick="seleccionarMotivoRapido('Cliente canceló la compra')">Cliente canceló</button>
-                            <button type="button" class="btn-motivo-rapido" onclick="seleccionarMotivoRapido('Devolución de mercadería defectuosa')">Mercadería devuelta</button>
-                            <button type="button" class="btn-motivo-rapido" onclick="seleccionarMotivoRapido('Cliente no contaba con el dinero completo')">Falta de dinero</button>
-                            <button type="button" class="btn-motivo-rapido" onclick="seleccionarMotivoRapido('Cambio de método de pago o talonario')">Cambio de forma de pago</button>
+                            <button type="button" class="btn-motivo-rapido" onclick="seleccionarMotivoRapido('Venta registrada por duplicado')">Registro duplicado</button>
+                            <button type="button" class="btn-motivo-rapido" onclick="seleccionarMotivoRapido('Cliente canceló toda la compra')">Cancelación total</button>
+                            <button type="button" class="btn-motivo-rapido" onclick="seleccionarMotivoRapido('Devolución total de mercadería')">Devolución completa</button>
                         </div>
 
                         <textarea name="motivo" 
@@ -1109,6 +1199,19 @@ document.addEventListener('DOMContentLoaded', function() {
     const txtCliente = document.getElementById('anularNotaCliente');
     const txtTotal = document.getElementById('anularNotaTotal');
     const inputMotivo = document.getElementById('inputMotivoAnulacion');
+    const boxCajaPasada = document.getElementById('boxCajaPasadaAnular');
+    const spanPagadoAnular = document.getElementById('anularMontoPagadoSpan');
+    const optDevolverHoy = document.getElementById('anularOptDevolverHoy');
+    const optSoloDuplicado = document.getElementById('anularOptSoloDuplicado');
+    const boxMetodoDevAnular = document.getElementById('boxMetodoDevAnular');
+
+    function syncMetodoDevAnular() {
+        if (boxMetodoDevAnular) {
+            boxMetodoDevAnular.style.display = (optDevolverHoy && optDevolverHoy.checked) ? 'block' : 'none';
+        }
+    }
+    if (optDevolverHoy) optDevolverHoy.addEventListener('change', syncMetodoDevAnular);
+    if (optSoloDuplicado) optSoloDuplicado.addEventListener('change', syncMetodoDevAnular);
 
     document.querySelectorAll('.btn-abrir-modal-anular').forEach(btn => {
         btn.addEventListener('click', function() {
@@ -1116,12 +1219,29 @@ document.addEventListener('DOMContentLoaded', function() {
             const nota = this.getAttribute('data-nota');
             const cli = this.getAttribute('data-cliente');
             const tot = this.getAttribute('data-total');
+            const reqCajaHoy = this.getAttribute('data-requiere-caja-hoy') === '1';
+            const montoPagado = parseFloat(this.getAttribute('data-monto-pagado') || '0');
+            const metSug = this.getAttribute('data-metodo-sugerido') || 'Efectivo';
 
             formAnular.action = `/ventas/${id}/anular`;
             txtNumero.textContent = nota;
             txtCliente.textContent = cli;
             txtTotal.textContent = tot;
             inputMotivo.value = '';
+
+            if (boxCajaPasada) {
+                boxCajaPasada.style.display = (reqCajaHoy && montoPagado > 0) ? 'block' : 'none';
+            }
+            if (spanPagadoAnular) spanPagadoAnular.textContent = montoPagado.toFixed(2);
+            if (optSoloDuplicado) optSoloDuplicado.checked = true;
+            const metEf = document.getElementById('anularMetEf');
+            const metQr = document.getElementById('anularMetQr');
+            if (metEf && metQr) {
+                metQr.checked = (metSug === 'QR');
+                metEf.checked = (metSug !== 'QR');
+            }
+            syncMetodoDevAnular();
+
             setTimeout(() => inputMotivo.focus(), 400);
         });
     });

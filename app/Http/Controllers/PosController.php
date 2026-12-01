@@ -11,7 +11,6 @@ use App\Models\Categoria;
 use App\Models\Cliente;
 use App\Models\ArqueoCaja;
 use App\Models\PagoVenta;
-use App\Models\MovimientoCaja;
 use App\Models\Configuracion;
 use App\Models\ConfiguracionFiscal;
 use App\Models\SerieComprobante;
@@ -39,99 +38,12 @@ class PosController extends Controller
             ->orderBy('total_compras', 'desc')
             ->get();
 
-        $ventaRehacer = null;
-        $carritoRehacer = [];
-
-        // Rehacer venta anulada o previa: restaurar productos y precios tal cual se cobró
-        if ($request->filled('rehacer_venta')) {
-            $idVenta = intval($request->rehacer_venta);
-            $ventaRehacer = Venta::with([
-                'detalles.producto.marca', 
-                'detalles.producto.unidad', 
-                'detalles.producto.unidadSecundaria',
-                'detalles.producto.categoria',
-                'clienteRelacionado',
-                'pagos',
-                'ventaReemplazo'
-            ])->find($idVenta);
-
-            if ($ventaRehacer && ($ventaRehacer->estado !== 'Anulada' || ($ventaRehacer->ventaReemplazo && $ventaRehacer->ventaReemplazo->estado !== 'Anulada'))) {
-                session()->flash('error', $ventaRehacer->estado !== 'Anulada'
-                    ? "Solo se pueden rehacer notas anuladas (#{$ventaRehacer->numero_nota} sigue activa)."
-                    : "La nota #{$ventaRehacer->numero_nota} ya fue rehecha anteriormente."
-                );
-                $ventaRehacer = null;
-            }
-
-            if ($ventaRehacer) {
-                foreach ($ventaRehacer->detalles as $det) {
-                    $p = $det->producto;
-                    if (!$p) continue;
-
-                    $unidadMedidaDet = trim($det->unidad_medida ?? '');
-                    $factorDet = floatval($det->factor_conversion ?? 1);
-                    $nombreSec = optional($p->unidadSecundaria)->nombre;
-
-                    // Determinar si fue vendido en unidad secundaria
-                    $esSec = ($factorDet > 1) || (!empty($nombreSec) && strcasecmp($unidadMedidaDet, $nombreSec) === 0);
-                    $tipoUnidad = $esSec ? 'secundaria' : 'base';
-
-                    $unidadBase = optional($p->unidad)->nombre ?? 'Pieza';
-                    $unidadSec = $nombreSec ?? 'Paquete';
-                    $factorSec = max(1, floatval($p->factor_conversion ?? 1));
-                    $factorEfectivo = $esSec ? (($factorDet > 1) ? $factorDet : $factorSec) : 1;
-
-                    $pVentaBase = floatval($p->precio_venta ?? 0);
-                    $pClienteBase = ($p->precio_cliente !== null && floatval($p->precio_cliente) > 0) ? floatval($p->precio_cliente) : $pVentaBase;
-                    $tienePCBase = ($p->precio_cliente !== null && floatval($p->precio_cliente) > 0);
-
-                    $pVentaSec = floatval($p->precio_venta_secundario ?? 0);
-                    $pClienteSec = ($p->precio_cliente_secundario !== null && floatval($p->precio_cliente_secundario) > 0) ? floatval($p->precio_cliente_secundario) : $pVentaSec;
-                    $tienePCSec = ($p->precio_cliente_secundario !== null && floatval($p->precio_cliente_secundario) > 0);
-
-                    $stockBase = intval($p->stock ?? 0);
-                    $stockMax = $esSec ? intval(floor($stockBase / $factorEfectivo)) : $stockBase;
-                    $cantVendida = floatval($det->cantidad);
-
-                    $precioCobrado = floatval($det->precio_unitario);
-
-                    $carritoRehacer[] = [
-                        'key' => "{$p->id}_{$tipoUnidad}",
-                        'id' => $p->id,
-                        'codigo' => $p->codigo ?? '',
-                        'nombre' => $p->nombre,
-                        'tipoUnidad' => $tipoUnidad,
-                        'unidadMedida' => $unidadMedidaDet ?: ($esSec ? $unidadSec : $unidadBase),
-                        'factorConversion' => $factorEfectivo,
-                        'tieneSecundaria' => !empty($p->id_unidad_secundaria),
-                        'unidadBase' => $unidadBase,
-                        'unidadSecundaria' => $unidadSec,
-                        'factorSecundaria' => $factorSec,
-                        'precioVentaBase' => $pVentaBase,
-                        'precioClienteBase' => $pClienteBase,
-                        'tienePrecioClienteBase' => $tienePCBase,
-                        'precioVentaSecundario' => $pVentaSec,
-                        'precioClienteSecundario' => $pClienteSec,
-                        'tienePrecioClienteSec' => $tienePCSec,
-                        'stockBase' => $stockBase,
-                        'precioVenta' => $esSec ? $pVentaSec : $pVentaBase,
-                        'precioCliente' => $esSec ? $pClienteSec : $pClienteBase,
-                        'tienePrecioCliente' => $esSec ? $tienePCSec : $tienePCBase,
-                        'precio' => $precioCobrado, // Precio exacto con el que se cobró
-                        'esTarifaCliente' => ($ventaRehacer->tipo_tarifa === 'Regular'),
-                        'cantidad' => $cantVendida,
-                        'stockMaximo' => $stockMax,
-                    ];
-                }
-            }
-        }
-
         $arqueoActivo = ArqueoCaja::sesionActiva();
         $tipoCambio = app(\App\Services\TipoCambioService::class)->actual();
         $configFiscal = \App\Models\ConfiguracionFiscal::datos();
         $seriesComprobantes = \App\Models\SerieComprobante::where('activo', true)->get()->keyBy('tipo_documento');
 
-        return view('pos.index', compact('productos', 'categorias', 'clientes', 'clientesHistorial', 'ventaRehacer', 'carritoRehacer', 'arqueoActivo', 'tipoCambio', 'configFiscal', 'seriesComprobantes'));
+        return view('pos.index', compact('productos', 'categorias', 'clientes', 'clientesHistorial', 'arqueoActivo', 'tipoCambio', 'configFiscal', 'seriesComprobantes'));
     }
 
     /**
@@ -262,36 +174,10 @@ class PosController extends Controller
             // 1. Obtener sesión activa de Gaveta de Efectivo solo si el usuario la abrió manualmente (no abrir automática)
             $arqueoActivo = ArqueoCaja::sesionActivaLocked();
 
-            // Bloqueo y validación de venta rehecha antes de operar pagos/stock
-            $ventaOrigen = null;
-            if ($request->filled('venta_origen_id')) {
-                $ventaOrigen = Venta::with(['pagos'])->lockForUpdate()->find(intval($request->venta_origen_id));
-                if (!$ventaOrigen) {
-                    throw new \RuntimeException('La venta original que intentas rehacer no existe.');
-                }
-                if ($ventaOrigen->estado !== 'Anulada') {
-                    throw new \RuntimeException("Solo se pueden rehacer notas previamente anuladas (la nota #{$ventaOrigen->numero_nota} sigue activa).");
-                }
-                if (Venta::where('venta_origen_id', $ventaOrigen->id)->where('estado', '!=', 'Anulada')->exists()) {
-                    throw new \RuntimeException("La nota #{$ventaOrigen->numero_nota} ya fue rehecha en otro comprobante activo.");
-                }
-            }
-
             $metodoPago = $request->metodo_pago;
-            $pagadoAnterior = $ventaOrigen ? round(floatval($ventaOrigen->monto_pagado ?? 0), 2) : 0.0;
             $montoAdelanto = 0.0;
 
-            if ($ventaOrigen && $pagadoAnterior > 0) {
-                // La venta original ya fue pagada; el nuevo total queda cubierto por el pago previo +/- ajuste
-                $montoPagado    = $totalVenta;
-                $saldoPendiente = 0.00;
-                $metodoAdelanto = null;
-                $estado         = 'Completada';
-                $condicionPago  = 'CONTADO';
-                if ($metodoPago === 'Por Pagar') {
-                    $metodoPago = ($totalVenta > $pagadoAnterior) ? $request->input('metodo_diferencia', 'Efectivo') : ($ventaOrigen->metodo_pago ?: 'Efectivo');
-                }
-            } elseif ($metodoPago === 'Por Pagar') {
+            if ($metodoPago === 'Por Pagar') {
                 $montoAdelanto = round(max(0, floatval($request->monto_adelanto ?? 0)), 2);
                 if ($montoAdelanto > $totalVenta) {
                     $montoAdelanto = $totalVenta;
@@ -411,7 +297,6 @@ class PosController extends Controller
 
             // Registrar venta
             $venta = new Venta();
-            $venta->venta_origen_id = $ventaOrigen ? $ventaOrigen->id : null;
             $venta->id_cliente      = $idCliente;
             $venta->cliente         = $request->cliente;
             $venta->tipo_tarifa     = $request->input('tipo_tarifa', 'Ocasional');
@@ -433,15 +318,8 @@ class PosController extends Controller
             $venta->igv                = $desglose['igv'];
             $venta->descuento          = $desglose['descuento'];
             $venta->estado_sunat       = $estadoSunat;
-
-            // Si es venta rehecha y no cambió el total o fue crédito sin cobro previo, conservar fecha original
-            if ($ventaOrigen && ($ventaOrigen->total == $totalVenta || floatval($ventaOrigen->monto_pagado ?? 0) == 0)) {
-                $venta->fecha = $ventaOrigen->fecha ?: now();
-            } else {
-                $venta->fecha = now();
-            }
-
-            $venta->total           = $totalVenta;
+            $venta->fecha              = now();
+            $venta->total              = $totalVenta;
             $venta->numero_nota     = $numeroFinal;
             $venta->estado          = $estado;
             $venta->save();
@@ -493,98 +371,32 @@ class PosController extends Controller
                 $movimiento->cantidad       = $unidadesFisicas;
                 $movimiento->stock_anterior = $stockAnterior;
                 $movimiento->stock_nuevo    = $stockNuevo;
-                $movimiento->motivo         = 'Venta en POS #' . $numeroFinal . $textoUnidad . ($ventaOrigen ? ' (Rehecha de #' . ($ventaOrigen->numero_nota ?? $ventaOrigen->id) . ')' : '');
+                $movimiento->motivo         = 'Venta en POS #' . $numeroFinal . $textoUnidad;
                 $movimiento->fecha          = now();
                 $movimiento->save();
             }
 
-            // GESTIÓN DE COBRO Y ARQUEO (REGLAS CONTABLES)
-            $mensajeDiferencia = "";
-
-            if ($ventaOrigen && floatval($ventaOrigen->monto_pagado ?? 0) > 0) {
-                // La venta original YA había sido pagada en su momento
-                $pagadoAnterior = floatval($ventaOrigen->monto_pagado);
-                $diferencia = round($totalVenta - $pagadoAnterior, 2);
-
-                if ($diferencia > 0) {
-                    // ESCENARIO B: El total SUBIÓ (el cliente paga la diferencia hoy)
-                    $metodoDif = $request->input('metodo_diferencia', $metodoPago);
-                    $sim = Configuracion::monedaSimbolo();
-                    $this->registrarPagoPos(
-                        $venta->id,
-                        $arqueoActivo,
-                        $idCliente,
-                        $idUsuario,
-                        $diferencia,
-                        $metodoDif,
-                        "Diferencia por venta rehecha #{$ventaOrigen->numero_nota} (+{$sim} " . number_format($diferencia, 2) . ")",
-                        $request->input('referencia_diferencia', null)
-                    );
-
-                    $mensajeDiferencia = " | Se cobró la diferencia de +{$sim} " . number_format($diferencia, 2) . " mediante " . $metodoDif;
-
-                } elseif ($diferencia < 0) {
-                    // ESCENARIO C: El total BAJÓ (hay dinero a favor del cliente)
-                    $sobrante = abs($diferencia);
-                    $resolucion = $request->input('resolucion_diferencia', 'saldo_favor');
-                    $sim = Configuracion::monedaSimbolo();
-
-                    if ($resolucion === 'devolucion_efectivo') {
-                        if (!$arqueoActivo) {
-                            throw new \RuntimeException('No hay una sesión abierta en Gaveta de Efectivo para registrar devolución física. Abre turno en Gaveta o elige acreditar Saldo a Favor.');
-                        }
-                        if ($arqueoActivo->efectivo_esperado < $sobrante) {
-                            throw new \RuntimeException("Efectivo insuficiente en Gaveta para devolver {$sim} " . number_format($sobrante, 2) . " (Disponible: {$sim} " . number_format($arqueoActivo->efectivo_esperado, 2) . ").");
-                        }
-                        MovimientoCaja::create([
-                            'arqueo_caja_id' => $arqueoActivo->id,
-                            'id_usuario'     => $idUsuario,
-                            'id_venta'       => $venta->id,
-                            'tipo'           => 'egreso_devolucion',
-                            'metodo_pago'    => 'Efectivo',
-                            'monto'          => $sobrante,
-                            'motivo'         => "Devolución por corrección de Nota #{$ventaOrigen->numero_nota} (rehecha en #{$numeroFinal})",
-                            'fecha'          => now(),
-                        ]);
-
-                        $arqueoActivo->increment('total_egresos', $sobrante);
-                        $mensajeDiferencia = " | Se registró egreso en caja de -{$sim} " . number_format($sobrante, 2) . " por devolución física al cliente";
-
-                    } else {
-                        if (!$idCliente) {
-                            throw new \RuntimeException('No se puede acreditar Saldo a Favor a un cliente ocasional sin cuenta registrada. Selecciona "Devolución en Efectivo de Caja".');
-                        }
-                        $cliObj = Cliente::lockForUpdate()->find($idCliente);
-                        if (!$cliObj) {
-                            throw new \RuntimeException('El cliente seleccionado no existe para acreditar saldo a favor.');
-                        }
-                        $cliObj->increment('saldo_favor', $sobrante);
-                        $mensajeDiferencia = " | Se abonaron {$sim} " . number_format($sobrante, 2) . " como saldo a favor del cliente";
-                    }
-                }
-            } else {
-                // Venta normal directa o venta rehecha de una no pagada
-                if ($metodoPago === 'Efectivo' || $metodoPago === 'QR') {
-                    $this->registrarPagoPos(
-                        $venta->id,
-                        $arqueoActivo,
-                        $idCliente,
-                        Auth::id() ?? 1,
-                        $montoPagado,
-                        $metodoPago,
-                        'Cobro POS Nota #' . $numeroFinal
-                    );
-                } elseif ($metodoPago === 'Por Pagar' && $montoAdelanto > 0) {
-                    $this->registrarPagoPos(
-                        $venta->id,
-                        $arqueoActivo,
-                        $idCliente,
-                        Auth::id() ?? 1,
-                        $montoAdelanto,
-                        $metodoAdelanto,
-                        'Adelanto en Nota #' . $numeroFinal
-                    );
-                }
+            // GESTIÓN DE COBRO Y ARQUEO
+            if ($metodoPago === 'Efectivo' || $metodoPago === 'QR') {
+                $this->registrarPagoPos(
+                    $venta->id,
+                    $arqueoActivo,
+                    $idCliente,
+                    Auth::id() ?? 1,
+                    $montoPagado,
+                    $metodoPago,
+                    'Cobro POS Nota #' . $numeroFinal
+                );
+            } elseif ($metodoPago === 'Por Pagar' && $montoAdelanto > 0) {
+                $this->registrarPagoPos(
+                    $venta->id,
+                    $arqueoActivo,
+                    $idCliente,
+                    Auth::id() ?? 1,
+                    $montoAdelanto,
+                    $metodoAdelanto,
+                    'Adelanto en Nota #' . $numeroFinal
+                );
             }
 
             DB::commit();
@@ -597,8 +409,8 @@ class PosController extends Controller
 
             $sim = Configuracion::monedaSimbolo();
             $mensaje = ($metodoPago === 'Por Pagar' && $saldoPendiente > 0)
-                ? "¡Venta Por Pagar registrada! Adelanto: {$sim} " . number_format($montoPagado, 2) . " | Saldo Pendiente: {$sim} " . number_format($saldoPendiente, 2) . $mensajeDiferencia
-                : '¡Venta cobrada con éxito!' . $mensajeDiferencia;
+                ? "¡Venta Por Pagar registrada! Adelanto: {$sim} " . number_format($montoPagado, 2) . " | Saldo Pendiente: {$sim} " . number_format($saldoPendiente, 2)
+                : '¡Venta cobrada con éxito!';
 
             return redirect('/pos')
                 ->with('success_venta_id', $venta->id)

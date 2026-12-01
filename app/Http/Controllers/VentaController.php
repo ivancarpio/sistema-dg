@@ -4,14 +4,20 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Venta;
+use App\Models\VentaCorreccion;
+use App\Models\DetalleVenta;
 use App\Models\Producto;
 use App\Models\Movimiento;
+use App\Models\MovimientoCaja;
+use App\Models\PagoVenta;
 use App\Models\User;
 use App\Models\Cliente;
+use App\Models\CierreMes;
 use App\Models\Configuracion;
 use App\Models\ConfiguracionFiscal;
 use App\Models\ArqueoCaja;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
@@ -20,7 +26,7 @@ class VentaController extends Controller
     // 1. Mostrar el historial de ventas y análisis de compradores
     public function index(Request $request)
     {
-        $query = Venta::with(['usuario', 'usuarioAnulacion', 'pagos', 'ventaOrigen', 'comprobanteConsolidado', 'notasConsolidadas', 'clienteRelacionado']);
+        $query = Venta::with(['usuario', 'usuarioAnulacion', 'usuarioCorreccion', 'pagos', 'ventaOrigen', 'comprobanteConsolidado', 'notasConsolidadas', 'clienteRelacionado']);
 
         // --- FILTROS ---
         if ($request->filled('buscar')) {
@@ -131,10 +137,19 @@ class VentaController extends Controller
 
         $clientesRegulares = Cliente::pluck('id', 'nombre')->toArray();
 
+        $arqueoActivo = ArqueoCaja::sesionActiva();
+        $mesesCerrados = CierreMes::where('estado', 'Cerrado')->pluck('mes')->all();
+
+        $contextosCaja = [];
+        foreach ($ventas as $v) {
+            $contextosCaja[$v->id] = $this->analizarContextoCajaVenta($v, $arqueoActivo);
+        }
+
         return view('ventas.index', compact(
             'ventas', 'cajeros', 'totalFacturado', 'totalCompletadas',
             'totalFisicas', 'totalAnuladas', 'totalVentasCount',
-            'compradores', 'clientesRegulares'
+            'compradores', 'clientesRegulares',
+            'arqueoActivo', 'mesesCerrados', 'contextosCaja'
         ));
     }
 
@@ -170,7 +185,7 @@ class VentaController extends Controller
         return $pdf->stream('Nota_Venta_' . ($venta->numero_nota ?: $venta->id) . '.pdf');
     }
 
-    // 3. Anular venta con registro de auditoría (motivo, usuario y fecha)
+    // 3. Anular venta con registro de auditoría (motivo, usuario, fecha y manejo seguro de caja pasada vs actual)
     public function anular(Request $request, $id)
     {
         if (auth()->check() && !auth()->user()->tienePermiso('anular_ventas')) {
@@ -178,7 +193,9 @@ class VentaController extends Controller
         }
 
         $request->validate([
-            'motivo' => 'required|string|min:3',
+            'motivo'                => 'required|string|min:3',
+            'accion_caja_anulacion' => 'nullable|in:devolver_hoy,solo_anulacion',
+            'metodo_devolucion'     => 'nullable|in:Efectivo,QR',
         ], [
             'motivo.required' => 'Debes ingresar el motivo de la anulación.',
             'motivo.min'      => 'El motivo debe tener al menos 3 caracteres.',
@@ -193,6 +210,11 @@ class VentaController extends Controller
                 return back()->with('error', 'Esta venta ya fue anulada anteriormente.');
             }
 
+            if ($msgMesCerrado = $this->obtenerMensajeBloqueoMesCerrado($venta)) {
+                DB::rollBack();
+                return back()->with('error', $msgMesCerrado);
+            }
+
             if (!empty($venta->comprobante_consolidado_id)) {
                 DB::rollBack();
                 return back()->with('error', "Esta nota ya fue consolidada en el comprobante #{$venta->comprobante_consolidado_id}. Para anularla, debes anular primero el comprobante consolidado.");
@@ -201,6 +223,7 @@ class VentaController extends Controller
             $esConsolidado = $venta->notasConsolidadas && $venta->notasConsolidadas->count() > 0;
             $motivoTexto   = trim($request->motivo);
             $usuarioId     = Auth::id() ?? 1;
+            $sim           = Configuracion::monedaSimbolo();
 
             if ($esConsolidado) {
                 // Si anulamos un comprobante consolidado, NO devolvemos stock físico (las notas T001 siguen siendo válidas)
@@ -209,8 +232,9 @@ class VentaController extends Controller
                     'comprobante_consolidado_id' => null
                 ]);
             } else {
-                // Venta normal o Boleta/Factura emitida directamente desde POS -> devolver stock con bloqueo concurrente
-                foreach ($venta->detalles as $detalle) {
+                // Devolver el 100% del stock de los ítems de esta nota (ordenando por id_producto para evitar deadlocks)
+                $detallesOrdenados = $venta->detalles->sortBy('id_producto');
+                foreach ($detallesOrdenados as $detalle) {
                     $producto = Producto::lockForUpdate()->find($detalle->id_producto ?? $detalle->producto_id);
 
                     if ($producto) {
@@ -231,58 +255,109 @@ class VentaController extends Controller
                         $movimiento->cantidad       = $cantidadDevuelta;
                         $movimiento->stock_anterior = $stockAnterior;
                         $movimiento->stock_nuevo    = $stockNuevo;
-                        $movimiento->motivo         = 'Devolución por Anulación #' . ($venta->numero_nota ?? ('SYS-' . str_pad($venta->id, 6, '0', STR_PAD_LEFT))) . $textoUnidad . ' (Motivo: ' . $motivoTexto . ')';
+                        $movimiento->motivo         = 'Devolución por Anulación #' . $venta->numero_identificador . $textoUnidad . ' (Motivo: ' . $motivoTexto . ')';
                         $movimiento->id_usuario     = $usuarioId;
                         $movimiento->fecha          = now();
                         $movimiento->save();
                     }
                 }
 
-                // Revertir montos en el turno de caja ABIERTO si hubo pagos registrados en esta sesión activa
+                // Gestión de dinero en Gaveta según turno abierto actual vs día anterior / arqueo cerrado
                 $arqueoActivo = ArqueoCaja::sesionActivaLocked();
-                if ($arqueoActivo) {
-                    $pagosEnTurno = $venta->pagos->where('arqueo_caja_id', $arqueoActivo->id);
-                    $montoEfectivoTurno = round((float) $pagosEnTurno->where('metodo_pago', '!=', 'QR')->sum('monto'), 2);
-                    $montoQrTurno       = round((float) $pagosEnTurno->where('metodo_pago', 'QR')->sum('monto'), 2);
-                    $sim = Configuracion::monedaSimbolo();
+                $ctx = $this->analizarContextoCajaVenta($venta, $arqueoActivo);
 
-                    if ($montoEfectivoTurno > 0) {
-                        if ($arqueoActivo->efectivo_esperado < $montoEfectivoTurno) {
-                            throw new \RuntimeException("Efectivo insuficiente en Gaveta para devolver {$sim} " . number_format($montoEfectivoTurno, 2) . " por anulación (Disponible: {$sim} " . number_format($arqueoActivo->efectivo_esperado, 2) . ").");
-                        }
-                        \App\Models\MovimientoCaja::create([
-                            'arqueo_caja_id' => $arqueoActivo->id,
-                            'id_usuario'     => $usuarioId,
-                            'id_venta'       => $venta->id,
-                            'tipo'           => 'egreso_devolucion',
-                            'metodo_pago'    => 'Efectivo',
-                            'monto'          => $montoEfectivoTurno,
-                            'motivo'         => 'Devolución por anulación #' . $venta->numero_identificador . ' (' . $motivoTexto . ')',
-                            'fecha'          => now(),
-                        ]);
-                        $arqueoActivo->increment('total_egresos', $montoEfectivoTurno);
-                    }
+                if ($ctx['pagado_anterior'] > 0) {
+                    if ($ctx['es_turno_abierto'] && $arqueoActivo) {
+                        // Mismo turno abierto: revertir automáticamente montos cobrados en este turno
+                        $pagosEnTurno = $venta->pagos->where('arqueo_caja_id', $arqueoActivo->id);
+                        $montoEfectivoTurno = round((float) $pagosEnTurno->where('metodo_pago', '!=', 'QR')->sum('monto'), 2);
+                        $montoQrTurno       = round((float) $pagosEnTurno->where('metodo_pago', 'QR')->sum('monto'), 2);
 
-                    if ($montoQrTurno > 0) {
-                        \App\Models\MovimientoCaja::create([
-                            'arqueo_caja_id' => $arqueoActivo->id,
-                            'id_usuario'     => $usuarioId,
-                            'id_venta'       => $venta->id,
-                            'tipo'           => 'egreso_devolucion',
-                            'metodo_pago'    => 'QR',
-                            'monto'          => $montoQrTurno,
-                            'motivo'         => 'Reversión QR por anulación #' . $venta->numero_identificador . ' (' . $motivoTexto . ')',
-                            'fecha'          => now(),
-                        ]);
-                        $descuentoQr = min((float) $arqueoActivo->total_qr_sistema, $montoQrTurno);
-                        if ($descuentoQr > 0) {
-                            $arqueoActivo->decrement('total_qr_sistema', $descuentoQr);
+                        if ($montoEfectivoTurno > 0) {
+                            if ($arqueoActivo->efectivo_esperado < $montoEfectivoTurno) {
+                                throw new \RuntimeException("Efectivo insuficiente en Gaveta para devolver {$sim} " . number_format($montoEfectivoTurno, 2) . " por anulación (Disponible: {$sim} " . number_format($arqueoActivo->efectivo_esperado, 2) . ").");
+                            }
+                            MovimientoCaja::create([
+                                'arqueo_caja_id' => $arqueoActivo->id,
+                                'id_usuario'     => $usuarioId,
+                                'id_venta'       => $venta->id,
+                                'tipo'           => 'egreso_devolucion',
+                                'metodo_pago'    => 'Efectivo',
+                                'monto'          => $montoEfectivoTurno,
+                                'motivo'         => 'Devolución por anulación #' . $venta->numero_identificador . ' (' . $motivoTexto . ')',
+                                'fecha'          => now(),
+                            ]);
+                            $arqueoActivo->increment('total_egresos', $montoEfectivoTurno);
                         }
+
+                        if ($montoQrTurno > 0) {
+                            MovimientoCaja::create([
+                                'arqueo_caja_id' => $arqueoActivo->id,
+                                'id_usuario'     => $usuarioId,
+                                'id_venta'       => $venta->id,
+                                'tipo'           => 'egreso_devolucion',
+                                'metodo_pago'    => 'QR',
+                                'monto'          => $montoQrTurno,
+                                'motivo'         => 'Reversión QR por anulación #' . $venta->numero_identificador . ' (' . $motivoTexto . ')',
+                                'fecha'          => now(),
+                            ]);
+                            $descuentoQr = min((float) $arqueoActivo->total_qr_sistema, $montoQrTurno);
+                            if ($descuentoQr > 0) {
+                                $arqueoActivo->decrement('total_qr_sistema', $descuentoQr);
+                            }
+                        }
+                    } elseif ($ctx['es_dia_anterior_o_cerrado']) {
+                        // Día anterior o turno cerrado: NUNCA tocar arqueo pasado; preguntar qué pasó hoy
+                        $accionCaja = $request->input('accion_caja_anulacion');
+                        if (!in_array($accionCaja, ['devolver_hoy', 'solo_anulacion'], true)) {
+                            throw new \RuntimeException('Esta venta fue cobrada en un día o turno anterior. Selecciona si hoy salió devolución de caja o si fue un registro duplicado/error sin movimiento de caja.');
+                        }
+
+                        if ($accionCaja === 'devolver_hoy') {
+                            if (!$arqueoActivo) {
+                                throw new \RuntimeException('Para registrar la devolución de dinero hoy necesitas tener un turno abierto en Gaveta de Efectivo (o elige la opción de registro duplicado sin movimiento de caja).');
+                            }
+                            $metodoDev = $request->input('metodo_devolucion') ?: $ctx['metodo_sugerido'];
+                            $montoDev  = $ctx['pagado_anterior'];
+
+                            if ($metodoDev === 'Efectivo') {
+                                if ($arqueoActivo->efectivo_esperado < $montoDev) {
+                                    throw new \RuntimeException("Efectivo insuficiente en Gaveta de hoy para devolver {$sim} " . number_format($montoDev, 2) . " (Disponible: {$sim} " . number_format($arqueoActivo->efectivo_esperado, 2) . ").");
+                                }
+                                MovimientoCaja::create([
+                                    'arqueo_caja_id' => $arqueoActivo->id,
+                                    'id_usuario'     => $usuarioId,
+                                    'id_venta'       => $venta->id,
+                                    'tipo'           => 'egreso_devolucion',
+                                    'metodo_pago'    => 'Efectivo',
+                                    'monto'          => $montoDev,
+                                    'motivo'         => "Devolución física hoy por anulación Nota #{$venta->numero_identificador} (Motivo: {$motivoTexto})",
+                                    'fecha'          => now(),
+                                ]);
+                                $arqueoActivo->increment('total_egresos', $montoDev);
+                            } else {
+                                MovimientoCaja::create([
+                                    'arqueo_caja_id' => $arqueoActivo->id,
+                                    'id_usuario'     => $usuarioId,
+                                    'id_venta'       => $venta->id,
+                                    'tipo'           => 'egreso_devolucion',
+                                    'metodo_pago'    => 'QR',
+                                    'monto'          => $montoDev,
+                                    'motivo'         => "Devolución QR hoy por anulación Nota #{$venta->numero_identificador} (Motivo: {$motivoTexto})",
+                                    'fecha'          => now(),
+                                ]);
+                                $descuentoQr = min((float) $arqueoActivo->total_qr_sistema, $montoDev);
+                                if ($descuentoQr > 0) {
+                                    $arqueoActivo->decrement('total_qr_sistema', $descuentoQr);
+                                }
+                            }
+                        }
+                        // Si elige 'solo_anulacion': no afecta el turno cerrado pasado ni la caja de hoy
                     }
                 }
             }
 
-            // 2. Marcar la venta como anulada con trazabilidad completa
+            // Marcar la venta como anulada con trazabilidad completa
             $venta->estado = 'Anulada';
             if ($venta->es_comprobante_electronico) {
                 $venta->estado_sunat = 'ANULADO';
@@ -296,7 +371,7 @@ class VentaController extends Controller
             $msg = $esConsolidado
                 ? 'Comprobante consolidado anulado correctamente. Las notas de venta originales fueron liberadas sin alterar el inventario físico.'
                 : 'Venta anulada correctamente. Stock devuelto al inventario y bitácora de anulación registrada.';
-            return back()->with('success', $msg)->with('anulada_id', $venta->id);
+            return back()->with('success', $msg);
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -394,6 +469,9 @@ class VentaController extends Controller
             'detalles.producto',
             'usuario',
             'usuarioAnulacion',
+            'usuarioCorreccion',
+            'correcciones.usuario',
+            'correcciones.arqueoAjustado',
             'pagos.usuario',
             'clienteRelacionado',
             'notasConsolidadas.detalles.producto',
@@ -402,7 +480,717 @@ class VentaController extends Controller
 
         $configFiscal = ConfiguracionFiscal::datos();
         $monedaSimbolo = Configuracion::monedaSimbolo();
+        $arqueoActivo = ArqueoCaja::sesionActiva();
+        $contextoCaja = $this->analizarContextoCajaVenta($venta, $arqueoActivo);
+        $msgMesCerrado = $this->obtenerMensajeBloqueoMesCerrado($venta);
 
-        return view('ventas.show', compact('venta', 'configFiscal', 'monedaSimbolo'));
+        return view('ventas.show', compact(
+            'venta',
+            'configFiscal',
+            'monedaSimbolo',
+            'arqueoActivo',
+            'contextoCaja',
+            'msgMesCerrado'
+        ));
+    }
+
+    // 6. Formulario dedicado para CORREGIR una venta activa (devolución parcial / errores puntuales)
+    public function corregir($id)
+    {
+        if (auth()->check() && !auth()->user()->tienePermiso('anular_ventas')) {
+            return redirect()->route('ventas.index')->with('error', 'No tienes permiso para corregir ventas.');
+        }
+
+        $venta = Venta::with([
+            'detalles.producto.marca',
+            'detalles.producto.unidad',
+            'detalles.producto.unidadSecundaria',
+            'pagos',
+            'notasConsolidadas',
+            'clienteRelacionado',
+            'usuario',
+            'correcciones.usuario',
+        ])->findOrFail($id);
+
+        if ($msgErr = $this->validarVentaCorregible($venta)) {
+            return redirect()->route('ventas.show', $venta->id)->with('error', $msgErr);
+        }
+
+        $productos = Producto::with(['marca', 'unidad', 'unidadSecundaria', 'categoria'])
+            ->orderBy('nombre', 'asc')
+            ->get();
+
+        $clientes = Cliente::orderBy('nombre', 'asc')->get();
+        $arqueoActivo = ArqueoCaja::sesionActiva();
+        $contextoCaja = $this->analizarContextoCajaVenta($venta, $arqueoActivo);
+        $monedaSimbolo = Configuracion::monedaSimbolo();
+
+        // Calcular unidades físicas ya consumidas por esta venta por producto para validar stock real disponible en UI
+        $unidadesOriginalesPorProd = [];
+        $itemsIniciales = [];
+        foreach ($venta->detalles as $det) {
+            $p = $det->producto;
+            if (!$p) continue;
+
+            $factorDet = (!empty($det->factor_conversion) && floatval($det->factor_conversion) > 0)
+                ? floatval($det->factor_conversion)
+                : 1.0;
+            $uFis = intval(ceil(floatval($det->cantidad) * $factorDet));
+            $unidadesOriginalesPorProd[$p->id] = ($unidadesOriginalesPorProd[$p->id] ?? 0) + $uFis;
+
+            $unidadMedidaDet = trim($det->unidad_medida ?? '');
+            $nombreSec = optional($p->unidadSecundaria)->nombre;
+            $esSec = ($factorDet > 1) || (!empty($nombreSec) && strcasecmp($unidadMedidaDet, $nombreSec) === 0);
+
+            $unidadBase = optional($p->unidad)->nombre ?? 'Pieza';
+            $unidadSec = $nombreSec ?? 'Paquete';
+            $factorSec = max(1, floatval($p->factor_conversion ?? 1));
+
+            $itemsIniciales[] = [
+                'id'                        => $p->id,
+                'codigo'                    => $p->codigo ?? '',
+                'nombre'                    => $p->nombre,
+                'marca'                     => optional($p->marca)->nombre ?? '',
+                'tipoUnidad'                => $esSec ? 'secundaria' : 'base',
+                'unidadMedida'              => $unidadMedidaDet ?: ($esSec ? $unidadSec : $unidadBase),
+                'factorConversion'          => $esSec ? (($factorDet > 1) ? $factorDet : $factorSec) : 1,
+                'tieneSecundaria'           => !empty($p->id_unidad_secundaria),
+                'unidadBase'                => $unidadBase,
+                'unidadSecundaria'          => $unidadSec,
+                'factorSecundaria'          => $factorSec,
+                'precioVentaBase'           => floatval($p->precio_venta ?? 0),
+                'precioClienteBase'         => ($p->precio_cliente !== null && floatval($p->precio_cliente) > 0) ? floatval($p->precio_cliente) : floatval($p->precio_venta ?? 0),
+                'precioVentaSecundario'     => floatval($p->precio_venta_secundario ?? 0),
+                'precioClienteSecundario'   => ($p->precio_cliente_secundario !== null && floatval($p->precio_cliente_secundario) > 0) ? floatval($p->precio_cliente_secundario) : floatval($p->precio_venta_secundario ?? 0),
+                'precio'                    => floatval($det->precio_unitario),
+                'cantidad'                  => floatval($det->cantidad),
+            ];
+        }
+
+        return view('ventas.corregir', compact(
+            'venta',
+            'productos',
+            'clientes',
+            'arqueoActivo',
+            'contextoCaja',
+            'monedaSimbolo',
+            'itemsIniciales',
+            'unidadesOriginalesPorProd'
+        ));
+    }
+
+    // 7. Guardar Corrección in-place con inventario diferencial estricto, fecha intacta y caja sin doble conteo
+    public function guardarCorreccion(Request $request, $id)
+    {
+        if (auth()->check() && !auth()->user()->tienePermiso('anular_ventas')) {
+            return back()->with('error', 'No tienes permiso para corregir ventas.');
+        }
+
+        $request->validate([
+            'motivo_correccion'    => 'required|string|min:3|max:500',
+            'cliente'              => 'required|string|max:255',
+            'metodo_pago'          => 'required|in:Efectivo,QR,Por Pagar',
+            'tipo_tarifa'          => 'nullable|in:Ocasional,Regular',
+            'numero_nota'          => 'nullable|string|max:100',
+            'resolucion_caja_pasada' => 'nullable|in:ajuste_caja_hoy,solo_digitacion',
+            'metodo_diferencia'    => 'nullable|in:Efectivo,QR',
+            'productos'            => 'required|array|min:1',
+            'productos.*.id'       => 'required|integer',
+            'productos.*.cantidad' => 'required|numeric|gt:0',
+            'productos.*.precio'   => 'required|numeric|gte:0',
+        ], [
+            'motivo_correccion.required' => 'Debes ingresar el motivo de la corrección.',
+            'motivo_correccion.min'      => 'El motivo debe tener al menos 3 caracteres.',
+            'cliente.required'           => 'El nombre del cliente es obligatorio.',
+            'productos.required'         => 'La venta debe conservar al menos un producto (si se canceló al 100%, usa Anular).',
+            'productos.*.cantidad.gt'    => 'La cantidad de cada ítem debe ser mayor a 0.',
+            'productos.*.precio.gte'     => 'El precio unitario no puede ser negativo.',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $venta = Venta::with(['detalles', 'notasConsolidadas', 'pagos'])->lockForUpdate()->findOrFail($id);
+
+            if ($msgErr = $this->validarVentaCorregible($venta)) {
+                throw new \RuntimeException($msgErr);
+            }
+
+            $usuarioId   = Auth::id() ?? 1;
+            $motivoTexto = trim($request->motivo_correccion);
+            $sim         = Configuracion::monedaSimbolo();
+
+            // 1. Normalizar ítems nuevos y recalcular total real desde servidor
+            $itemsNuevos = [];
+            $totalNuevo  = 0.0;
+            foreach ($request->productos as $itemRaw) {
+                $pid    = intval($itemRaw['id']);
+                $cant   = floatval($itemRaw['cantidad']);
+                $factor = (!empty($itemRaw['factor_conversion']) && floatval($itemRaw['factor_conversion']) > 0)
+                    ? floatval($itemRaw['factor_conversion'])
+                    : 1.0;
+                $precio = round(floatval($itemRaw['precio']), 2);
+                $unidad = !empty($itemRaw['unidad_medida']) ? trim($itemRaw['unidad_medida']) : null;
+                $uFis   = intval(ceil($cant * $factor));
+
+                if ($uFis <= 0 || $precio < 0) {
+                    throw new \RuntimeException('Se detectaron cantidades o precios inválidos en los productos.');
+                }
+
+                $sub = round($cant * $precio, 2);
+                $totalNuevo += $sub;
+
+                $itemsNuevos[] = [
+                    'id_producto'       => $pid,
+                    'unidad_medida'     => $unidad,
+                    'factor_conversion' => $factor,
+                    'cantidad'          => $cant,
+                    'precio_unitario'   => $precio,
+                    'subtotal'          => $sub,
+                    'unidades_fisicas'  => $uFis,
+                ];
+            }
+
+            $totalNuevo = round($totalNuevo, 2);
+            if ($totalNuevo <= 0) {
+                throw new \RuntimeException('El total corregido debe ser mayor a 0 (si toda la compra fue anulada, usa Anular).');
+            }
+
+            // 2. Inventario ESTRICTAMENTE POR DIFERENCIA NETA por producto (en unidades físicas reales)
+            $unidadesAntes = [];
+            foreach ($venta->detalles as $detOld) {
+                $pid = intval($detOld->id_producto);
+                $factorOld = (!empty($detOld->factor_conversion) && floatval($detOld->factor_conversion) > 0)
+                    ? floatval($detOld->factor_conversion)
+                    : 1.0;
+                $uOld = intval(ceil(floatval($detOld->cantidad) * $factorOld));
+                $unidadesAntes[$pid] = ($unidadesAntes[$pid] ?? 0) + $uOld;
+            }
+
+            $unidadesDespues = [];
+            foreach ($itemsNuevos as $it) {
+                $pid = $it['id_producto'];
+                $unidadesDespues[$pid] = ($unidadesDespues[$pid] ?? 0) + $it['unidades_fisicas'];
+            }
+
+            $todosProdIds = array_values(array_unique(array_merge(array_keys($unidadesAntes), array_keys($unidadesDespues))));
+            sort($todosProdIds);
+
+            $productosLock = Producto::whereIn('id', $todosProdIds)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            $numeroIdentPrev = $venta->numero_identificador;
+            $itemsAudit = [];
+
+            foreach ($todosProdIds as $pid) {
+                $antes   = $unidadesAntes[$pid] ?? 0;
+                $despues = $unidadesDespues[$pid] ?? 0;
+                $diffU   = $despues - $antes;
+
+                $prod = $productosLock[$pid] ?? null;
+                if (!$prod && $despues > 0) {
+                    throw new \RuntimeException("El producto #{$pid} ya no existe en el catálogo.");
+                }
+
+                // Si no cambió la cantidad física, NO se toca el stock NI se genera movimiento en Kardex
+                if ($diffU === 0 || !$prod) {
+                    continue;
+                }
+
+                $stockAnterior = intval($prod->stock ?? 0);
+
+                if ($diffU > 0) {
+                    if ($stockAnterior < $diffU) {
+                        throw new \RuntimeException("Stock insuficiente para '{$prod->nombre}' al ampliar venta (Disponible: {$stockAnterior} u., Requerido adicional: {$diffU} u.).");
+                    }
+                    $stockNuevo = $stockAnterior - $diffU;
+                    $prod->stock = $stockNuevo;
+                    $prod->save();
+
+                    $mov = new Movimiento();
+                    $mov->id_producto    = $pid;
+                    $mov->id_usuario     = $usuarioId;
+                    $mov->tipo           = 'Salida';
+                    $mov->cantidad       = $diffU;
+                    $mov->stock_anterior = $stockAnterior;
+                    $mov->stock_nuevo    = $stockNuevo;
+                    $mov->motivo         = "Corrección Nota #{$numeroIdentPrev} (+{$diffU} u. adicionales · Motivo: {$motivoTexto})";
+                    $mov->fecha          = now();
+                    $mov->save();
+
+                    $itemsAudit[] = [
+                        'codigo'  => $prod->codigo,
+                        'nombre'  => $prod->nombre,
+                        'antes'   => $antes,
+                        'despues' => $despues,
+                        'diff'    => $diffU,
+                        'accion'  => $antes === 0 ? 'agregado' : 'aumentado',
+                    ];
+                } else {
+                    $devolver = abs($diffU);
+                    $stockNuevo = $stockAnterior + $devolver;
+                    $prod->stock = $stockNuevo;
+                    $prod->save();
+
+                    $mov = new Movimiento();
+                    $mov->id_producto    = $pid;
+                    $mov->id_usuario     = $usuarioId;
+                    $mov->tipo           = 'Devolución';
+                    $mov->cantidad       = $devolver;
+                    $mov->stock_anterior = $stockAnterior;
+                    $mov->stock_nuevo    = $stockNuevo;
+                    $mov->motivo         = "Devolución parcial por Corrección Nota #{$numeroIdentPrev} (-{$devolver} u. · Motivo: {$motivoTexto})";
+                    $mov->fecha          = now();
+                    $mov->save();
+
+                    $itemsAudit[] = [
+                        'codigo'  => $prod->codigo,
+                        'nombre'  => $prod->nombre,
+                        'antes'   => $antes,
+                        'despues' => $despues,
+                        'diff'    => $diffU,
+                        'accion'  => $despues === 0 ? 'quitado' : 'reducido',
+                    ];
+                }
+            }
+
+            // 3. Reemplazar detalle_ventas de forma limpia con los ítems corregidos
+            DetalleVenta::where('id_venta', $venta->id)->delete();
+            foreach ($itemsNuevos as $it) {
+                $det = new DetalleVenta();
+                $det->id_venta          = $venta->id;
+                $det->id_producto       = $it['id_producto'];
+                $det->unidad_medida     = $it['unidad_medida'];
+                $det->factor_conversion = $it['factor_conversion'];
+                $det->cantidad          = $it['cantidad'];
+                $det->precio_unitario   = $it['precio_unitario'];
+                $det->subtotal          = $it['subtotal'];
+                $det->save();
+            }
+
+            // 4. Actualizar cliente, nota y metadatos generales SIN TOCAR $venta->fecha original
+            $datosAudit = [];
+            $nuevoClienteNombre = trim($request->cliente);
+            $nuevoIdCliente = $request->filled('id_cliente') ? intval($request->id_cliente) : null;
+            if (!$nuevoIdCliente && !in_array(strtolower($nuevoClienteNombre), ['cliente varios', 'cliente ocasional'])) {
+                $cliMatch = Cliente::where('nombre', $nuevoClienteNombre)->first();
+                if ($cliMatch) {
+                    $nuevoIdCliente = $cliMatch->id;
+                }
+            }
+            if ($nuevoClienteNombre !== $venta->cliente) {
+                $datosAudit[] = "Cliente: '{$venta->cliente}' → '{$nuevoClienteNombre}'";
+            }
+
+            $notaInput = trim($request->input('numero_nota', ''));
+            if ($venta->tipo_documento === 'T' && $notaInput !== '' && $notaInput !== $venta->numero_nota) {
+                $datosAudit[] = "Nº Nota: '{$venta->numero_nota}' → '{$notaInput}'";
+                $venta->numero_nota     = $notaInput;
+                $venta->numero_completo = empty($venta->serie) ? $notaInput : $venta->numero_completo;
+            }
+            $numeroIdentNuevo = $venta->numero_identificador;
+
+            $nuevoMetodoPago = $request->metodo_pago;
+            if ($nuevoMetodoPago !== $venta->metodo_pago) {
+                $datosAudit[] = "Método: '{$venta->metodo_pago}' → '{$nuevoMetodoPago}'";
+            }
+
+            $totalAnterior   = round(floatval($venta->total ?? 0), 2);
+            $pagadoAnterior  = round(floatval($venta->monto_pagado ?? 0), 2);
+            $metodoAnterior  = $venta->metodo_pago ?: 'Efectivo';
+
+            // 5. Calcular nuevo estado financiero y conexión con Gaveta de Efectivo sin doble conteo
+            $arqueoActivo = ArqueoCaja::sesionActivaLocked();
+            $ctx = $this->analizarContextoCajaVenta($venta, $arqueoActivo);
+            $resolucionCaja = 'sin_diferencia';
+            $arqueoAjustadoId = null;
+
+            // Determinar nuevo monto_pagado y saldo_pendiente
+            if ($nuevoMetodoPago === 'Por Pagar') {
+                if ($metodoAnterior !== 'Por Pagar') {
+                    // Cambió de venta Contado (Efectivo/QR) a Por Pagar (crédito): la deuda pasa a ser el total nuevo
+                    $nuevoPagado = 0.00;
+                    $nuevoSaldo  = $totalNuevo;
+                } else {
+                    // Ya era Por Pagar: conservar adelantos/abonos previos si alcanzan; si bajó debajo de lo pagado, la diferencia queda por devolver
+                    if ($totalNuevo >= $pagadoAnterior) {
+                        $nuevoPagado = $pagadoAnterior;
+                        $nuevoSaldo  = round($totalNuevo - $nuevoPagado, 2);
+                    } else {
+                        $nuevoPagado = $totalNuevo;
+                        $nuevoSaldo  = 0.00;
+                    }
+                }
+                $nuevoEstado    = ($nuevoSaldo > 0) ? 'Pendiente' : 'Completada';
+                $nuevaCondicion = ($nuevoSaldo > 0) ? 'CREDITO' : 'CONTADO';
+            } else {
+                $nuevoPagado    = $totalNuevo;
+                $nuevoSaldo     = 0.00;
+                $nuevoEstado    = 'Completada';
+                $nuevaCondicion = 'CONTADO';
+            }
+
+            $diferenciaDinero = round($nuevoPagado - $pagadoAnterior, 2);
+            $cambioMetodoMismoTurno = ($diferenciaDinero == 0.0 && $pagadoAnterior > 0 && $nuevoMetodoPago !== 'Por Pagar' && $metodoAnterior !== 'Por Pagar' && $nuevoMetodoPago !== $metodoAnterior);
+
+            if ($diferenciaDinero == 0.0 && !$cambioMetodoMismoTurno) {
+                $resolucionCaja = ($nuevoMetodoPago === 'Por Pagar') ? 'credito' : 'sin_diferencia';
+            } elseif ($cambioMetodoMismoTurno) {
+                // Solo cambió Efectivo <-> QR por exactamente el mismo monto
+                if ($ctx['es_turno_abierto'] && $arqueoActivo) {
+                    $montoMismoTurno = round((float) $venta->pagos->where('arqueo_caja_id', $arqueoActivo->id)->sum('monto'), 2);
+                    if ($montoMismoTurno > 0) {
+                        if ($metodoAnterior === 'Efectivo' && $nuevoMetodoPago === 'QR') {
+                            if ($arqueoActivo->efectivo_esperado < $montoMismoTurno) {
+                                throw new \RuntimeException("Efectivo insuficiente en Gaveta para reclasificar {$sim} " . number_format($montoMismoTurno, 2) . " a QR.");
+                            }
+                            $arqueoActivo->decrement('total_efectivo_sistema', min((float) $arqueoActivo->total_efectivo_sistema, $montoMismoTurno));
+                            $arqueoActivo->increment('total_qr_sistema', $montoMismoTurno);
+                        } elseif ($metodoAnterior === 'QR' && $nuevoMetodoPago === 'Efectivo') {
+                            $arqueoActivo->decrement('total_qr_sistema', min((float) $arqueoActivo->total_qr_sistema, $montoMismoTurno));
+                            $arqueoActivo->increment('total_efectivo_sistema', $montoMismoTurno);
+                        }
+                        PagoVenta::where('id_venta', $venta->id)
+                            ->where('arqueo_caja_id', $arqueoActivo->id)
+                            ->update(['metodo_pago' => $nuevoMetodoPago]);
+                        $arqueoAjustadoId = $arqueoActivo->id;
+                    }
+                    $resolucionCaja = 'turno_abierto';
+                } else {
+                    // Turno pasado cerrado o sin gaveta: no alterar arqueo cerrado; dejar ajuste neto en pagos_ventas para reportes
+                    if ($pagadoAnterior > 0) {
+                        PagoVenta::create([
+                            'id_venta'       => $venta->id,
+                            'arqueo_caja_id' => null,
+                            'id_cliente'     => $nuevoIdCliente,
+                            'id_usuario'     => $usuarioId,
+                            'monto'          => -$pagadoAnterior,
+                            'metodo_pago'    => $metodoAnterior,
+                            'observacion'    => "Reclasificación método por corrección Nota #{$numeroIdentNuevo}",
+                            'fecha'          => $venta->fecha,
+                        ]);
+                        PagoVenta::create([
+                            'id_venta'       => $venta->id,
+                            'arqueo_caja_id' => null,
+                            'id_cliente'     => $nuevoIdCliente,
+                            'id_usuario'     => $usuarioId,
+                            'monto'          => $pagadoAnterior,
+                            'metodo_pago'    => $nuevoMetodoPago,
+                            'observacion'    => "Reclasificación a {$nuevoMetodoPago} por corrección Nota #{$numeroIdentNuevo}",
+                            'fecha'          => $venta->fecha,
+                        ]);
+                    }
+                    $resolucionCaja = $ctx['es_dia_anterior_o_cerrado'] ? 'solo_digitacion' : 'sin_gaveta';
+                }
+            } else {
+                // Hubo diferencia real de dinero ($diferenciaDinero != 0)
+                $metodoParaDif = $request->input('metodo_diferencia')
+                    ?: ($nuevoMetodoPago !== 'Por Pagar' ? $nuevoMetodoPago : $ctx['metodo_sugerido']);
+
+                if ($ctx['es_turno_abierto'] && $arqueoActivo) {
+                    // Turno abierto actual -> ajustar en arqueo abierto actual (cero doble conteo)
+                    $arqueoAjustadoId = $arqueoActivo->id;
+                    $resolucionCaja   = 'turno_abierto';
+
+                    if ($diferenciaDinero > 0) {
+                        PagoVenta::create([
+                            'id_venta'       => $venta->id,
+                            'arqueo_caja_id' => $arqueoActivo->id,
+                            'id_cliente'     => $nuevoIdCliente,
+                            'id_usuario'     => $usuarioId,
+                            'monto'          => $diferenciaDinero,
+                            'metodo_pago'    => $metodoParaDif,
+                            'observacion'    => "Diferencia cobrada por corrección Nota #{$numeroIdentNuevo}",
+                            'fecha'          => now(),
+                        ]);
+                        $arqueoActivo->increment($metodoParaDif === 'QR' ? 'total_qr_sistema' : 'total_efectivo_sistema', $diferenciaDinero);
+                    } else {
+                        $devolver = abs($diferenciaDinero);
+                        if ($metodoParaDif === 'Efectivo') {
+                            if ($arqueoActivo->efectivo_esperado < $devolver) {
+                                throw new \RuntimeException("Efectivo insuficiente en Gaveta para devolver {$sim} " . number_format($devolver, 2) . " (Disponible: {$sim} " . number_format($arqueoActivo->efectivo_esperado, 2) . ").");
+                            }
+                            MovimientoCaja::create([
+                                'arqueo_caja_id' => $arqueoActivo->id,
+                                'id_usuario'     => $usuarioId,
+                                'id_venta'       => $venta->id,
+                                'tipo'           => 'egreso_devolucion',
+                                'metodo_pago'    => 'Efectivo',
+                                'monto'          => $devolver,
+                                'motivo'         => "Devolución por corrección Nota #{$numeroIdentNuevo} ({$motivoTexto})",
+                                'fecha'          => now(),
+                            ]);
+                            $arqueoActivo->increment('total_egresos', $devolver);
+                        } else {
+                            MovimientoCaja::create([
+                                'arqueo_caja_id' => $arqueoActivo->id,
+                                'id_usuario'     => $usuarioId,
+                                'id_venta'       => $venta->id,
+                                'tipo'           => 'egreso_devolucion',
+                                'metodo_pago'    => 'QR',
+                                'monto'          => $devolver,
+                                'motivo'         => "Devolución QR por corrección Nota #{$numeroIdentNuevo} ({$motivoTexto})",
+                                'fecha'          => now(),
+                            ]);
+                            $descuentoQr = min((float) $arqueoActivo->total_qr_sistema, $devolver);
+                            if ($descuentoQr > 0) {
+                                $arqueoActivo->decrement('total_qr_sistema', $descuentoQr);
+                            }
+                        }
+                        // Ajuste en pagos_ventas con arqueo_caja_id=null para que finanzas() cuadre sin duplicar resta en Gaveta
+                        PagoVenta::create([
+                            'id_venta'       => $venta->id,
+                            'arqueo_caja_id' => null,
+                            'id_cliente'     => $nuevoIdCliente,
+                            'id_usuario'     => $usuarioId,
+                            'monto'          => -$devolver,
+                            'metodo_pago'    => $metodoParaDif,
+                            'observacion'    => "Devolución en turno por corrección Nota #{$numeroIdentNuevo}",
+                            'fecha'          => $venta->fecha,
+                        ]);
+                    }
+                } elseif ($ctx['es_dia_anterior_o_cerrado']) {
+                    // Día anterior o arqueo cerrado -> exigir selección explícita
+                    $resPasada = $request->input('resolucion_caja_pasada');
+                    if (!in_array($resPasada, ['ajuste_caja_hoy', 'solo_digitacion'], true)) {
+                        throw new \RuntimeException('Esta venta pertenece a un día o turno anterior. Selecciona si hubo movimiento físico de dinero hoy o si fue solo error de digitación.');
+                    }
+
+                    if ($resPasada === 'ajuste_caja_hoy') {
+                        if (!$arqueoActivo) {
+                            throw new \RuntimeException('Para registrar el cobro o devolución física de la diferencia hoy debes tener un turno abierto en Gaveta de Efectivo (o elige "Fue solo error de digitación").');
+                        }
+                        $resolucionCaja   = 'ajuste_caja_hoy';
+                        $arqueoAjustadoId = $arqueoActivo->id;
+
+                        if ($diferenciaDinero > 0) {
+                            // Ingreso en caja hoy por MovimientoCaja (sin tocar total_efectivo_sistema cuando es Efectivo para evitar doble conteo)
+                            MovimientoCaja::create([
+                                'arqueo_caja_id' => $arqueoActivo->id,
+                                'id_usuario'     => $usuarioId,
+                                'id_venta'       => $venta->id,
+                                'tipo'           => 'ingreso_extra',
+                                'metodo_pago'    => $metodoParaDif,
+                                'monto'          => $diferenciaDinero,
+                                'motivo'         => "Cobro diferencia hoy por corrección Nota #{$numeroIdentNuevo} (Motivo: {$motivoTexto})",
+                                'fecha'          => now(),
+                            ]);
+                            if ($metodoParaDif === 'QR') {
+                                $arqueoActivo->increment('total_qr_sistema', $diferenciaDinero);
+                            }
+                            // PagoVenta con arqueo_caja_id=null para que finanzas() cuente el ingreso hoy sin duplicarlo en Gaveta
+                            PagoVenta::create([
+                                'id_venta'       => $venta->id,
+                                'arqueo_caja_id' => null,
+                                'id_cliente'     => $nuevoIdCliente,
+                                'id_usuario'     => $usuarioId,
+                                'monto'          => $diferenciaDinero,
+                                'metodo_pago'    => $metodoParaDif,
+                                'observacion'    => "Cobro diferencia hoy por corrección Nota #{$numeroIdentNuevo}",
+                                'fecha'          => now(),
+                            ]);
+                        } else {
+                            $devolver = abs($diferenciaDinero);
+                            if ($metodoParaDif === 'Efectivo') {
+                                if ($arqueoActivo->efectivo_esperado < $devolver) {
+                                    throw new \RuntimeException("Efectivo insuficiente en Gaveta de hoy para devolver {$sim} " . number_format($devolver, 2) . " (Disponible: {$sim} " . number_format($arqueoActivo->efectivo_esperado, 2) . ").");
+                                }
+                                MovimientoCaja::create([
+                                    'arqueo_caja_id' => $arqueoActivo->id,
+                                    'id_usuario'     => $usuarioId,
+                                    'id_venta'       => $venta->id,
+                                    'tipo'           => 'egreso_devolucion',
+                                    'metodo_pago'    => 'Efectivo',
+                                    'monto'          => $devolver,
+                                    'motivo'         => "Devolución física hoy por corrección Nota #{$numeroIdentNuevo} (Motivo: {$motivoTexto})",
+                                    'fecha'          => now(),
+                                ]);
+                                $arqueoActivo->increment('total_egresos', $devolver);
+                            } else {
+                                MovimientoCaja::create([
+                                    'arqueo_caja_id' => $arqueoActivo->id,
+                                    'id_usuario'     => $usuarioId,
+                                    'id_venta'       => $venta->id,
+                                    'tipo'           => 'egreso_devolucion',
+                                    'metodo_pago'    => 'QR',
+                                    'monto'          => $devolver,
+                                    'motivo'         => "Devolución QR hoy por corrección Nota #{$numeroIdentNuevo} (Motivo: {$motivoTexto})",
+                                    'fecha'          => now(),
+                                ]);
+                                $descuentoQr = min((float) $arqueoActivo->total_qr_sistema, $devolver);
+                                if ($descuentoQr > 0) {
+                                    $arqueoActivo->decrement('total_qr_sistema', $descuentoQr);
+                                }
+                            }
+                            PagoVenta::create([
+                                'id_venta'       => $venta->id,
+                                'arqueo_caja_id' => null,
+                                'id_cliente'     => $nuevoIdCliente,
+                                'id_usuario'     => $usuarioId,
+                                'monto'          => -$devolver,
+                                'metodo_pago'    => $metodoParaDif,
+                                'observacion'    => "Devolución física hoy por corrección Nota #{$numeroIdentNuevo}",
+                                'fecha'          => now(),
+                            ]);
+                        }
+                    } else {
+                        // Opción 2: Solo error de digitación (ni el arqueo pasado ni la caja de hoy reciben movimiento)
+                        $resolucionCaja = 'solo_digitacion';
+                        PagoVenta::create([
+                            'id_venta'       => $venta->id,
+                            'arqueo_caja_id' => null,
+                            'id_cliente'     => $nuevoIdCliente,
+                            'id_usuario'     => $usuarioId,
+                            'monto'          => $diferenciaDinero,
+                            'metodo_pago'    => $metodoParaDif,
+                            'observacion'    => "Ajuste contable sin caja (error digitación) Nota #{$numeroIdentNuevo}",
+                            'fecha'          => $venta->fecha,
+                        ]);
+                    }
+                } else {
+                    // Venta de hoy registrada sin Gaveta abierta y sin turno abierto actual
+                    $resolucionCaja = 'sin_gaveta';
+                    PagoVenta::create([
+                        'id_venta'       => $venta->id,
+                        'arqueo_caja_id' => null,
+                        'id_cliente'     => $nuevoIdCliente,
+                        'id_usuario'     => $usuarioId,
+                        'monto'          => $diferenciaDinero,
+                        'metodo_pago'    => $metodoParaDif,
+                        'observacion'    => "Ajuste por corrección Nota #{$numeroIdentNuevo}",
+                        'fecha'          => $venta->fecha,
+                    ]);
+                }
+            }
+
+            // 6. Desglose tributario y guardado final de Venta (conservando fecha original intacta)
+            $peruActivo   = Configuracion::modalidadPeruActiva();
+            $configFiscal = ConfiguracionFiscal::datos();
+            $desglose     = $peruActivo
+                ? $configFiscal->calcularDesglose($totalNuevo)
+                : [
+                    'total'              => $totalNuevo,
+                    'descuento'          => 0.0,
+                    'subtotal_gravado'   => 0.0,
+                    'subtotal_exonerado' => $totalNuevo,
+                    'igv'                => 0.0,
+                ];
+
+            $venta->id_cliente                = $nuevoIdCliente;
+            $venta->cliente                   = $nuevoClienteNombre;
+            $venta->tipo_tarifa               = $request->input('tipo_tarifa', $venta->tipo_tarifa ?: 'Ocasional');
+            $venta->metodo_pago               = $nuevoMetodoPago;
+            $venta->metodo_adelanto           = ($nuevoMetodoPago === 'Por Pagar' && $nuevoPagado > 0) ? ($venta->metodo_adelanto ?: $ctx['metodo_sugerido']) : null;
+            $venta->monto_pagado              = $nuevoPagado;
+            $venta->saldo_pendiente           = $nuevoSaldo;
+            $venta->condicion_pago            = $nuevaCondicion;
+            $venta->estado                    = $nuevoEstado;
+            $venta->total                     = $totalNuevo;
+            $venta->subtotal_gravado          = $desglose['subtotal_gravado'];
+            $venta->subtotal_exonerado        = $desglose['subtotal_exonerado'];
+            $venta->igv                       = $desglose['igv'];
+            $venta->descuento                 = $desglose['descuento'];
+            $venta->fue_corregida             = true;
+            $venta->correcciones_count        = intval($venta->correcciones_count ?? 0) + 1;
+            $venta->id_usuario_correccion     = $usuarioId;
+            $venta->fecha_correccion          = now();
+            $venta->motivo_correccion         = $motivoTexto;
+            $venta->monto_anterior_correccion = $totalAnterior;
+            $venta->save();
+
+            // 7. Bitácora histórica de corrección
+            VentaCorreccion::create([
+                'id_venta'                => $venta->id,
+                'id_usuario'              => $usuarioId,
+                'fecha_correccion'        => now(),
+                'motivo'                  => $motivoTexto,
+                'monto_anterior'          => $totalAnterior,
+                'monto_nuevo'             => $totalNuevo,
+                'diferencia'              => round($totalNuevo - $totalAnterior, 2),
+                'resolucion_caja'         => $resolucionCaja,
+                'arqueo_caja_ajustado_id' => $arqueoAjustadoId,
+                'resumen_cambios'         => [
+                    'datos'         => $datosAudit,
+                    'items'         => $itemsAudit,
+                    'metodo_ajuste' => $diferenciaDinero != 0 ? ($metodoParaDif ?? 'Efectivo') : null,
+                ],
+            ]);
+
+            DB::commit();
+
+            return redirect()->route('ventas.show', $venta->id)
+                ->with('success', "¡Nota #{$venta->numero_identificador} corregida con éxito! Se conservó su fecha original, el inventario se ajustó únicamente por diferencia y quedó registrada la auditoría.");
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return back()->withInput()->with('error', 'No se pudo guardar la corrección: ' . $e->getMessage());
+        }
+    }
+
+    private function obtenerMensajeBloqueoMesCerrado(Venta $venta): ?string
+    {
+        if (empty($venta->fecha)) {
+            return null;
+        }
+        $mesVenta = Carbon::parse($venta->fecha)->format('Y-m');
+        if (CierreMes::where('mes', $mesVenta)->where('estado', 'Cerrado')->exists()) {
+            return "Esta venta pertenece al período {$mesVenta}, el cual cuenta con un Cierre de Mes Oficial congelado. Un Administrador debe reabrir ese mes en Reportes → Cierre de Mes antes de modificar o anular ventas de ese período.";
+        }
+        return null;
+    }
+
+    private function validarVentaCorregible(Venta $venta): ?string
+    {
+        if ($venta->estado === 'Anulada') {
+            return 'No se puede corregir una venta que ya fue anulada.';
+        }
+        if ($venta->es_comprobante_electronico && $venta->estado_sunat === 'ACEPTADO') {
+            return 'Este comprobante electrónico ya fue ACEPTADO ante impuestos (SUNAT) y no puede corregirse directamente.';
+        }
+        if (!empty($venta->comprobante_consolidado_id)) {
+            return "Esta nota ya fue consolidada en el comprobante #{$venta->comprobante_consolidado_id}. Anula la consolidación primero para poder corregirla.";
+        }
+        if ($venta->notasConsolidadas && $venta->notasConsolidadas->count() > 0) {
+            return 'Este comprobante consolida múltiples notas internas. Anula el comprobante consolidado primero si requieres corregir alguna nota.';
+        }
+        if ($msgMes = $this->obtenerMensajeBloqueoMesCerrado($venta)) {
+            return $msgMes;
+        }
+        return null;
+    }
+
+    private function analizarContextoCajaVenta(Venta $venta, ?ArqueoCaja $arqueoActivo): array
+    {
+        $pagadoAnterior = round(floatval($venta->monto_pagado ?? 0), 2);
+        $pagos = $venta->relationLoaded('pagos') ? $venta->pagos : $venta->pagos()->get();
+
+        $pagosTurnoAbierto = $arqueoActivo
+            ? $pagos->where('arqueo_caja_id', $arqueoActivo->id)
+            : collect();
+
+        $pagosTurnoCerrado = $pagos->filter(function ($p) use ($arqueoActivo) {
+            return !empty($p->arqueo_caja_id) && (!$arqueoActivo || intval($p->arqueo_caja_id) !== intval($arqueoActivo->id));
+        });
+
+        $esDeOtroDia = !empty($venta->fecha) && Carbon::parse($venta->fecha)->lt(Carbon::today());
+        $esTurnoAbierto = $arqueoActivo !== null && $pagosTurnoAbierto->isNotEmpty() && $pagosTurnoCerrado->isEmpty();
+        $esDiaAnteriorOCerrado = !$esTurnoAbierto && ($pagosTurnoCerrado->isNotEmpty() || $esDeOtroDia);
+
+        $ultimoPago = $pagos->sortByDesc('id')->first();
+        $metodoSugerido = 'Efectivo';
+        if ($ultimoPago && $ultimoPago->metodo_pago === 'QR') {
+            $metodoSugerido = 'QR';
+        } elseif ($venta->metodo_pago === 'QR' || $venta->metodo_adelanto === 'QR') {
+            $metodoSugerido = 'QR';
+        }
+
+        return [
+            'pagado_anterior'          => $pagadoAnterior,
+            'es_turno_abierto'         => $esTurnoAbierto,
+            'es_dia_anterior_o_cerrado'=> $esDiaAnteriorOCerrado,
+            'metodo_sugerido'          => $metodoSugerido,
+        ];
     }
 }

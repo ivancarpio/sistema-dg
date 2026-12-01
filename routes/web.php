@@ -114,8 +114,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/comprobantes/{id}/imprimir/{formato?}', [ComprobanteController::class, 'imprimir'])->name('comprobantes.imprimir');
     });
 
-    // Sub-permiso de Anulación de Ventas (requiere permiso de ventas y anulación)
+    // Sub-permiso de Anulación y Corrección de Ventas (requiere permiso de ventas y anular_ventas)
     Route::post('/ventas/{id}/anular', [VentaController::class, 'anular'])->middleware(['permiso:ventas', 'permiso:anular_ventas'])->name('ventas.anular');
+    Route::get('/ventas/{id}/corregir', [VentaController::class, 'corregir'])->middleware(['permiso:ventas', 'permiso:anular_ventas'])->name('ventas.corregir');
+    Route::post('/ventas/{id}/corregir', [VentaController::class, 'guardarCorreccion'])->middleware(['permiso:ventas', 'permiso:anular_ventas'])->name('ventas.corregir.guardar');
 
     // ============================================================
     // MÓDULO 5: CLIENTES REGULARES Y FRECUENTES

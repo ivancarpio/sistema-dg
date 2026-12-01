@@ -1081,8 +1081,12 @@
                                         {{ $cg->venta->numero_nota ?? ('SYS-' . ($cg->id_venta ?? 'N/A')) }}
                                     </span>
                                 </td>
-                                <td class="text-end fw-bold text-success fs-6" style="white-space: nowrap;">
-                                    {{ $monedaSimbolo }} {{ number_format($cg->monto, 2) }}
+                                @php
+                                    $montoCobro = floatval($cg->monto);
+                                    $esDevolucion = $montoCobro < 0;
+                                @endphp
+                                <td class="text-end fw-bold {{ $esDevolucion ? 'text-danger' : 'text-success' }} fs-6" style="white-space: nowrap;">
+                                    {{ $esDevolucion ? '- ' : '' }}{{ $monedaSimbolo }} {{ number_format(abs($montoCobro), 2) }}
                                 </td>
                                 <td class="text-center">
                                     @if(strtolower($cg->metodo_pago) === 'qr')
@@ -1103,7 +1107,11 @@
                                     </div>
                                 </td>
                                 <td class="pe-3 small">
-                                    @if($esCredito)
+                                    @if($esDevolucion)
+                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle py-1 px-1.5 me-1" style="font-size:0.78125rem;">
+                                            <i class="bi bi-arrow-return-left me-1"></i>Ajuste / Devolución
+                                        </span>
+                                    @elseif($esCredito)
                                         <span class="badge bg-warning bg-opacity-25 text-dark border border-warning-subtle py-1 px-1.5 me-1" style="font-size:0.78125rem;">
                                             <i class="bi bi-clock-history me-1"></i>Abono Crédito
                                         </span>
