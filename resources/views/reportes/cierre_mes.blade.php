@@ -83,6 +83,59 @@
         opacity: 0.85;
     }
 
+    /* Firma de auditoría debajo del botón OK (usuario, fecha y hora) */
+    .check-meta-info {
+        margin-top: 4px;
+        font-size: 0.72rem;
+        line-height: 1.25;
+        color: #475569;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1px;
+    }
+    .check-meta-info .check-meta-user {
+        font-weight: 700;
+        color: #15803d;
+        max-width: 148px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .check-meta-info .check-meta-date {
+        font-size: 0.7rem;
+        color: #64748b;
+        white-space: nowrap;
+    }
+
+    /* Botón celeste clicable en columna VENTAS MES */
+    .btn-ventas-mes-badge {
+        background: #e0f2fe;
+        color: #0284c7;
+        border: 1px solid #bae6fd;
+        border-radius: 7px;
+        padding: 4px 10px;
+        font-weight: 800;
+        font-size: 0.82rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .btn-ventas-mes-badge:hover {
+        background: #0284c7;
+        color: #ffffff;
+        border-color: #0284c7;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+    }
+    .btn-ventas-mes-badge i {
+        font-size: 0.74rem;
+        opacity: 0.85;
+    }
+
     /* Tarjetas de Estadísticas */
     .metric-cierre {
         background: #ffffff;
@@ -498,7 +551,7 @@
                         <th style="width: 130px; text-align: center;" title="Stock físico actual registrado en tienda">
                             TOTAL EN TIENDA
                         </th>
-                        <th style="width: 110px; text-align: center;" title="Verificación física en estantería">
+                        <th style="width: 155px; text-align: center;" title="Verificación física en estantería y registro de usuario/fecha">
                             ESTADO CHECK
                         </th>
                     </tr>
@@ -542,9 +595,13 @@
                         {{-- VENTA (mes) --}}
                         <td class="text-center fw-bold">
                             @if($item['venta'] > 0)
-                                <span class="badge px-2.5 py-1" style="background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd;">
-                                    {{ $item['venta'] }}
-                                </span>
+                                <button type="button"
+                                        class="btn-ventas-mes-badge"
+                                        onclick="verNotasProducto({{ $item['id'] }})"
+                                        title="Ver notas de venta ligadas a este producto">
+                                    <span>{{ $item['venta'] }}</span>
+                                    <i class="bi bi-list-ul"></i>
+                                </button>
                             @else
                                 <span class="text-muted opacity-50">—</span>
                             @endif
@@ -574,6 +631,19 @@
                                     <span class="label-ok">{{ $item['verificado'] ? 'OK' : 'Revisar' }}</span>
                                 </button>
                             @endif
+                            <div class="check-meta-info {{ ($item['verificado'] && (!empty($item['verificado_por']) || !empty($item['fecha_verificacion']))) ? '' : 'd-none' }}"
+                                 id="check-meta-{{ $item['id'] }}">
+                                @if($item['verificado'] && !empty($item['verificado_por']))
+                                    <span class="check-meta-user" title="{{ $item['verificado_por'] }}">
+                                        <i class="bi bi-person-fill me-1"></i>{{ $item['verificado_por'] }}
+                                    </span>
+                                @endif
+                                @if($item['verificado'] && !empty($item['fecha_verificacion']))
+                                    <span class="check-meta-date">
+                                        <i class="bi bi-clock me-1"></i>{{ $item['fecha_verificacion'] }}
+                                    </span>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                     @empty
@@ -779,6 +849,32 @@
     </div>
 </div>
 
+{{-- ===== MODAL: NOTAS DE VENTA LIGADAS AL PRODUCTO EN EL MES ===== --}}
+<div class="modal fade" id="modalNotasProductoCierre" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title">
+                        <i class="bi bi-receipt-cutoff me-2"></i>Notas de Venta del Producto
+                    </h5>
+                    <small id="notasModalSubtitulo">Cargando...</small>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body" id="notasModalBody">
+                <div class="text-center py-4 text-muted">
+                    <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                    Consultando notas del período...
+                </div>
+            </div>
+            <div class="modal-footer justify-content-end">
+                <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 {{-- ===== MODAL PARA REABRIR MES (SOLO ADMINISTRADOR) ===== --}}
 @if($cierreActual && $cierreActual->isCerrado() && Auth::user() && Auth::user()->rol === 'admin')
 <div class="modal fade" id="modalReabrirMes" tabindex="-1" aria-hidden="true">
@@ -827,6 +923,139 @@
 const MES_ACTUAL = "{{ $mesSeleccionado }}";
 const ES_MES_CERRADO = {{ ($cierreActual && $cierreActual->isCerrado()) ? 'true' : 'false' }};
 
+function escHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function renderCheckMeta(idProducto, verificado, usuario, fechaHora) {
+    const metaEl = document.getElementById('check-meta-' + idProducto);
+    if (!metaEl) return;
+
+    if (!verificado || (!usuario && !fechaHora)) {
+        metaEl.innerHTML = '';
+        metaEl.classList.add('d-none');
+        return;
+    }
+
+    let html = '';
+    if (usuario) {
+        const uEsc = escHtml(usuario);
+        html += `<span class="check-meta-user" title="${uEsc}"><i class="bi bi-person-fill me-1"></i>${uEsc}</span>`;
+    }
+    if (fechaHora) {
+        const fEsc = escHtml(fechaHora);
+        html += `<span class="check-meta-date"><i class="bi bi-clock me-1"></i>${fEsc}</span>`;
+    }
+    metaEl.innerHTML = html;
+    metaEl.classList.remove('d-none');
+}
+
+// Ver notas de venta asociadas a un producto en el período (modal compacto bajo demanda)
+async function verNotasProducto(idProducto) {
+    const modalEl = document.getElementById('modalNotasProductoCierre');
+    const subEl = document.getElementById('notasModalSubtitulo');
+    const bodyEl = document.getElementById('notasModalBody');
+    const fila = document.getElementById('fila-' + idProducto);
+    if (!modalEl || !bodyEl) return;
+
+    const nombreFila = fila?.querySelector('.col-prod-cierre')?.textContent?.trim() || 'Producto';
+    const codigoFila = fila?.querySelector('.badge-codigo-cierre')?.textContent?.trim() || '';
+    if (subEl) {
+        subEl.textContent = `${codigoFila ? '[' + codigoFila + '] ' : ''}${nombreFila}`;
+    }
+    bodyEl.innerHTML = `
+        <div class="text-center py-4 text-muted">
+            <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+            Cargando notas del período...
+        </div>`;
+
+    if (typeof bootstrap !== 'undefined') {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+
+    try {
+        const url = `/reportes/cierre-mes/notas-producto?id_producto=${encodeURIComponent(idProducto)}&mes=${encodeURIComponent(MES_ACTUAL)}`;
+        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+            throw new Error(data.message || 'No se pudieron obtener las notas.');
+        }
+
+        const prod = data.producto || {};
+        if (subEl) {
+            const marcaTxt = prod.marca && prod.marca !== '—' ? ` · ${prod.marca}` : '';
+            subEl.textContent = `${prod.codigo ? '[' + prod.codigo + '] ' : ''}${prod.nombre || nombreFila}${marcaTxt} (${data.periodo_label || MES_ACTUAL})`;
+        }
+
+        const notas = Array.isArray(data.notas) ? data.notas : [];
+        if (notas.length === 0) {
+            bodyEl.innerHTML = `
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-journal-x fs-2 d-block mb-2 opacity-50"></i>
+                    No hay notas activas registradas para este producto en el período.
+                </div>`;
+            return;
+        }
+
+        const itemsHtml = notas.map(n => {
+            const tipoCls = n.tipo_label === 'FAC' ? 'bg-primary' : (n.tipo_label === 'BOL' ? 'bg-success' : 'bg-secondary');
+            const origenBadge = n.es_talonario
+                ? '<span class="badge bg-light text-secondary border ms-1" style="font-size:0.7rem;">Talonario</span>'
+                : '<span class="badge bg-light text-muted border ms-1" style="font-size:0.7rem;">Sistema</span>';
+            const notaTxt = escHtml(n.numero_nota);
+            const fechaTxt = escHtml(n.fecha);
+            const urlSafe = escHtml(n.url);
+            return `
+                <div class="list-group-item d-flex align-items-center justify-content-between gap-2 px-3 py-2">
+                    <div class="min-w-0">
+                        <div class="d-flex align-items-center flex-wrap gap-1">
+                            <span class="badge ${tipoCls} text-white" style="font-size:0.72rem; padding: 2px 6px;">${escHtml(n.tipo_label)}</span>
+                            <a href="${urlSafe}" target="_blank" rel="noopener" class="fw-bold text-primary text-decoration-none" title="Abrir resumen de esta venta">
+                                #${notaTxt}
+                            </a>
+                            ${origenBadge}
+                        </div>
+                        <div class="small text-muted mt-0.5" style="font-size:0.76rem;">
+                            <i class="bi bi-clock me-1"></i>${fechaTxt}
+                            <span class="mx-1">·</span>
+                            <strong class="text-dark">${Number(n.cantidad)} u.</strong>
+                        </div>
+                    </div>
+                    <a href="${urlSafe}" target="_blank" rel="noopener"
+                       class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1 fw-bold flex-shrink-0"
+                       title="Ver detalle completo de esta venta">
+                        <i class="bi bi-eye-fill"></i>
+                        <span>Ver nota</span>
+                    </a>
+                </div>`;
+        }).join('');
+
+        bodyEl.innerHTML = `
+            <div class="d-flex align-items-center justify-content-between p-2.5 mb-2.5 rounded-3 bg-light border">
+                <span class="small text-secondary fw-semibold">
+                    <i class="bi bi-receipt me-1 text-primary"></i>Notas ligadas: <strong class="text-dark">${Number(data.total_notas)}</strong>
+                </span>
+                <span class="badge bg-info-subtle text-primary border border-info-subtle px-2.5 py-1 fw-bold">
+                    Total: ${Number(data.total_unidades)} u.
+                </span>
+            </div>
+            <div class="list-group border rounded-3" style="max-height: 360px; overflow-y: auto;">
+                ${itemsHtml}
+            </div>`;
+    } catch (err) {
+        bodyEl.innerHTML = `
+            <div class="alert alert-danger m-0 small">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i> ${escHtml(err.message || 'Error al cargar las notas del producto.')}
+            </div>`;
+    }
+}
+
 // 1. Alternar Check interactivo (confirmación obligatoria al destiquear un producto ya OK)
 async function toggleCheck(idProducto) {
     if (ES_MES_CERRADO) {
@@ -845,6 +1074,8 @@ async function toggleCheck(idProducto) {
     const icono = btn.querySelector('i');
     const label = btn.querySelector('.label-ok');
     const eraOk = btn.classList.contains('is-ok');
+    const metaPrevHtml = document.getElementById('check-meta-' + idProducto)?.innerHTML || '';
+    const metaPrevHidden = document.getElementById('check-meta-' + idProducto)?.classList.contains('d-none') ?? true;
 
     if (eraOk) {
         const nombreProd = fila.querySelector('.col-prod-cierre')?.textContent?.trim() || 'este producto';
@@ -856,7 +1087,7 @@ async function toggleCheck(idProducto) {
                 title: '¿Destiquear producto verificado?',
                 html: `<p class="mb-2 text-dark">Este producto ya estaba marcado como <strong>OK</strong>. ¿Estás seguro de destiquearlo y regresarlo a <strong>Revisar</strong>?</p>
                        <div class="p-2.5 rounded-3 bg-light border small text-dark">
-                           <strong>${nombreProd}</strong>${marcaTxt ? ` <span class="badge bg-white text-secondary border ms-1">${marcaTxt}</span>` : ''}
+                           <strong>${escHtml(nombreProd)}</strong>${marcaTxt ? ` <span class="badge bg-white text-secondary border ms-1">${escHtml(marcaTxt)}</span>` : ''}
                        </div>`,
                 icon: 'warning',
                 danger: true,
@@ -878,6 +1109,7 @@ async function toggleCheck(idProducto) {
         if (label) label.textContent = 'Revisar';
         fila.classList.remove('fila-cuadrada');
         fila.dataset.estado = 'pendiente';
+        renderCheckMeta(idProducto, false, null, null);
     } else {
         btn.classList.remove('is-pending');
         btn.classList.add('is-ok');
@@ -899,14 +1131,40 @@ async function toggleCheck(idProducto) {
             mes: MES_ACTUAL
         })
     })
-    .then(res => res.json())
-    .then(data => {
-        if (data.success) {
-            actualizarEstadisticas(data.totalChecks, data.pendientes, data.porcentaje);
+    .then(async res => {
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            throw new Error(data.message || 'No se pudo actualizar el estado.');
         }
+        actualizarEstadisticas(data.totalChecks, data.pendientes, data.porcentaje);
+        renderCheckMeta(idProducto, data.verificado, data.verificado_por, data.fecha_verificacion);
     })
     .catch(err => {
         console.error('Error al guardar el check:', err);
+        // Revertir si hubo error
+        if (eraOk) {
+            btn.classList.remove('is-pending');
+            btn.classList.add('is-ok');
+            if (icono) icono.className = 'bi bi-check-lg';
+            if (label) label.textContent = 'OK';
+            fila.classList.add('fila-cuadrada');
+            fila.dataset.estado = 'ok';
+        } else {
+            btn.classList.remove('is-ok');
+            btn.classList.add('is-pending');
+            if (icono) icono.className = 'bi bi-circle';
+            if (label) label.textContent = 'Revisar';
+            fila.classList.remove('fila-cuadrada');
+            fila.dataset.estado = 'pendiente';
+        }
+        const metaEl = document.getElementById('check-meta-' + idProducto);
+        if (metaEl) {
+            metaEl.innerHTML = metaPrevHtml;
+            metaEl.classList.toggle('d-none', metaPrevHidden);
+        }
+        if (typeof window.mostrarAlertaFlotante === 'function') {
+            window.mostrarAlertaFlotante(err.message || 'No se pudo guardar la verificación.', 'danger', 4000);
+        }
     });
 }
 
@@ -986,6 +1244,7 @@ async function marcarTodos(accion) {
                     if (label) label.textContent = 'OK';
                     fila.classList.add('fila-cuadrada');
                     fila.dataset.estado = 'ok';
+                    renderCheckMeta(fila.dataset.id, true, data.verificado_por, data.fecha_verificacion);
                 } else {
                     btn.classList.remove('is-ok');
                     btn.classList.add('is-pending');
@@ -993,6 +1252,7 @@ async function marcarTodos(accion) {
                     if (label) label.textContent = 'Revisar';
                     fila.classList.remove('fila-cuadrada');
                     fila.dataset.estado = 'pendiente';
+                    renderCheckMeta(fila.dataset.id, false, null, null);
                 }
             });
 

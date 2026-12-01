@@ -199,6 +199,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/reportes/finanzas/excel', [ReporteController::class, 'exportarFinanzasExcel'])->name('reportes.finanzas.excel');
 
         Route::get('/reportes/cierre-mes', [ReporteController::class, 'cierreMes']);
+        Route::get('/reportes/cierre-mes/notas-producto', [ReporteController::class, 'notasProductoCierreMes']);
         Route::post('/reportes/cierre-mes/cerrar', [ReporteController::class, 'storeCierreMes']);
         Route::post('/reportes/cierre-mes/reabrir', [ReporteController::class, 'reabrirCierreMes']);
         Route::post('/reportes/cierre-mes/toggle-check', [ReporteController::class, 'toggleCheckCierreMes']);

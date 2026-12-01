@@ -320,14 +320,16 @@ class ReporteController extends Controller
 
         $snapshot = array_map(function($f) {
             return [
-                'id'                => $f['id'],
-                'codigo'            => $f['codigo'],
-                'nombre'            => $f['nombre'],
-                'marca'             => $f['marca'] ?? '—',
-                'cantidad_anterior' => $f['cantidad_anterior'],
-                'ventas'            => $f['ventas'],
-                'total_tienda'      => $f['total_tienda'],
-                'verificado'        => $f['verificado'],
+                'id'                 => $f['id'],
+                'codigo'             => $f['codigo'],
+                'nombre'             => $f['nombre'],
+                'marca'              => $f['marca'] ?? '—',
+                'cantidad_anterior'  => $f['cantidad_anterior'],
+                'ventas'             => $f['ventas'],
+                'total_tienda'       => $f['total_tienda'],
+                'verificado'         => $f['verificado'],
+                'verificado_por'     => $f['verificado_por'] ?? null,
+                'fecha_verificacion' => $f['fecha_verificacion'] ?? null,
             ];
         }, $datos['items']);
 
@@ -398,8 +400,9 @@ class ReporteController extends Controller
             'mes'         => $request->mes,
         ]);
 
-        $check->verificado   = !$check->verificado;
-        $check->id_usuario   = Auth::id();
+        $check->verificado         = !$check->verificado;
+        $check->id_usuario         = Auth::id();
+        $check->fecha_verificacion = $check->verificado ? now() : null;
         $check->save();
 
         $totalProductos = Producto::count();
@@ -407,13 +410,15 @@ class ReporteController extends Controller
         $porcentaje     = $totalProductos > 0 ? round(($verificados / $totalProductos) * 100) : 0;
 
         return response()->json([
-            'success'     => true,
-            'verificado'  => $check->verificado,
-            'verificados' => $verificados,
-            'totalChecks' => $verificados,
-            'pendientes'  => max(0, $totalProductos - $verificados),
-            'total'       => $totalProductos,
-            'porcentaje'  => $porcentaje,
+            'success'            => true,
+            'verificado'         => $check->verificado,
+            'verificado_por'     => $check->verificado ? (Auth::user()?->name ?? 'Sistema') : null,
+            'fecha_verificacion' => ($check->verificado && $check->fecha_verificacion) ? $check->fecha_verificacion->format('d/m/Y H:i') : null,
+            'verificados'        => $verificados,
+            'totalChecks'        => $verificados,
+            'pendientes'         => max(0, $totalProductos - $verificados),
+            'total'              => $totalProductos,
+            'porcentaje'         => $porcentaje,
         ]);
     }
 
@@ -475,12 +480,14 @@ class ReporteController extends Controller
         }
 
         return response()->json([
-            'success'     => true,
-            'verificados' => $verificados,
-            'totalChecks' => $verificados,
-            'pendientes'  => max(0, $total - $verificados),
-            'total'       => $total,
-            'porcentaje'  => $porcentaje,
+            'success'            => true,
+            'verificado_por'     => $marcar ? (Auth::user()?->name ?? 'Sistema') : null,
+            'fecha_verificacion' => $marcar ? $now->format('d/m/Y H:i') : null,
+            'verificados'        => $verificados,
+            'totalChecks'        => $verificados,
+            'pendientes'         => max(0, $total - $verificados),
+            'total'              => $total,
+            'porcentaje'         => $porcentaje,
         ]);
     }
 
@@ -498,6 +505,93 @@ class ReporteController extends Controller
 
         $nombreArchivo = 'Cierre_Mes_' . str_replace('-', '_', $mes) . '.xlsx';
         return Excel::download(new CierreMesExport($datos['filas'], $meta), $nombreArchivo);
+    }
+
+    public function notasProductoCierreMes(Request $request)
+    {
+        $request->validate([
+            'id_producto' => 'required|integer',
+            'mes'         => 'required|string|regex:/^\d{4}-\d{2}$/',
+        ]);
+
+        $idProducto  = intval($request->id_producto);
+        $mes         = $request->mes;
+        $fechaInicio = Carbon::createFromFormat('Y-m', $mes)->startOfMonth();
+        $fechaFin    = Carbon::createFromFormat('Y-m', $mes)->endOfMonth();
+
+        $producto = Producto::with('marca')->find($idProducto);
+
+        $detalles = DB::table('detalle_ventas')
+            ->join('ventas', 'detalle_ventas.id_venta', '=', 'ventas.id')
+            ->where('detalle_ventas.id_producto', $idProducto)
+            ->where('ventas.estado', '!=', 'Anulada')
+            ->whereNull('ventas.comprobante_consolidado_id')
+            ->whereBetween('ventas.fecha', [$fechaInicio, $fechaFin])
+            ->orderByDesc('ventas.fecha')
+            ->orderByDesc('ventas.id')
+            ->select(
+                'ventas.id as venta_id',
+                'ventas.numero_nota',
+                'ventas.numero_completo',
+                'ventas.serie',
+                'ventas.tipo_documento',
+                'ventas.cliente',
+                'ventas.fecha',
+                DB::raw('detalle_ventas.cantidad * COALESCE(detalle_ventas.factor_conversion, 1) as unidades_vendidas')
+            )
+            ->get();
+
+        $agrupadas = [];
+        $totalUnidades = 0;
+
+        foreach ($detalles as $d) {
+            $vid = intval($d->venta_id);
+            $unidades = floatval($d->unidades_vendidas);
+            $totalUnidades += $unidades;
+
+            if (!isset($agrupadas[$vid])) {
+                $numeroIdent = !empty($d->numero_completo)
+                    ? $d->numero_completo
+                    : (!empty($d->numero_nota) ? $d->numero_nota : ('SYS-' . str_pad($vid, 6, '0', STR_PAD_LEFT)));
+
+                $tipoDoc = $d->tipo_documento ?? 'T';
+                $tipoLabel = $tipoDoc === '01' ? 'FAC' : ($tipoDoc === '03' ? 'BOL' : 'NV');
+                $esTalonario = empty($d->serie) && $tipoDoc === 'T' && !str_starts_with($d->numero_nota ?? '', 'SYS-');
+
+                $agrupadas[$vid] = [
+                    'id'           => $vid,
+                    'numero_nota'  => $numeroIdent,
+                    'tipo_label'   => $tipoLabel,
+                    'es_talonario' => $esTalonario,
+                    'cliente'      => $d->cliente ?? 'Cliente Varios',
+                    'fecha'        => Carbon::parse($d->fecha)->format('d/m/Y H:i'),
+                    'cantidad'     => 0.0,
+                    'url'          => route('ventas.show', $vid, false),
+                ];
+            }
+
+            $agrupadas[$vid]['cantidad'] += $unidades;
+        }
+
+        $notas = array_values(array_map(function ($n) {
+            $n['cantidad'] = intval(round($n['cantidad']));
+            return $n;
+        }, $agrupadas));
+
+        return response()->json([
+            'success'       => true,
+            'mes'           => $mes,
+            'periodo_label' => Carbon::parse($mes . '-01')->translatedFormat('F Y'),
+            'producto'      => [
+                'id'     => $idProducto,
+                'codigo' => $producto->codigo ?? '',
+                'nombre' => $producto->nombre ?? 'Producto',
+                'marca'  => optional(optional($producto)->marca)->nombre ?? '—',
+            ],
+            'total_unidades' => intval(round($totalUnidades)),
+            'total_notas'    => count($notas),
+            'notas'          => $notas,
+        ]);
     }
 
     private function getRango(Request $request, string $periodo): array
@@ -563,16 +657,18 @@ class ReporteController extends Controller
                 $totalEnTienda += $totTnd;
 
                 $filas[] = [
-                    'producto'          => $prodObj,
-                    'id'                => $idProd,
-                    'codigo'            => $snap['codigo'] ?? ($prodObj->codigo ?? ''),
-                    'nombre'            => $snap['nombre'] ?? ($prodObj->nombre ?? 'Producto'),
-                    'marca'             => $snap['marca'] ?? (optional(optional($prodObj)->marca)->nombre ?? '—'),
-                    'cantidad_anterior' => $cantAnt,
-                    'ventas'            => $vMes,
-                    'venta'             => $vMes,
-                    'total_tienda'      => $totTnd,
-                    'verificado'        => $verif,
+                    'producto'           => $prodObj,
+                    'id'                 => $idProd,
+                    'codigo'             => $snap['codigo'] ?? ($prodObj->codigo ?? ''),
+                    'nombre'             => $snap['nombre'] ?? ($prodObj->nombre ?? 'Producto'),
+                    'marca'              => $snap['marca'] ?? (optional(optional($prodObj)->marca)->nombre ?? '—'),
+                    'cantidad_anterior'  => $cantAnt,
+                    'ventas'             => $vMes,
+                    'venta'              => $vMes,
+                    'total_tienda'       => $totTnd,
+                    'verificado'         => $verif,
+                    'verificado_por'     => $snap['verificado_por'] ?? null,
+                    'fecha_verificacion' => $snap['fecha_verificacion'] ?? null,
                 ];
             }
             $totalProductos = count($filas);
@@ -588,31 +684,40 @@ class ReporteController extends Controller
                 ->select('detalle_ventas.id_producto', DB::raw('SUM(detalle_ventas.cantidad * COALESCE(detalle_ventas.factor_conversion, 1)) as total_vendido'))
                 ->pluck('total_vendido', 'detalle_ventas.id_producto');
 
-            $checks = CierreMesCheck::where('mes', $mes)->pluck('verificado', 'id_producto');
+            $checks = CierreMesCheck::with('usuario')
+                ->where('mes', $mes)
+                ->get()
+                ->keyBy('id_producto');
 
             foreach ($productos as $p) {
                 $ventasMes = intval(round(floatval($ventasPorProducto[$p->id] ?? 0)));
                 $totalTienda = (int) $p->stock;
                 $cantidadAnterior = $totalTienda + $ventasMes;
 
-                $verificado = (bool) ($checks[$p->id] ?? false);
+                $checkObj = $checks[$p->id] ?? null;
+                $verificado = (bool) ($checkObj?->verificado ?? false);
                 if ($verificado) $verificadosCount++;
+
+                $fechaCheckObj = $verificado ? ($checkObj->fecha_verificacion ?? $checkObj->updated_at) : null;
+                $verificadoPor = $verificado ? (optional($checkObj?->usuario)->name ?? null) : null;
 
                 $totalCantidadAnterior += $cantidadAnterior;
                 $totalVentas += $ventasMes;
                 $totalEnTienda += $totalTienda;
 
                 $filas[] = [
-                    'producto'          => $p,
-                    'id'                => $p->id,
-                    'codigo'            => $p->codigo,
-                    'nombre'            => $p->nombre,
-                    'marca'             => optional($p->marca)->nombre ?? '—',
-                    'cantidad_anterior' => $cantidadAnterior,
-                    'ventas'            => $ventasMes,
-                    'venta'             => $ventasMes,
-                    'total_tienda'      => $totalTienda,
-                    'verificado'        => $verificado,
+                    'producto'           => $p,
+                    'id'                 => $p->id,
+                    'codigo'             => $p->codigo,
+                    'nombre'             => $p->nombre,
+                    'marca'              => optional($p->marca)->nombre ?? '—',
+                    'cantidad_anterior'  => $cantidadAnterior,
+                    'ventas'             => $ventasMes,
+                    'venta'              => $ventasMes,
+                    'total_tienda'       => $totalTienda,
+                    'verificado'         => $verificado,
+                    'verificado_por'     => $verificadoPor,
+                    'fecha_verificacion' => $fechaCheckObj ? $fechaCheckObj->format('d/m/Y H:i') : null,
                 ];
             }
 
