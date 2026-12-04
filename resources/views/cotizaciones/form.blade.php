@@ -63,23 +63,22 @@
 
 <style>
     @media (min-width: 992px) {
-        .main-content {
-            padding: 1rem 1.25rem !important;
-        }
         .cot-sticky-catalog {
             position: sticky;
-            top: 10px;
+            top: 8px;
         }
         .cot-catalog-card {
+            height: calc(100vh - 28px);
             max-height: calc(100vh - 28px);
             display: flex;
             flex-direction: column;
         }
         .catalog-scroll {
             flex: 1 1 auto;
+            min-height: 0;
+            height: auto;
+            max-height: none;
             overflow-y: auto;
-            min-height: 360px;
-            max-height: calc(100vh - 245px);
         }
     }
     @media (max-width: 991.98px) {
@@ -174,7 +173,7 @@
     }
 </style>
 
-<div class="container-fluid px-0 px-md-1 py-1">
+<div class="container-fluid px-0 py-0">
     <!-- ENCABEZADO -->
     <div class="cot-header-card p-3 px-3 px-md-4 mb-3 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
@@ -372,6 +371,10 @@
                         <i class="bi bi-search fs-3 opacity-50"></i>
                         <p class="small mt-2 mb-0">No se encontraron productos con ese criterio de búsqueda.</p>
                     </div>
+                </div>
+                <div class="card-footer bg-light border-top py-2 px-3 d-flex justify-content-between align-items-center small text-muted">
+                    <span>Catálogo disponible para cotizar</span>
+                    <span class="fw-semibold text-dark"><span id="badgeFooterCatalogo">{{ count($productos) }}</span> producto(s)</span>
                 </div>
             </div>
         </div>
@@ -771,6 +774,10 @@
         const badge = document.getElementById('badgeTotalCatalogo');
         if (badge) {
             badge.textContent = visibles;
+        }
+        const badgeFoot = document.getElementById('badgeFooterCatalogo');
+        if (badgeFoot) {
+            badgeFoot.textContent = visibles;
         }
     }
 

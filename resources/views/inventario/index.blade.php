@@ -810,13 +810,13 @@
                 </div>
 
                 {{-- SECCIÓN COMPRA / REPOSICIÓN: PROVEEDOR Y COTIZACIÓN (ACTIVO EN ENTRADA) --}}
-                <div class="card border border-success border-opacity-25 rounded-4 mb-3 p-3 shadow-sm" id="boxProveedorAjuste" style="background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="fw-bold text-success d-flex align-items-center gap-1.5" style="font-size: 0.88rem;">
-                            <i class="bi bi-truck fs-5"></i>
+                <div class="rounded-4 mb-3 p-3 border" id="boxProveedorAjuste" style="background: #f8fafc; border-color: #cbd5e1 !important;">
+                    <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+                        <span class="fw-bold text-dark d-flex align-items-center gap-1.5" style="font-size: 0.88rem;">
+                            <i class="bi bi-truck text-primary fs-5"></i>
                             <span>Flujo de Compras &bull; Proveedor u Origen de Mercadería</span>
                         </span>
-                        <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle fw-semibold" style="font-size: 0.78125rem;">Control de Inversión</span>
+                        <span class="badge bg-white text-secondary border fw-semibold" style="font-size: 0.78125rem;">Control de Inversión</span>
                     </div>
                     <div class="row g-2 align-items-center">
                         <div class="col-12 col-md-7">

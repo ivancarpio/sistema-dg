@@ -259,14 +259,18 @@
             padding: 0 10px !important;
         }
 
-        /* Tabla de clientes compacta */
+        /* Tabla de clientes responsive sin aplastar columnas ni partir encabezados */
+        #tablaClientes {
+            min-width: 780px;
+        }
         .table-custom-header th {
-            padding: 7px 6px !important;
+            padding: 9px 8px !important;
             font-size: 0.78125rem !important;
             letter-spacing: 0.3px !important;
+            white-space: nowrap !important;
         }
         .table-custom td {
-            padding: 6px 6px !important;
+            padding: 8px 8px !important;
             font-size: 0.875rem !important;
         }
         .avatar-cli {
@@ -420,12 +424,12 @@
         <table class="table table-custom align-middle m-0" id="tablaClientes">
             <thead class="table-custom-header">
                 <tr>
-                    <th class="ps-4" style="width: 32%;">CLIENTE</th>
-                    <th style="width: 20%;">CONTACTO</th>
-                    <th style="width: 15%;">DOC / CI / NIT</th>
-                    <th class="text-end" style="width: 13%;">TOTAL COMPRAS</th>
-                    <th class="text-center" style="width: 10%;">ESTADO</th>
-                    <th class="text-center pe-4" style="width: 10%;">ACCIONES</th>
+                    <th class="ps-3 ps-md-4" style="min-width: 190px;">CLIENTE</th>
+                    <th style="min-width: 145px;">CONTACTO</th>
+                    <th class="text-nowrap" style="min-width: 135px;">DOC / CI / NIT</th>
+                    <th class="text-end text-nowrap" style="min-width: 125px;">TOTAL COMPRAS</th>
+                    <th class="text-center text-nowrap" style="min-width: 165px;">ESTADO</th>
+                    <th class="text-center pe-3 pe-md-4 text-nowrap" style="min-width: 145px;">ACCIONES</th>
                 </tr>
             </thead>
             <tbody>
@@ -476,10 +480,10 @@
                     </td>
 
                     <!-- DOC / CI / NIT -->
-                    <td>
+                    <td class="text-nowrap">
                         @php $docCliM = $cli->numero_documento ?: $cli->ci_nit; @endphp
                         @if($docCliM)
-                            <span class="badge bg-light text-dark border px-2 py-1 fw-bold" style="font-size: 0.85rem;">
+                            <span class="badge bg-light text-dark border px-2 py-1 fw-bold text-nowrap" style="font-size: 0.85rem;">
                                 {{ $cli->documento_identidad_formateado }}
                             </span>
                         @else

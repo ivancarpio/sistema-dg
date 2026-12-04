@@ -89,12 +89,9 @@
             font-size: 12.5px;
         }
     }
-    @media (min-width: 992px) {
-        .main-content { padding: 1.15rem 1.4rem !important; }
-    }
 </style>
 
-<div class="container-fluid px-1 px-md-2 py-2">
+<div class="container-fluid px-0 py-0">
     <!-- HEADER -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
         <div class="d-flex align-items-center">

@@ -141,7 +141,7 @@
                 overflow-y: auto;
                 overflow-x: hidden !important;
                 background-color: var(--bg-body);
-                padding: 1.6rem 2.2rem;
+                padding: 1.15rem 1.35rem;
                 transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             }
         }
@@ -235,7 +235,7 @@
                 overflow-y: visible !important;
                 overflow-x: hidden !important;
                 background-color: var(--bg-body);
-                padding: 1rem 0.9rem;
+                padding: 0.9rem 0.75rem;
                 flex: 1 1 auto;
             }
         }

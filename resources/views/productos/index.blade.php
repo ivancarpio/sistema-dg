@@ -74,45 +74,47 @@
         text-overflow: ellipsis;
     }
 
-    /* Encabezado Principal Responsive */
+    /* Encabezado Principal Responsive fluido */
     .header-productos {
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
         width: 100%;
-        gap: 16px;
-        margin-bottom: 1.5rem;
+        gap: 12px 16px;
+        margin-bottom: 1.25rem;
     }
     .header-prod-left {
         display: flex;
         align-items: center;
-        min-width: 260px;
-        flex-shrink: 0;
+        min-width: 240px;
+        flex: 1 1 280px;
     }
     .header-prod-actions {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 10px;
-        margin-left: auto;
+        justify-content: flex-end;
+        gap: 8px;
+        flex: 1 1 auto;
+    }
+    .header-prod-actions > .btn {
+        white-space: nowrap;
+    }
+    #contenedorExportacionProd {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-right: 0 !important;
     }
 
-    /* En laptops y pantallas medianas (< 1400px), colocar acciones en su propia fila para evitar colisión con el título */
-    @media (max-width: 1399.98px) {
+    @media (max-width: 1199.98px) {
         .header-productos {
-            flex-direction: column;
             align-items: stretch;
-            gap: 14px;
-        }
-        .header-prod-left {
-            width: 100%;
         }
         .header-prod-actions {
             width: 100%;
-            margin-left: 0;
             justify-content: flex-start;
-            gap: 10px;
         }
     }
 
@@ -388,9 +390,9 @@
     
     <div class="header-prod-actions align-items-center">
         <!-- Selector y Botón de Exportación Excel -->
-        <div class="d-flex align-items-center gap-2 me-md-2" id="contenedorExportacionProd">
+        <div id="contenedorExportacionProd">
             <select id="selectTipoExportacion" class="form-select" 
-                    style="border: 1.5px solid #10b981; border-radius: 8px; font-weight: 600; color: #334155; height: 38px; min-width: 220px; font-size: 0.88rem; box-shadow: 0 1px 3px rgba(16,185,129,0.12);">
+                    style="border: 1.5px solid #cbd5e1; border-radius: 8px; font-weight: 600; color: #334155; height: 38px; min-width: 195px; font-size: 0.875rem;">
                 <option value="" selected disabled>Seleccione una opción</option>
                 <option value="catalogo">Exportar Catalogo de Productos</option>
                 <option value="compras">Exportar Flujo de Compras</option>
@@ -551,31 +553,31 @@
 <!-- ============================================== -->
 <div class="prod-card overflow-hidden mb-4">
     <div class="table-responsive">
-        <table class="table table-custom align-middle m-0" id="tablaProductos">
+        <table class="table table-custom align-middle m-0" id="tablaProductos" style="min-width: 960px;">
             <thead class="table-custom-header">
                 <tr>
-                    <th class="ps-4 sortable text-start" style="width: 25%;" data-col="0">
+                    <th class="ps-4 sortable text-start" style="min-width: 240px;" data-col="0">
                         PRODUCTO <i class="icono-orden bi bi-caret-down-fill text-primary ms-1" style="font-size: 0.8em; opacity: 1;" title="Ordenado alfabéticamente (A - Z)"></i>
                     </th>
-                    <th class="sortable text-center" style="width: 12%;" data-col="1">
+                    <th class="sortable text-center text-nowrap" style="min-width: 105px;" data-col="1">
                         CÓDIGO <i class="icono-orden bi bi-arrow-down-up ms-1" style="font-size: 0.8em; opacity: 0.5;"></i>
                     </th>
-                    <th class="sortable text-center" style="width: 11%;" data-col="2">
+                    <th class="sortable text-center text-nowrap" style="min-width: 100px;" data-col="2">
                         MARCA <i class="icono-orden bi bi-arrow-down-up ms-1" style="font-size: 0.8em; opacity: 0.5;"></i>
                     </th>
-                    <th class="sortable text-end" style="width: 12%;" data-col="3">
+                    <th class="sortable text-end text-nowrap" style="min-width: 120px;" data-col="3">
                         PRECIO VENTA <i class="icono-orden bi bi-arrow-down-up ms-1" style="font-size: 0.8em; opacity: 0.5;"></i>
                     </th>
-                    <th class="sortable text-end" style="width: 13%;" data-col="4">
+                    <th class="sortable text-end text-nowrap" style="min-width: 125px;" data-col="4">
                         PRECIO CLIENTE <i class="icono-orden bi bi-arrow-down-up ms-1" style="font-size: 0.8em; opacity: 0.5;"></i>
                     </th>
-                    <th class="sortable text-end" style="width: 10%;" data-col="5">
+                    <th class="sortable text-end text-nowrap" style="min-width: 95px;" data-col="5">
                         COSTO <i class="icono-orden bi bi-arrow-down-up ms-1" style="font-size: 0.8em; opacity: 0.5;"></i>
                     </th>
-                    <th class="sortable text-center" style="width: 10%;" data-col="6">
+                    <th class="sortable text-center text-nowrap" style="min-width: 115px;" data-col="6">
                         STOCK <i class="icono-orden bi bi-arrow-down-up ms-1" style="font-size: 0.8em; opacity: 0.5;"></i>
                     </th>
-                    <th class="text-center pe-4" style="width: 7%;">ACCIONES</th>
+                    <th class="text-center pe-4 text-nowrap" style="min-width: 95px;">ACCIONES</th>
                 </tr>
             </thead>
             <tbody>
@@ -1206,7 +1208,7 @@
             </div>
 
             <!-- Cuerpo del Modal -->
-            <div class="modal-body">
+            <div class="modal-body" style="background: #f8fafc;">
                 
                 <!-- KPI CARDS: MÉTRICAS DE INVERSIÓN -->
                 <div class="row g-2 g-md-3 mb-3">
@@ -1215,12 +1217,12 @@
                         <div class="p-3 bg-white rounded-3 shadow-xs border h-100 d-flex flex-column justify-content-between" style="border-color: #e2e8f0 !important;">
                             <div class="d-flex align-items-center justify-content-between mb-1">
                                 <span class="text-muted small fw-bold" style="font-size: 0.78125rem;">TOTAL INVERTIDO</span>
-                                <div class="badge rounded-circle p-1.5" style="background: rgba(16, 185, 129, 0.12); color: #10b981;">
+                                <div class="rounded-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px; background: #e0f2fe; color: #0284c7;">
                                     <i class="bi bi-cash-stack fs-6"></i>
                                 </div>
                             </div>
                             <div>
-                                <h4 class="fw-bold mb-0 text-success" id="kpiFlujoTotalInversion">{{ $monedaSimbolo ?? 'Bs.' }} 0.00</h4>
+                                <h4 class="fw-bold mb-0 text-primary" id="kpiFlujoTotalInversion">{{ $monedaSimbolo ?? 'Bs.' }} 0.00</h4>
                                 <small class="text-muted" style="font-size: 0.78125rem;">Reposición valorada al costo</small>
                             </div>
                         </div>
@@ -1231,7 +1233,7 @@
                         <div class="p-3 bg-white rounded-3 shadow-xs border h-100 d-flex flex-column justify-content-between" style="border-color: #e2e8f0 !important;">
                             <div class="d-flex align-items-center justify-content-between mb-1">
                                 <span class="text-muted small fw-bold" style="font-size: 0.78125rem;">UNIDADES INGRESADAS</span>
-                                <div class="badge rounded-circle p-1.5" style="background: rgba(2, 132, 199, 0.12); color: #0284c7;">
+                                <div class="rounded-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px; background: #f1f5f9; color: #334155;">
                                     <i class="bi bi-boxes fs-6"></i>
                                 </div>
                             </div>
@@ -1247,7 +1249,7 @@
                         <div class="p-3 bg-white rounded-3 shadow-xs border h-100 d-flex flex-column justify-content-between" style="border-color: #e2e8f0 !important;">
                             <div class="d-flex align-items-center justify-content-between mb-1">
                                 <span class="text-muted small fw-bold" style="font-size: 0.78125rem;">INGRESOS REGISTRADOS</span>
-                                <div class="badge rounded-circle p-1.5" style="background: rgba(245, 158, 11, 0.12); color: #f59e0b;">
+                                <div class="rounded-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px; background: #f1f5f9; color: #334155;">
                                     <i class="bi bi-receipt fs-6"></i>
                                 </div>
                             </div>
@@ -1263,7 +1265,7 @@
                         <div class="p-3 bg-white rounded-3 shadow-xs border h-100 d-flex flex-column justify-content-between" style="border-color: #e2e8f0 !important;">
                             <div class="d-flex align-items-center justify-content-between mb-1">
                                 <span class="text-muted small fw-bold" style="font-size: 0.78125rem;">MAYOR PROVEEDOR</span>
-                                <div class="badge rounded-circle p-1.5" style="background: rgba(99, 102, 241, 0.12); color: #6366f1;">
+                                <div class="rounded-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px; background: #f1f5f9; color: #334155;">
                                     <i class="bi bi-building fs-6"></i>
                                 </div>
                             </div>
@@ -1314,9 +1316,9 @@
 
                     </div>
 
-                    <!-- Resumen de Top Proveedores (Pills visuales) -->
+                    <!-- Resumen de Top Proveedores (Pills visuales sobrios) -->
                     <div id="contenedorTopProveedores" class="mt-2.5 pt-2.5 border-top d-flex align-items-center flex-wrap gap-1.5" style="display: none;">
-                        <span class="text-muted fw-bold me-1" style="font-size: 0.78125rem;"><i class="bi bi-star-fill text-warning me-1"></i>Top Proveedores:</span>
+                        <span class="text-muted fw-bold me-1" style="font-size: 0.78125rem;"><i class="bi bi-building text-primary me-1"></i>Top Proveedores:</span>
                         <div id="pillsTopProveedores" class="d-flex flex-wrap gap-1.5"></div>
                     </div>
                 </div>
@@ -1339,20 +1341,20 @@
                         <p class="small text-muted mb-0">No hay movimientos registrados para el período o filtros seleccionados.</p>
                     </div>
 
-                    <!-- Tabla -->
+            <!-- Encabezado de tabla sobrio en Flujo de Compras -->
                     <div class="table-responsive" id="tablaContainerFlujoCompras" style="max-height: 460px;">
                         <table class="table table-hover align-middle mb-0" style="font-size: 0.875rem;">
-                            <thead class="table-light sticky-top" style="z-index: 2; border-bottom: 2px solid #e2e8f0;">
-                                <tr class="text-muted text-uppercase" style="font-size: 0.78125rem; letter-spacing: 0.5px;">
-                                    <th class="ps-3 py-2.5">Fecha / Hora</th>
-                                    <th class="py-2.5">Código</th>
-                                    <th class="py-2.5">Producto & Marca</th>
-                                    <th class="text-center py-2.5">Cant.</th>
-                                    <th class="text-end py-2.5">Costo Unit.</th>
-                                    <th class="text-end py-2.5">Total Invertido</th>
-                                    <th class="py-2.5">Proveedor / Origen</th>
-                                    <th class="py-2.5">Responsable</th>
-                                    <th class="pe-3 py-2.5">Motivo</th>
+                            <thead style="background: #1e293b; color: #ffffff; position: sticky; top: 0; z-index: 2;">
+                                <tr class="text-uppercase" style="font-size: 0.78125rem; letter-spacing: 0.5px;">
+                                    <th class="ps-3 py-2.5 text-white" style="background:#1e293b;">Fecha / Hora</th>
+                                    <th class="py-2.5 text-white" style="background:#1e293b;">Código</th>
+                                    <th class="py-2.5 text-white" style="background:#1e293b;">Producto & Marca</th>
+                                    <th class="text-center py-2.5 text-white" style="background:#1e293b;">Cant.</th>
+                                    <th class="text-end py-2.5 text-white" style="background:#1e293b;">Costo Unit.</th>
+                                    <th class="text-end py-2.5 text-white" style="background:#1e293b;">Total Invertido</th>
+                                    <th class="py-2.5 text-white" style="background:#1e293b;">Proveedor / Origen</th>
+                                    <th class="py-2.5 text-white" style="background:#1e293b;">Responsable</th>
+                                    <th class="pe-3 py-2.5 text-white" style="background:#1e293b;">Motivo</th>
                                 </tr>
                             </thead>
                             <tbody id="tbodyFlujoCompras">
@@ -1452,12 +1454,12 @@
                         <div class="p-3 bg-white rounded-3 shadow-xs border h-100 d-flex flex-column justify-content-between" style="border-color: #e2e8f0 !important;">
                             <div class="d-flex align-items-center justify-content-between mb-1">
                                 <span class="text-muted small fw-bold" style="font-size: 0.78125rem;">PRODUCTOS ESTANCADOS</span>
-                                <div class="badge rounded-circle p-1.5" style="background: rgba(245, 158, 11, 0.12); color: #f59e0b;">
+                                <div class="rounded-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px; background: #fef3c7; color: #92400e;">
                                     <i class="bi bi-hourglass-split fs-6"></i>
                                 </div>
                             </div>
                             <div>
-                                <h4 class="fw-bold mb-0 text-warning" id="kpiRentProdsEstancados">0 <small class="fw-normal text-muted" style="font-size: 0.8125rem;">artículos</small></h4>
+                                <h4 class="fw-bold mb-0" style="color: #92400e;" id="kpiRentProdsEstancados">0 <small class="fw-normal text-muted" style="font-size: 0.8125rem;">artículos</small></h4>
                                 <small class="text-muted" style="font-size: 0.78125rem;" id="kpiRentCapitalEstancado">Bs. 0.00 capital inmovilizado</small>
                             </div>
                         </div>
@@ -2605,10 +2607,10 @@ function recargarFlujoCompras() {
                 data.totales.top_proveedores.forEach(tp => {
                     const pill = document.createElement('button');
                     pill.type = 'button';
-                    pill.className = 'btn btn-xs btn-light border py-0 px-2 rounded-pill fw-semibold text-dark shadow-2xs d-inline-flex align-items-center gap-1';
-                    pill.style.fontSize = '0.78125rem';
+                    pill.className = 'btn btn-xs border py-0.5 px-2.5 rounded-pill fw-semibold text-dark d-inline-flex align-items-center gap-1';
+                    pill.style.cssText = 'font-size: 0.78125rem; background: #f8fafc; border-color: #cbd5e1 !important;';
                     pill.title = `Filtrar por ${tp.proveedor} (${moneda} ${Number(tp.inversion).toFixed(2)})`;
-                    pill.innerHTML = `<span>${tp.proveedor}</span> <span class="badge bg-primary bg-opacity-10 text-primary py-0 px-1">${moneda} ${Number(tp.inversion).toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0})}</span>`;
+                    pill.innerHTML = `<span>${tp.proveedor}</span> <span class="badge py-0 px-1.5" style="background: #e0f2fe; color: #0369a1;">${moneda} ${Number(tp.inversion).toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0})}</span>`;
                     pill.onclick = () => filtrarPorProveedorChip(tp.proveedor);
                     pillsTopProv.appendChild(pill);
                 });
@@ -2636,10 +2638,10 @@ function recargarFlujoCompras() {
                             ${Number(item.cantidad).toLocaleString()} <small class="text-muted fw-normal">${item.unidad}</small>
                         </td>
                         <td class="text-end text-muted text-nowrap">${moneda} ${item.costo_unit}</td>
-                        <td class="text-end fw-bold text-success text-nowrap" style="font-size: 0.88rem;">${moneda} ${item.costo_total}</td>
+                        <td class="text-end fw-bold text-dark text-nowrap" style="font-size: 0.88rem;">${moneda} ${item.costo_total}</td>
                         <td>
-                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-1 text-truncate d-inline-block" style="max-width: 170px;" title="${item.proveedor}">
-                                <i class="bi bi-truck me-1"></i>${item.proveedor}
+                            <span class="badge px-2 py-1 text-truncate d-inline-block" style="max-width: 170px; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1;" title="${item.proveedor}">
+                                <i class="bi bi-building me-1 text-primary"></i>${item.proveedor}
                             </span>
                         </td>
                         <td class="text-muted small text-nowrap">${item.responsable}</td>
@@ -2760,21 +2762,21 @@ function recargarRentabilidad() {
             if (emptyEl) emptyEl.style.display = 'none';
             let html = '';
             data.items.forEach((item, index) => {
-                // Insignia de rotación y color
-                let badgeClass = 'bg-secondary';
-                if (item.estado === 'alta_rotacion') badgeClass = 'bg-success text-white';
-                else if (item.estado === 'alta_rentabilidad') badgeClass = 'bg-primary text-white';
-                else if (item.estado === 'regular') badgeClass = 'bg-info text-dark';
-                else if (item.estado === 'bajo_margen') badgeClass = 'bg-danger text-white';
-                else if (item.estado === 'estancado') badgeClass = 'bg-warning text-dark';
+                // Insignia de rotación con contraste AAA legible
+                let badgeStyle = 'background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;';
+                if (item.estado === 'alta_rotacion') badgeStyle = 'background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0;';
+                else if (item.estado === 'alta_rentabilidad') badgeStyle = 'background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;';
+                else if (item.estado === 'regular') badgeStyle = 'background: #f0f9ff; color: #0284c7; border: 1px solid #bae6fd;';
+                else if (item.estado === 'bajo_margen') badgeStyle = 'background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;';
+                else if (item.estado === 'estancado') badgeStyle = 'background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;';
 
                 // Margen badge
-                let margenBadgeColor = '#64748b';
+                let margenBadgeColor = '#475569';
                 let margenBg = '#f1f5f9';
-                if (item.margen_pct >= 40) { margenBadgeColor = '#059669'; margenBg = '#d1fae5'; }
-                else if (item.margen_pct >= 20) { margenBadgeColor = '#0284c7'; margenBg = '#e0f2fe'; }
-                else if (item.margen_pct >= 10) { margenBadgeColor = '#d97706'; margenBg = '#fef3c7'; }
-                else if (item.margen_pct > 0) { margenBadgeColor = '#dc2626'; margenBg = '#fee2e2'; }
+                if (item.margen_pct >= 40) { margenBadgeColor = '#15803d'; margenBg = '#dcfce7'; }
+                else if (item.margen_pct >= 20) { margenBadgeColor = '#0369a1'; margenBg = '#e0f2fe'; }
+                else if (item.margen_pct >= 10) { margenBadgeColor = '#92400e'; margenBg = '#fef3c7'; }
+                else if (item.margen_pct > 0) { margenBadgeColor = '#b91c1c'; margenBg = '#fee2e2'; }
 
                 // Top Clientes Chips
                 let clientesHtml = '';
@@ -2804,7 +2806,7 @@ function recargarRentabilidad() {
                 // Costo / Advertencia
                 const costoHtml = item.costo_definido 
                     ? `<span class="text-muted small">C: Bs. ${Number(item.costo).toFixed(2)}</span>`
-                    : `<span class="badge bg-warning-subtle text-warning border px-1" title="Costo no registrado. Se usa estimación del 35%">Sin costo</span>`;
+                    : `<span class="badge px-1.5 py-0.5 fw-semibold" style="background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;" title="Costo no registrado. Se usa estimación del 35%">Sin costo</span>`;
 
                 html += `
                     <tr>
@@ -2818,7 +2820,7 @@ function recargarRentabilidad() {
                             <small class="text-muted" style="font-size: 0.78rem;">Cat: ${item.categoria}</small>
                         </td>
                         <td class="text-center">
-                            <span class="badge ${item.stock > 5 ? 'bg-success-subtle text-success border-success' : (item.stock > 0 ? 'bg-warning-subtle text-warning border-warning' : 'bg-danger-subtle text-danger border-danger')} border px-2 py-1" style="font-size: 0.82rem;">
+                            <span class="badge ${item.stock > 5 ? 'bg-success-subtle text-success border-success' : (item.stock > 0 ? 'bg-warning-subtle text-warning-emphasis border-warning-subtle' : 'bg-danger-subtle text-danger border-danger')} border px-2 py-1" style="font-size: 0.82rem;">
                                 ${Number(item.stock).toLocaleString('es-BO')} ${item.unidad}
                             </span>
                         </td>
@@ -2844,7 +2846,7 @@ function recargarRentabilidad() {
                             </span>
                         </td>
                         <td class="text-center">
-                            <span class="badge ${badgeClass} px-2 py-0.5 mb-1" style="font-size: 0.75rem;">${item.estado_badge}</span>
+                            <span class="badge fw-bold px-2.5 py-1 mb-1 d-inline-block" style="font-size: 0.78125rem; ${badgeStyle}">${item.estado_badge}</span>
                             <div class="small text-muted" style="font-size: 0.78rem;">
                                 ${item.ultima_venta !== 'Sin ventas' ? `<i class="bi bi-clock-history me-1"></i>${item.ultima_venta}` : '<span class="text-muted">Sin ventas</span>'}
                             </div>

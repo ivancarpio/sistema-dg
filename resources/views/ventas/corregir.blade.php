@@ -24,9 +24,57 @@
     .badge-diff-neutral { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
     .badge-diff-up      { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
     .badge-diff-down    { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+
+    /* Garantizar lectura completa de cantidades y precios en cualquier resolución */
+    #tablaItemsCorregir { min-width: 780px; }
+    #tablaItemsCorregir th { white-space: nowrap; }
+    #tablaItemsCorregir .inp-cant-corr,
+    #tablaItemsCorregir .inp-precio-corr {
+        -moz-appearance: textfield;
+        font-variant-numeric: tabular-nums;
+    }
+    #tablaItemsCorregir .inp-cant-corr::-webkit-outer-spin-button,
+    #tablaItemsCorregir .inp-cant-corr::-webkit-inner-spin-button,
+    #tablaItemsCorregir .inp-precio-corr::-webkit-outer-spin-button,
+    #tablaItemsCorregir .inp-precio-corr::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    #tablaItemsCorregir .qty-group-corr {
+        min-width: 126px;
+        flex-wrap: nowrap;
+    }
+    #tablaItemsCorregir .btn-step-corr {
+        width: 30px;
+        padding: 0;
+        flex: 0 0 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    #tablaItemsCorregir .inp-cant-corr {
+        min-width: 56px;
+        padding: 0.25rem 0.3rem;
+        text-align: center;
+    }
+    #tablaItemsCorregir .inp-precio-corr {
+        min-width: 88px;
+        padding: 0.25rem 0.45rem;
+        text-align: right;
+    }
+    #tablaItemsCorregir .subtotal-corr-cell {
+        white-space: nowrap;
+        min-width: 96px;
+    }
+    .btn-add-prod-corr {
+        white-space: nowrap !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
 </style>
 
-<div class="container-fluid px-2 px-md-3 py-2">
+<div class="container-fluid px-0 py-0">
     @if(session('error'))
         <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-3" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
@@ -116,12 +164,12 @@
                         <table class="table align-middle m-0" id="tablaItemsCorregir">
                             <thead class="table-light" style="font-size:0.75rem; text-transform:uppercase;">
                                 <tr>
-                                    <th class="ps-3">Producto</th>
-                                    <th style="width:125px;">Unidad</th>
-                                    <th style="width:130px;" class="text-center">Cantidad</th>
-                                    <th style="width:115px;">Precio ({{ $sim }})</th>
-                                    <th style="width:110px;" class="text-end">Subtotal</th>
-                                    <th style="width:125px;" class="text-center">Stock / Kardex</th>
+                                    <th class="ps-3" style="min-width:170px;">Producto</th>
+                                    <th style="min-width:110px;">Unidad</th>
+                                    <th style="min-width:142px;" class="text-center">Cantidad</th>
+                                    <th style="min-width:112px;">Precio ({{ $sim }})</th>
+                                    <th style="min-width:104px;" class="text-end">Subtotal</th>
+                                    <th style="min-width:118px;" class="text-center">Stock / Kardex</th>
                                     <th style="width:46px;" class="pe-3"></th>
                                 </tr>
                             </thead>
@@ -437,7 +485,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     </td>
                     <td>${unitHtml}</td>
                     <td class="text-center">
-                        <div class="input-group input-group-sm">
+                        <div class="input-group input-group-sm qty-group-corr">
                             <button type="button" class="btn btn-outline-secondary btn-step-corr" data-idx="${idx}" data-step="-1">-</button>
                             <input type="number" step="1" min="1" class="form-control text-center fw-bold inp-cant-corr" data-idx="${idx}" value="${Number(it.cantidad)}">
                             <button type="button" class="btn btn-outline-secondary btn-step-corr" data-idx="${idx}" data-step="1">+</button>
