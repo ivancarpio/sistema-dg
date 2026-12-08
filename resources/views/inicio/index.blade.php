@@ -557,9 +557,11 @@
                 <span class="tc-val" id="tcTxtCompra"><span>Bs.</span> {{ number_format($tipoCambio->tasa_compra ?? 3.37, 2) }}</span>
             </div>
             <div class="d-flex align-items-center gap-1 ms-1">
-                <button type="button" class="btn-tc-action" id="btnSyncTc" onclick="sincronizarTipoCambio()" title="Sincronizar en vivo con Ragnar Capital">
-                    <i class="bi bi-arrow-repeat"></i>
-                </button>
+                @if(auth()->user()->tienePermiso('tipo_cambio'))
+                    <button type="button" class="btn-tc-action" id="btnSyncTc" onclick="sincronizarTipoCambio()" title="Sincronizar en vivo con Ragnar Capital">
+                        <i class="bi bi-arrow-repeat"></i>
+                    </button>
+                @endif
                 <button type="button" class="btn-tc-action" onclick="abrirModalCalculadoraTc()" title="Calculadora rápida de divisas Soles / Bolivianos">
                     <i class="bi bi-calculator"></i>
                 </button>
@@ -1763,9 +1765,11 @@ function alternarMonedaSistemaInicio(nuevoPais) {
                 </span>
                 <div class="d-flex gap-2">
                     <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cerrar</button>
-                    <button type="button" class="btn btn-primary fw-bold" onclick="sincronizarTipoCambio()">
-                        <i class="bi bi-arrow-repeat me-1"></i> Actualizar tasa
-                    </button>
+                    @if(auth()->user()->tienePermiso('tipo_cambio'))
+                        <button type="button" class="btn btn-primary fw-bold" onclick="sincronizarTipoCambio()">
+                            <i class="bi bi-arrow-repeat me-1"></i> Actualizar tasa
+                        </button>
+                    @endif
                 </div>
             </div>
         </div>

@@ -415,14 +415,14 @@
     <div class="col-6 col-md-3">
         <div class="metric-cierre h-100">
             <div class="label"><i class="bi bi-box-seam me-1 text-primary"></i> Total Productos</div>
-            <div class="value">{{ $totalProductos }}</div>
+            <div class="value" id="statTotalProductos">{{ $totalProductos }}</div>
             <small class="text-muted">en catálogo de ferretería</small>
         </div>
     </div>
     <div class="col-6 col-md-3">
         <div class="metric-cierre h-100">
             <div class="label"><i class="bi bi-cart-check me-1 text-info"></i> Ventas del Mes</div>
-            <div class="value text-primary">{{ number_format($totalVendidos, 0) }}</div>
+            <div class="value text-primary" id="statTotalVentas">{{ number_format($totalVendidos, 0) }}</div>
             <small class="text-muted">unidades vendidas en total</small>
         </div>
     </div>
@@ -551,6 +551,7 @@
                         <th style="width: 130px; text-align: center;" title="Stock físico actual registrado en tienda">
                             TOTAL EN TIENDA
                         </th>
+                        <th style="width: 130px; text-align: center;" title="Precio de venta actual registrado para el producto">PRECIO ACTUAL</th>
                         <th style="width: 155px; text-align: center;" title="Verificación física en estantería y registro de usuario/fecha">
                             ESTADO CHECK
                         </th>
@@ -588,12 +589,12 @@
                         </td>
 
                         {{-- CANTIDAD (Stock anterior / inicial) --}}
-                        <td class="text-center fw-bold text-secondary">
+                        <td class="text-center fw-bold text-secondary col-cantidad-anterior">
                             {{ $item['cantidad_anterior'] }}
                         </td>
 
                         {{-- VENTA (mes) --}}
-                        <td class="text-center fw-bold">
+                        <td class="text-center fw-bold col-ventas-mes">
                             @if($item['venta'] > 0)
                                 <button type="button"
                                         class="btn-ventas-mes-badge"
@@ -608,8 +609,12 @@
                         </td>
 
                         {{-- TOTAL EN TIENDA (stock actual) --}}
-                        <td class="text-center fw-bold text-dark">
+                        <td class="text-center fw-bold text-dark col-total-tienda">
                             {{ $item['total_tienda'] }}
+                        </td>
+
+                        <td class="text-center fw-bold text-dark col-precio-venta">
+                            {{ $item['precio_venta'] !== null ? 'Bs ' . number_format($item['precio_venta'], 2) : '—' }}
                         </td>
 
                         {{-- CHECK / OK INTERACTIVO --}}
@@ -648,7 +653,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="text-center py-5 text-muted">
+                        <td colspan="8" class="text-center py-5 text-muted">
                             <i class="bi bi-inbox fs-1 d-block mb-2 opacity-25"></i>
                             <p class="fw-bold mb-1">No hay productos registrados en el inventario</p>
                         </td>
@@ -661,15 +666,16 @@
                         <td colspan="3" class="ps-4 text-dark text-uppercase" style="font-size:0.85rem;">
                             Totales Consolidados del Período
                         </td>
-                        <td class="text-center fs-6 text-secondary">
+                        <td class="text-center fs-6 text-secondary" id="totalCantidadAnterior">
                             {{ number_format($totalStockAnterior, 0) }}
                         </td>
-                        <td class="text-center fs-6 text-primary">
+                        <td class="text-center fs-6 text-primary" id="totalVentasTabla">
                             {{ number_format($totalVendidos, 0) }}
                         </td>
-                        <td class="text-center fs-6 text-dark">
+                        <td class="text-center fs-6 text-dark" id="totalStockTabla">
                             {{ number_format($totalStockTienda, 0) }}
                         </td>
+                        <td class="text-center text-muted">—</td>
                         <td class="text-center text-success" id="pieVerificados">
                             {{ $verificadosCount }} OK
                         </td>
@@ -802,23 +808,23 @@
                     <div class="p-3 rounded-3 mb-3" style="background: #f8fafc; border: 1px solid #e2e8f0;">
                         <div class="d-flex justify-content-between mb-2 small">
                             <span class="text-muted">Total Productos Auditados:</span>
-                            <strong class="text-dark">{{ $totalProductos }} items</strong>
+                            <strong class="text-dark" id="modalTotalProductos">{{ $totalProductos }} items</strong>
                         </div>
                         <div class="d-flex justify-content-between mb-2 small">
                             <span class="text-muted">Productos con Check OK:</span>
-                            <strong class="text-success">{{ $verificadosCount }} ({{ $porcentajeVerificado }}%)</strong>
+                            <strong class="text-success" id="modalVerificados">{{ $verificadosCount }} ({{ $porcentajeVerificado }}%)</strong>
                         </div>
                         <div class="d-flex justify-content-between mb-2 small">
                             <span class="text-muted">Pendientes de verificar:</span>
-                            <strong class="text-secondary">{{ $pendientesCount }} items</strong>
+                            <strong class="text-secondary" id="modalPendientes">{{ $pendientesCount }} items</strong>
                         </div>
                         <div class="d-flex justify-content-between mb-2 small">
                             <span class="text-muted">Ventas consolidadas del mes:</span>
-                            <strong class="text-primary">{{ number_format($totalVendidos, 0) }} unidades</strong>
+                            <strong class="text-primary" id="modalTotalVentas">{{ number_format($totalVendidos, 0) }} unidades</strong>
                         </div>
                         <div class="d-flex justify-content-between small">
                             <span class="text-muted">Stock actual en tienda:</span>
-                            <strong class="text-dark">{{ number_format($totalStockTienda, 0) }} unidades</strong>
+                            <strong class="text-dark" id="modalTotalStock">{{ number_format($totalStockTienda, 0) }} unidades</strong>
                         </div>
                     </div>
 
@@ -922,6 +928,7 @@
 <script>
 const MES_ACTUAL = "{{ $mesSeleccionado }}";
 const ES_MES_CERRADO = {{ ($cierreActual && $cierreActual->isCerrado()) ? 'true' : 'false' }};
+let actualizacionCierreEnCurso = false;
 
 function escHtml(str) {
     return String(str ?? '')
@@ -953,6 +960,85 @@ function renderCheckMeta(idProducto, verificado, usuario, fechaHora) {
     }
     metaEl.innerHTML = html;
     metaEl.classList.remove('d-none');
+}
+
+function renderFilaCierre(item, cerrado) {
+    const id = Number(item.id);
+    const verificado = Boolean(item.verificado);
+    const nombre = escHtml(item.nombre);
+    const codigo = escHtml(item.codigo);
+    const marca = escHtml(item.marca || '—');
+    const ventas = Number(item.ventas) || 0;
+    const check = cerrado
+        ? `<button type="button" class="btn-check-ok ${verificado ? 'is-ok' : 'is-pending'} is-disabled" title="Mes cerrado oficialmente."><i class="bi ${verificado ? 'bi-check-lg' : 'bi-dash-circle'}"></i><span class="label-ok">${verificado ? 'OK' : 'Pendiente'}</span></button>`
+        : `<button type="button" class="btn-check-ok ${verificado ? 'is-ok' : 'is-pending'}" id="btn-check-${id}" onclick="toggleCheck(${id})" title="Haz clic para marcar o desmarcar la verificación física"><i class="bi ${verificado ? 'bi-check-lg' : 'bi-circle'}"></i><span class="label-ok">${verificado ? 'OK' : 'Revisar'}</span></button>`;
+    const ventaHtml = ventas > 0
+        ? `<button type="button" class="btn-ventas-mes-badge" onclick="verNotasProducto(${id})" title="Ver notas de venta ligadas a este producto"><span>${ventas}</span><i class="bi bi-list-ul"></i></button>`
+        : '<span class="text-muted opacity-50">—</span>';
+    const marcaHtml = marca && marca !== '—'
+        ? `<span class="badge bg-light text-dark border px-2 py-1 fw-bold">${marca}</span>`
+        : '<span class="text-muted small">—</span>';
+    return `<tr class="fila-producto ${verificado ? 'fila-cuadrada' : ''}" id="fila-${id}" data-id="${id}" data-codigo="${codigo.toLowerCase()}" data-nombre="${nombre.toLowerCase()}" data-marca="${marca.toLowerCase()}" data-estado="${verificado ? 'ok' : 'pendiente'}">
+        <td class="text-center"><span class="badge fw-bold badge-codigo-cierre" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">${codigo}</span></td>
+        <td class="fw-bold text-dark col-prod-cierre">${nombre}</td><td class="text-center">${marcaHtml}</td>
+        <td class="text-center fw-bold text-secondary col-cantidad-anterior">${Number(item.cantidad_anterior) || 0}</td>
+        <td class="text-center fw-bold col-ventas-mes">${ventaHtml}</td>
+        <td class="text-center fw-bold text-dark col-total-tienda">${Number(item.total_tienda) || 0}</td>
+        <td class="text-center fw-bold text-dark col-precio-venta">${item.precio_venta === null ? '—' : `Bs ${Number(item.precio_venta).toFixed(2)}`}</td>
+        <td class="text-center">${check}<div class="check-meta-info ${verificado && (item.verificado_por || item.fecha_verificacion) ? '' : 'd-none'}" id="check-meta-${id}"></div></td>
+    </tr>`;
+}
+
+async function actualizarDatosCierreMes() {
+    if (ES_MES_CERRADO || actualizacionCierreEnCurso || document.hidden) return;
+    actualizacionCierreEnCurso = true;
+    try {
+        const respuesta = await fetch(`/reportes/cierre-mes/datos?mes=${encodeURIComponent(MES_ACTUAL)}&_=${Date.now()}`, {
+            headers: { 'Accept': 'application/json', 'Cache-Control': 'no-cache' },
+            cache: 'no-store'
+        });
+        if (!respuesta.ok) return;
+        const data = await respuesta.json();
+        if (!data.success) return;
+        if (data.cerrado) {
+            window.location.reload();
+            return;
+        }
+
+        const tbody = document.querySelector('#tablaCierre tbody');
+        if (tbody) {
+            tbody.innerHTML = data.items.length
+                ? data.items.map(item => renderFilaCierre(item, false)).join('')
+                : '<tr><td colspan="8" class="text-center py-5 text-muted">No hay productos registrados en el inventario</td></tr>';
+        }
+        const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+        setText('statTotalProductos', data.totalProductos);
+        setText('statTotalVentas', Number(data.totalVentas).toLocaleString('es-BO'));
+        setText('totalCantidadAnterior', Number(data.totalCantidadAnterior).toLocaleString('es-BO'));
+        setText('totalVentasTabla', Number(data.totalVentas).toLocaleString('es-BO'));
+        setText('totalStockTabla', Number(data.totalEnTienda).toLocaleString('es-BO'));
+        setText('badgeMostrados', `Mostrando ${data.totalProductos} productos`);
+        setText('modalTotalProductos', `${data.totalProductos} items`);
+        setText('modalVerificados', `${data.verificadosCount} (${data.porcentaje}%)`);
+        setText('modalPendientes', `${data.pendientesCount} items`);
+        setText('modalTotalVentas', `${Number(data.totalVentas).toLocaleString('es-BO')} unidades`);
+        setText('modalTotalStock', `${Number(data.totalEnTienda).toLocaleString('es-BO')} unidades`);
+        data.items.forEach(item => renderCheckMeta(item.id, item.verificado, item.verificado_por, item.fecha_verificacion));
+        actualizarEstadisticas(data.verificadosCount, data.pendientesCount, data.porcentaje);
+        filtrarTabla();
+    } catch (error) {
+        console.warn('No se pudo actualizar el cierre de mes en segundo plano:', error);
+    } finally {
+        actualizacionCierreEnCurso = false;
+    }
+}
+
+// Refresca ventas, stock, catálogo y checks cada 15 segundos mientras el mes siga abierto.
+if (!ES_MES_CERRADO) {
+    window.setInterval(actualizarDatosCierreMes, 15000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) actualizarDatosCierreMes();
+    });
 }
 
 // Ver notas de venta asociadas a un producto en el período (modal compacto bajo demanda)

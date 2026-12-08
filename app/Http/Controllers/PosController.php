@@ -14,6 +14,7 @@ use App\Models\PagoVenta;
 use App\Models\Configuracion;
 use App\Models\ConfiguracionFiscal;
 use App\Models\SerieComprobante;
+use App\Services\GestionPrecios;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -75,7 +76,11 @@ class PosController extends Controller
             'tipo_documento'       => 'nullable|in:T,03,01',
             'productos.*.id'       => 'required|integer',
             'productos.*.cantidad' => 'required|numeric|gt:0',
-            'productos.*.precio'   => 'required|numeric|gte:0',
+            'productos.*.precio'   => 'required|numeric|gte:0|max:'.GestionPrecios::MAXIMO,
+            'productos.*.precio_manual' => 'nullable|in:1',
+            'productos.*.motivo_precio' => 'nullable|required_if:productos.*.precio_manual,1|string|max:255',
+            'productos.*.tarifa_precio' => 'nullable|required_if:productos.*.precio_manual,1|in:ocasional,regular',
+            'productos.*.tipo_unidad' => 'nullable|required_if:productos.*.precio_manual,1|in:base,secundaria',
         ], [
             'cliente.required'             => 'El nombre del cliente es obligatorio.',
             'metodo_pago.required'         => 'Debes seleccionar un método de pago.',
@@ -348,6 +353,15 @@ class PosController extends Controller
                 $producto = Producto::lockForUpdate()->find($idProducto);
                 if (!$producto) {
                     throw new \RuntimeException("El producto #{$idProducto} ya no está disponible en el catálogo.");
+                }
+                if (!empty($item['precio_manual'])) {
+                    $esEmpaque = $item['tipo_unidad'] === 'secundaria';
+                    $tarifa = $item['tarifa_precio'];
+                    $campo = ($tarifa === 'regular' ? 'precio_cliente' : 'precio_venta').($esEmpaque ? '_secundario' : '');
+                    $precioCatalogo = $esEmpaque ? $producto->getPrecioSecundarioPara($tarifa) : $producto->getPrecioPara($tarifa);
+                    app(GestionPrecios::class)->registrar(
+                        $producto, $request->user(), 'pos_venta', $campo, $precioCatalogo, $precio, $item['motivo_precio'], $venta->id,
+                    );
                 }
                 $stockAnterior = intval($producto->stock ?? 0);
                 $unidadesFisicas = intval(ceil($cant * $factor));

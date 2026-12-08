@@ -12,10 +12,90 @@
 @endphp
 
 <style>
-    .card { border: none !important; box-shadow: 0 .125rem .25rem rgba(0,0,0,.075) !important; border-radius: .85rem !important; }
-    .corregir-catalog-scroll { max-height: 440px; overflow-y: auto; }
-    .corregir-prod-row { transition: background-color 0.15s; border-bottom: 1px solid #f1f5f9; }
-    .corregir-prod-row:hover { background-color: #f8fafc; }
+    .corregir-page { color: var(--text-body, #1E293B); }
+    .corregir-page .card {
+        border: 1px solid var(--border-subtle, #E2E8F0) !important;
+        box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05) !important;
+        border-radius: 20px !important;
+    }
+    .corregir-page .card-header { background: #fff !important; border-color: var(--border-subtle, #E2E8F0) !important; }
+    .corregir-page .text-muted { color: #475569 !important; }
+    .corregir-page .form-control,
+    .corregir-page .form-select,
+    .corregir-page .btn { border-radius: 10px; }
+    .corregir-page .form-control:focus,
+    .corregir-page .form-select:focus { border-color: #0284C7; box-shadow: 0 0 0 .2rem rgba(2, 132, 199, .14); }
+    .corregir-catalog-scroll { overflow: visible; }
+    .corregir-items-table-wrap { overflow: visible; }
+    #tablaItemsCorregir { width: 100%; min-width: 0; table-layout: fixed; }
+    #tablaItemsCorregir th { white-space: nowrap; }
+    #tablaItemsCorregir td { overflow-wrap: anywhere; }
+    #tablaItemsCorregir .corregir-item-name { min-width: 0; }
+    #tablaItemsCorregir .corregir-item-unit { max-width: 130px; }
+    #tablaItemsCorregir .corregir-item-remove { width: 17%; min-width: 82px; text-align: center; }
+    #tablaItemsCorregir .btn-del-corr { min-width: 78px; height: 38px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; }
+    #tablaItemsCorregir .corregir-cell-label { display: none; }
+    .catalogo-corr-table { width: 100%; min-width: 0; }
+    .catalogo-corr-table td, .catalogo-corr-table th { vertical-align: middle; }
+    .corregir-prod-row { transition: background-color 0.15s; border-bottom: 1px solid #F1F5F9; }
+    .corregir-prod-row:hover { background-color: #F8FAFC; }
+    .corregir-search-box { width: min(100%, 380px); }
+    .corregir-search-box .form-control,
+    .corregir-search-box .input-group-text { background: #fff !important; border-color: #CBD5E1 !important; }
+    .corregir-search-meta { color: #475569; font-size: .8125rem; font-weight: 600; }
+    .corregir-product-name { display: inline-block; max-width: 300px; white-space: normal; vertical-align: middle; }
+    .corregir-products-removed { border: 1px solid #FECACA; background: #FEE2E2; border-radius: 14px; }
+    .corregir-removed-item + .corregir-removed-item { border-top: 1px solid #FECACA; }
+    .corregir-removed-item { padding: 10px 12px; }
+    .corregir-removed-empty { border: 1px dashed #CBD5E1; background: #F8FAFC; border-radius: 12px; }
+    .corregir-money { font-variant-numeric: tabular-nums; }
+    @media (min-width: 992px) { .corregir-sidebar-sticky { position: sticky; top: 1rem; } }
+    @media (max-width: 575.98px) {
+        .corregir-search-box { min-width: 100%; }
+    }
+    @media (max-width: 767.98px) {
+        #tablaItemsCorregir thead { display: none; }
+        #tablaItemsCorregir, #tablaItemsCorregir tbody { display: block; width: 100%; }
+        #tablaItemsCorregir tbody > tr.item-corr-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 8px 12px;
+            padding: 14px 12px;
+            border-bottom: 1px solid #E2E8F0;
+        }
+        #tablaItemsCorregir tbody > tr.item-corr-empty { display: block; padding: 16px 12px; }
+        #tablaItemsCorregir tbody > tr.item-corr-empty > td { display: block; width: 100%; }
+        #tablaItemsCorregir tbody > tr > td { display: block; min-width: 0; padding: 0 !important; border: 0; text-align: left !important; }
+        #tablaItemsCorregir tbody > tr > td:first-child { grid-column: 1 / -1; }
+        #tablaItemsCorregir tbody > tr > td:nth-child(2) { grid-column: 1 / -1; }
+        #tablaItemsCorregir tbody > tr > td:nth-child(3) { grid-column: 1; }
+        #tablaItemsCorregir tbody > tr > td:nth-child(4) { grid-column: 2; text-align: right !important; }
+        #tablaItemsCorregir tbody > tr > td:nth-child(5) { grid-column: 1; }
+        #tablaItemsCorregir tbody > tr > td:nth-child(6) { grid-column: 2; grid-row: 4; align-self: end; }
+        #tablaItemsCorregir .corregir-cell-label { display: block; margin-bottom: 4px; color: #475569; font-size: .78125rem; font-weight: 600; }
+        #tablaItemsCorregir .corregir-item-name { font-size: .9375rem; }
+        #tablaItemsCorregir .corregir-item-unit { max-width: 100%; }
+        #tablaItemsCorregir .qty-group-corr { max-width: 190px; }
+        #tablaItemsCorregir .inp-precio-corr { width: 116px; }
+        .catalogo-corr-table thead { display: none; }
+        .catalogo-corr-table, .catalogo-corr-table tbody { display: block; width: 100%; }
+        .catalogo-corr-table tbody > tr:not(.fila-catalogo-corr) { display: block; }
+        .catalogo-corr-table tbody > tr:not(.fila-catalogo-corr) > td { display: block; width: 100%; border: 0; }
+        .catalogo-corr-table tbody > tr.fila-catalogo-corr {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 6px 10px;
+            padding: 12px;
+            border-bottom: 1px solid #E2E8F0;
+        }
+        .catalogo-corr-table tbody > tr.fila-catalogo-corr > td { display: block; padding: 0 !important; border: 0; text-align: left !important; }
+        .catalogo-corr-table tbody > tr.fila-catalogo-corr > td:first-child { grid-column: 1; }
+        .catalogo-corr-table tbody > tr.fila-catalogo-corr > td:nth-child(2) { grid-column: 1; color: #475569; }
+        .catalogo-corr-table tbody > tr.fila-catalogo-corr > td:nth-child(3) { grid-column: 1; }
+        .catalogo-corr-table tbody > tr.fila-catalogo-corr > td:nth-child(4) { grid-column: 1; }
+        .catalogo-corr-table tbody > tr.fila-catalogo-corr > td:nth-child(5) { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+        #tablaItemsCorregir .btn-del-corr { min-width: 84px; height: 42px; }
+    }
     .btn-motivo-corr {
         font-size: 0.78125rem; font-weight: 600; padding: 4px 10px; border-radius: 20px;
         border: 1px dashed #cbd5e1; background: #f8fafc; color: #475569; cursor: pointer; transition: all 0.15s;
@@ -26,8 +106,6 @@
     .badge-diff-down    { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
 
     /* Garantizar lectura completa de cantidades y precios en cualquier resolución */
-    #tablaItemsCorregir { min-width: 780px; }
-    #tablaItemsCorregir th { white-space: nowrap; }
     #tablaItemsCorregir .inp-cant-corr,
     #tablaItemsCorregir .inp-precio-corr {
         -moz-appearance: textfield;
@@ -74,7 +152,7 @@
     }
 </style>
 
-<div class="container-fluid px-0 py-0">
+<div class="container-fluid px-0 py-0 corregir-page">
     @if(session('error'))
         <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-3" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
@@ -96,7 +174,7 @@
     {{-- ENCABEZADO SUPERIOR --}}
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
         <div class="d-flex align-items-center gap-3">
-            <div class="bg-warning bg-opacity-15 text-warning-emphasis p-2.5 rounded-3 d-flex align-items-center justify-content-center" style="width:46px; height:46px;">
+            <div class="bg-primary bg-opacity-10 text-primary p-2.5 rounded-3 d-flex align-items-center justify-content-center" style="width:46px; height:46px;">
                 <i class="bi bi-pencil-square fs-3"></i>
             </div>
             <div>
@@ -160,17 +238,16 @@
                             <span class="badge badge-diff-neutral me-1">Sin cambios</span> = 0 movimientos en Kardex
                         </span>
                     </div>
-                    <div class="table-responsive">
+                    <div class="table-responsive corregir-items-table-wrap">
                         <table class="table align-middle m-0" id="tablaItemsCorregir">
-                            <thead class="table-light" style="font-size:0.75rem; text-transform:uppercase;">
+                            <thead class="table-light" style="font-size:0.8125rem; text-transform:uppercase;">
                                 <tr>
-                                    <th class="ps-3" style="min-width:170px;">Producto</th>
-                                    <th style="min-width:110px;">Unidad</th>
-                                    <th style="min-width:142px;" class="text-center">Cantidad</th>
-                                    <th style="min-width:112px;">Precio ({{ $sim }})</th>
-                                    <th style="min-width:104px;" class="text-end">Subtotal</th>
-                                    <th style="min-width:118px;" class="text-center">Stock / Kardex</th>
-                                    <th style="width:46px;" class="pe-3"></th>
+                                    <th class="ps-3" style="width:22%;">Producto / Unidad</th>
+                                    <th style="width:18%;" class="text-center">Cantidad</th>
+                                    <th style="width:14%;">Precio ({{ $sim }})</th>
+                                    <th style="width:14%;" class="text-end">Subtotal</th>
+                                    <th style="width:15%;" class="text-center">Stock / Kardex</th>
+                                    <th class="corregir-item-remove" aria-label="Retirar"></th>
                                 </tr>
                             </thead>
                             <tbody id="tbodyItemsCorreccion"></tbody>
@@ -182,16 +259,21 @@
                 <div class="card overflow-hidden">
                     <div class="card-header bg-white py-2.5 px-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <span class="fw-bold text-dark">
-                            <i class="bi bi-plus-circle-fill text-success me-1"></i> Agregar / Cambiar por otro Producto del Catálogo
+                            <i class="bi bi-plus-circle-fill text-primary me-1"></i> Agregar / Cambiar por otro Producto del Catálogo
                         </span>
-                        <div class="input-group input-group-sm" style="max-width: 300px;">
-                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
-                            <input type="text" id="buscarProdCatalogo" class="form-control border-start-0 bg-light" placeholder="Buscar código, nombre o marca...">
+                        <div class="input-group corregir-search-box">
+                            <span class="input-group-text border-end-0"><i class="bi bi-search text-secondary"></i></span>
+                            <input type="search" id="buscarProdCatalogo" class="form-control border-start-0 border-end-0" placeholder="Busca por nombre, código o marca..." autocomplete="off" maxlength="100" aria-label="Buscar productos del catálogo">
+                            <button type="button" id="limpiarBusquedaCatalogo" class="btn btn-light border" aria-label="Limpiar búsqueda" title="Limpiar búsqueda" hidden><i class="bi bi-x-lg"></i></button>
                         </div>
                     </div>
+                    <div class="px-3 pt-2 d-flex justify-content-between align-items-center gap-2">
+                        <span class="text-secondary">Escribe para filtrar el catálogo al instante.</span>
+                        <span class="corregir-search-meta" id="contadorCatalogoCorr" aria-live="polite"></span>
+                    </div>
                     <div class="table-responsive corregir-catalog-scroll">
-                        <table class="table table-sm align-middle m-0">
-                            <thead class="table-light sticky-top" style="font-size:0.75rem; text-transform:uppercase;">
+                        <table class="table table-sm align-middle m-0 catalogo-corr-table">
+                            <thead class="sticky-top" style="background:#F8FAFC; color:#475569;">
                                 <tr>
                                     <th class="ps-3">Código / Producto</th>
                                     <th>Marca</th>
@@ -201,55 +283,13 @@
                                 </tr>
                             </thead>
                             <tbody id="tbodyCatalogoCorreccion">
-                                @foreach($productos as $p)
-                                @php
-                                    $stockTienda = intval($p->stock ?? 0);
-                                    $uPrev = intval($unidadesOriginalesPorProd[$p->id] ?? 0);
-                                    $stockMaxProd = $stockTienda + $uPrev;
-                                    $uBase = optional($p->unidad)->nombre ?? 'Pieza';
-                                    $uSec  = optional($p->unidadSecundaria)->nombre;
-                                    $fSec  = max(1, floatval($p->factor_conversion ?? 1));
-                                    $pVBase = floatval($p->precio_venta ?? 0);
-                                    $pCBase = ($p->precio_cliente !== null && floatval($p->precio_cliente) > 0) ? floatval($p->precio_cliente) : $pVBase;
-                                    $pVSec  = floatval($p->precio_venta_secundario ?? 0);
-                                    $pCSec  = ($p->precio_cliente_secundario !== null && floatval($p->precio_cliente_secundario) > 0) ? floatval($p->precio_cliente_secundario) : $pVSec;
-                                    $marcaNom = optional($p->marca)->nombre ?? '—';
-                                @endphp
-                                <tr class="corregir-prod-row fila-catalogo-corr"
-                                    data-search="{{ strtolower(($p->codigo ?? '') . ' ' . $p->nombre . ' ' . $marcaNom) }}">
-                                    <td class="ps-3">
-                                        <span class="badge bg-light text-dark border font-monospace me-1" style="font-size:0.72rem;">{{ $p->codigo }}</span>
-                                        <span class="fw-bold text-dark small">{{ $p->nombre }}</span>
-                                    </td>
-                                    <td class="small text-muted">{{ $marcaNom }}</td>
-                                    <td class="text-center">
-                                        <span class="badge {{ $stockMaxProd > 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }} border" style="font-size:0.75rem;">
-                                            {{ $stockTienda }} u. @if($uPrev > 0) <small>(+{{ $uPrev }} nota)</small> @endif
-                                        </span>
-                                    </td>
-                                    <td class="text-end small fw-bold text-success">{{ $sim }} {{ number_format($pVBase, 2) }}</td>
-                                    <td class="text-end pe-3">
-                                        <button type="button"
-                                                class="btn btn-xs btn-outline-primary fw-bold px-2.5 py-1 btn-add-prod-corr"
-                                                data-id="{{ $p->id }}"
-                                                data-codigo="{{ $p->codigo }}"
-                                                data-nombre="{{ $p->nombre }}"
-                                                data-marca="{{ $marcaNom }}"
-                                                data-stock-max="{{ $stockMaxProd }}"
-                                                data-tiene-sec="{{ !empty($p->id_unidad_secundaria) ? '1' : '0' }}"
-                                                data-u-base="{{ $uBase }}"
-                                                data-u-sec="{{ $uSec ?? 'Paquete' }}"
-                                                data-f-sec="{{ $fSec }}"
-                                                data-pv-base="{{ $pVBase }}"
-                                                data-pc-base="{{ $pCBase }}"
-                                                data-pv-sec="{{ $pVSec }}"
-                                                data-pc-sec="{{ $pCSec }}"
-                                                {{ $stockMaxProd <= 0 ? 'disabled' : '' }}>
-                                            <i class="bi bi-plus-lg"></i> Agregar
-                                        </button>
+                                <tr id="estadoCatalogoCorr">
+                                    <td colspan="5" class="text-center py-5">
+                                        <div class="text-primary mb-2"><i class="bi bi-search fs-3"></i></div>
+                                        <strong class="d-block text-dark">Busca un producto para comenzar</strong>
+                                        <span class="text-secondary">Escribe al menos dos letras; puedes buscar por nombre, código o marca.</span>
                                     </td>
                                 </tr>
-                                @endforeach
                             </tbody>
                         </table>
                     </div>
@@ -258,6 +298,21 @@
 
             {{-- COLUMNA DERECHA: DATOS GENERALES, RESOLUCIÓN DE CAJA, MOTIVO Y GUARDADO --}}
             <div class="col-lg-4">
+              <div class="corregir-sidebar-sticky">
+                <section class="card p-3 mb-3" aria-labelledby="tituloProductosRetirados">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                        <div>
+                            <h6 class="fw-bold text-dark mb-1" id="tituloProductosRetirados">
+                                <i class="bi bi-arrow-counterclockwise text-danger me-1"></i> Productos retirados
+                            </h6>
+                            <span class="text-secondary">Revisa lo que estás quitando de la venta.</span>
+                        </div>
+                        <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle" id="contadorRetiradosCorr">0</span>
+                    </div>
+                    <div id="listaProductosRetiradosCorr" aria-live="polite">
+                        <div class="corregir-removed-empty p-3 text-secondary">Aún no retiraste productos.</div>
+                    </div>
+                </section>
                 <div class="card p-3 mb-3">
                     <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
                         <i class="bi bi-sliders2 text-primary me-1"></i> Datos de la Venta
@@ -290,7 +345,7 @@
                         <label class="form-label fw-bold small text-dark mb-1 d-flex justify-content-between">
                             <span>Cliente *</span>
                             @if(count($clientes) > 0)
-                            <select id="selectClienteRapidoCorr" class="form-select form-select-sm d-inline-block w-auto py-0" style="font-size:0.75rem;">
+                            <select id="selectClienteRapidoCorr" class="form-select form-select-sm d-inline-block w-auto py-0" style="font-size:0.8125rem;">
                                 <option value="">Elegir registrado...</option>
                                 @foreach($clientes as $cli)
                                     <option value="{{ $cli->id }}" data-nombre="{{ $cli->nombre }}">{{ $cli->nombre }}</option>
@@ -314,7 +369,7 @@
                                     <label class="btn btn-outline-{{ $col }} w-100 btn-sm fw-bold py-2 d-flex flex-column align-items-center"
                                            for="metCorr_{{ str_replace(' ', '_', $met) }}">
                                         <i class="bi {{ $ico }} fs-6"></i>
-                                        <span style="font-size:0.75rem;">{{ $met }}</span>
+                                        <span style="font-size:0.8125rem;">{{ $met }}</span>
                                     </label>
                                 </div>
                             @endforeach
@@ -406,6 +461,7 @@
                         <i class="bi bi-check2-circle me-1"></i> Confirmar y Guardar Corrección
                     </button>
                 </div>
+              </div>
             </div>
         </div>
     </form>
@@ -418,12 +474,18 @@ document.addEventListener('DOMContentLoaded', function() {
     const ES_TURNO_ABIERTO = {{ $esTurnoAbierto ? 'true' : 'false' }};
     const METODO_ANTERIOR = @json($venta->metodo_pago ?: 'Efectivo');
     const PAGADO_ANTERIOR = {{ round($pagadoAnterior, 2) }};
-    const STOCK_BASE_MAP = @json($productos->mapWithKeys(fn($p) => [$p->id => intval($p->stock ?? 0)]));
+    const STOCK_BASE_MAP = @json($stockBaseMap);
     const UNID_ORIG_MAP = @json($unidadesOriginalesPorProd);
+    const CATALOGO_URL = @json(route('ventas.corregir.productos', $venta->id));
 
     let items = @json($itemsIniciales);
+    let retirados = [];
+    let secuenciaRetiro = 0;
 
     const tbodyItems = document.getElementById('tbodyItemsCorreccion');
+    const tbodyCatalogo = document.getElementById('tbodyCatalogoCorreccion');
+    const listaRetirados = document.getElementById('listaProductosRetiradosCorr');
+    const contadorRetirados = document.getElementById('contadorRetiradosCorr');
     const txtNuevoTotal = document.getElementById('txtNuevoTotalCorr');
     const lblDif = document.getElementById('lblDiferenciaCorr');
     const txtDif = document.getElementById('txtDiferenciaCorr');
@@ -451,11 +513,31 @@ document.addEventListener('DOMContentLoaded', function() {
             .reduce((acc, i) => acc + Math.ceil(Number(i.cantidad) * Number(i.factorConversion || 1)), 0);
     }
 
+    function renderRetirados() {
+        if (!listaRetirados || !contadorRetirados) return;
+        contadorRetirados.textContent = String(retirados.length);
+        if (!retirados.length) {
+            listaRetirados.innerHTML = '<div class="corregir-removed-empty p-3 text-secondary">Aún no retiraste productos.</div>';
+            return;
+        }
+        listaRetirados.innerHTML = `<div class="corregir-products-removed">${retirados.map(registro => `
+            <div class="corregir-removed-item d-flex justify-content-between align-items-center gap-2">
+                <div class="min-w-0">
+                    <div class="fw-bold text-dark">${esc(registro.item.nombre)}</div>
+                    <div class="text-secondary">${esc(registro.item.codigo)} · ${esc(registro.item.cantidad)} ${esc(registro.item.unidadMedida)}</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary flex-shrink-0 btn-restaurar-corr" data-token="${registro.token}">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar
+                </button>
+            </div>`).join('')}</div>`;
+    }
+
     function renderItems() {
         if (!tbodyItems) return;
         if (items.length === 0) {
-            tbodyItems.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">La venta quedó vacía. Agrega al menos un producto o usa Anular si se canceló por completo.</td></tr>';
+            tbodyItems.innerHTML = '<tr class="item-corr-empty"><td colspan="6" class="text-center py-4 text-secondary">La venta quedó vacía. Agrega un producto del catálogo para continuar.</td></tr>';
             actualizarTotales();
+            renderRetirados();
             return;
         }
 
@@ -464,41 +546,45 @@ document.addEventListener('DOMContentLoaded', function() {
             const uOrig = Number(UNID_ORIG_MAP[it.id] || 0);
             const uAhoraTotal = calcularUnidadesActualesProducto(it.id);
             const diffU = uAhoraTotal - uOrig;
-            let badgeKardex = '<span class="badge badge-diff-neutral" style="font-size:0.7rem;">Sin cambios</span>';
-            if (diffU > 0) badgeKardex = `<span class="badge badge-diff-up" style="font-size:0.7rem;">-${diffU} u. stock</span>`;
-            else if (diffU < 0) badgeKardex = `<span class="badge badge-diff-down" style="font-size:0.7rem;">+${Math.abs(diffU)} u. devueltas</span>`;
+            let badgeKardex = '<span class="badge badge-diff-neutral">Sin cambios</span>';
+            if (diffU > 0) badgeKardex = `<span class="badge badge-diff-up">-${diffU} u. stock</span>`;
+            else if (diffU < 0) badgeKardex = `<span class="badge badge-diff-down">+${Math.abs(diffU)} u. devueltas</span>`;
 
             let unitHtml = `<span class="badge bg-light text-dark border">${esc(it.unidadMedida)}</span>`;
             if (it.tieneSecundaria) {
                 unitHtml = `
-                    <select class="form-select form-select-sm fw-semibold sel-unidad-corr" data-idx="${idx}" style="font-size:0.78rem;">
+                    <select class="form-select form-select-sm fw-semibold sel-unidad-corr" data-idx="${idx}">
                         <option value="base" ${it.tipoUnidad === 'base' ? 'selected' : ''}>${esc(it.unidadBase)} (x1)</option>
                         <option value="secundaria" ${it.tipoUnidad === 'secundaria' ? 'selected' : ''}>${esc(it.unidadSecundaria)} (x${it.factorSecundaria})</option>
                     </select>`;
             }
 
             return `
-                <tr>
+                <tr class="item-corr-row">
                     <td class="ps-3">
-                        <div class="fw-bold text-dark small">${esc(it.nombre)}</div>
-                        <span class="badge bg-light text-secondary border font-monospace" style="font-size:0.7rem;">${esc(it.codigo)}</span>
+                        <div class="fw-bold text-dark corregir-item-name">${esc(it.nombre)}</div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                            <span class="badge bg-light text-secondary border font-monospace">${esc(it.codigo)}</span>
+                            <div class="corregir-item-unit">${unitHtml}</div>
+                        </div>
                     </td>
-                    <td>${unitHtml}</td>
-                    <td class="text-center">
+                    <td data-label="Cantidad">
+                        <span class="corregir-cell-label">Cantidad</span>
                         <div class="input-group input-group-sm qty-group-corr">
                             <button type="button" class="btn btn-outline-secondary btn-step-corr" data-idx="${idx}" data-step="-1">-</button>
                             <input type="number" step="1" min="1" class="form-control text-center fw-bold inp-cant-corr" data-idx="${idx}" value="${Number(it.cantidad)}">
                             <button type="button" class="btn btn-outline-secondary btn-step-corr" data-idx="${idx}" data-step="1">+</button>
                         </div>
                     </td>
-                    <td>
+                    <td data-label="Precio">
+                        <span class="corregir-cell-label">Precio</span>
                         <input type="number" step="0.01" min="0" class="form-control form-control-sm fw-bold inp-precio-corr" data-idx="${idx}" value="${Number(it.precio).toFixed(2)}">
                     </td>
-                    <td class="text-end fw-bold text-success small subtotal-corr-cell">${monedaSim} ${sub}</td>
-                    <td class="text-center">${badgeKardex}</td>
-                    <td class="pe-3 text-end">
-                        <button type="button" class="btn btn-xs btn-outline-danger btn-del-corr" data-idx="${idx}" title="Quitar ítem">
-                            <i class="bi bi-trash3"></i>
+                    <td data-label="Subtotal" class="text-end fw-bold text-success subtotal-corr-cell corregir-money"><span class="corregir-cell-label">Subtotal</span>${monedaSim} ${sub}</td>
+                    <td data-label="Stock / Kardex" class="text-center"><span class="corregir-cell-label">Stock / Kardex</span>${badgeKardex}</td>
+                    <td class="corregir-item-remove">
+                        <button type="button" class="btn btn-sm btn-outline-danger btn-del-corr" data-idx="${idx}" aria-label="Retirar ${esc(it.nombre)} de la venta" title="Retirar producto">
+                            <i class="bi bi-trash3 me-1" aria-hidden="true"></i><span>Quitar</span>
                         </button>
                     </td>
                 </tr>`;
@@ -506,6 +592,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         bindEventosTabla();
         actualizarTotales();
+        renderRetirados();
     }
 
     function bindEventosTabla() {
@@ -567,7 +654,8 @@ document.addEventListener('DOMContentLoaded', function() {
         tbodyItems.querySelectorAll('.btn-del-corr').forEach(btn => {
             btn.addEventListener('click', function() {
                 const idx = Number(this.dataset.idx);
-                items.splice(idx, 1);
+                const [itemRetirado] = items.splice(idx, 1);
+                retirados.unshift({ token: ++secuenciaRetiro, item: JSON.parse(JSON.stringify(itemRetirado)), indice: idx });
                 renderItems();
             });
         });
@@ -657,55 +745,170 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Buscador de catálogo
+    // Catálogo remoto: solo solicita productos cuando se escribe una búsqueda útil.
     const buscCat = document.getElementById('buscarProdCatalogo');
+    const limpiarBuscCat = document.getElementById('limpiarBusquedaCatalogo');
+    const contadorCatalogo = document.getElementById('contadorCatalogoCorr');
+    let temporizadorBusqueda = null;
+    let secuenciaBusqueda = 0;
+    const normalizarBusqueda = valor => String(valor ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+    function mostrarEstadoCatalogo(titulo, detalle, icono = 'bi-search') {
+        if (!tbodyCatalogo) return;
+        tbodyCatalogo.innerHTML = `<tr><td colspan="5" class="text-center py-5">
+            <div class="text-primary mb-2"><i class="bi ${icono} fs-3"></i></div>
+            <strong class="d-block text-dark">${esc(titulo)}</strong>
+            <span class="text-secondary">${esc(detalle)}</span>
+        </td></tr>`;
+    }
+
+    function renderCatalogo(productos) {
+        if (!tbodyCatalogo) return;
+        if (!productos.length) {
+            mostrarEstadoCatalogo('No encontramos productos', 'Prueba con otro nombre, código o marca.');
+            return;
+        }
+
+        tbodyCatalogo.innerHTML = productos.map(producto => {
+            const stockMax = Number(producto.stock_max || 0);
+            const agotado = stockMax <= 0;
+            STOCK_BASE_MAP[producto.id] = Number(producto.stock || 0);
+            UNID_ORIG_MAP[producto.id] = Number(producto.unidades_originales || 0);
+            return `<tr class="corregir-prod-row fila-catalogo-corr">
+                <td class="ps-3">
+                    <span class="badge bg-light text-dark border font-monospace me-1">${esc(producto.codigo)}</span>
+                    <span class="fw-bold text-dark corregir-product-name">${esc(producto.nombre)}</span>
+                </td>
+                <td class="text-secondary">${esc(producto.marca || '—')}</td>
+                <td class="text-center"><span class="badge ${agotado ? 'bg-danger-subtle text-danger-emphasis' : 'bg-success-subtle text-success-emphasis'} border">
+                    ${Number(producto.stock || 0)} u.${Number(producto.unidades_originales || 0) > 0 ? ` (+${Number(producto.unidades_originales)} nota)` : ''}
+                </span></td>
+                <td class="text-end fw-bold text-success corregir-money">${esc(monedaSim)} ${Number(producto.precio_venta_base || 0).toFixed(2)}</td>
+                <td class="text-end pe-3"><button type="button" class="btn btn-outline-primary fw-bold px-3 py-2 btn-add-prod-corr"
+                    data-id="${Number(producto.id)}" data-codigo="${esc(producto.codigo)}" data-nombre="${esc(producto.nombre)}"
+                    data-marca="${esc(producto.marca || '')}" data-stock-max="${stockMax}"
+                    data-tiene-sec="${producto.tiene_secundaria ? '1' : '0'}" data-u-base="${esc(producto.unidad_base || 'Pieza')}"
+                    data-u-sec="${esc(producto.unidad_secundaria || 'Paquete')}" data-f-sec="${Number(producto.factor_secundaria || 1)}"
+                    data-pv-base="${Number(producto.precio_venta_base || 0)}" data-pc-base="${Number(producto.precio_cliente_base || 0)}"
+                    data-pv-sec="${Number(producto.precio_venta_secundario || 0)}" data-pc-sec="${Number(producto.precio_cliente_secundario || 0)}"
+                    ${agotado ? 'disabled' : ''}><i class="bi bi-plus-lg me-1"></i>Agregar</button></td>
+            </tr>`;
+        }).join('');
+    }
+
+    async function buscarCatalogo(termino, secuencia) {
+        const q = termino.trim();
+        if (normalizarBusqueda(q).length < 2) {
+            if (contadorCatalogo) contadorCatalogo.textContent = '';
+            mostrarEstadoCatalogo('Busca un producto para comenzar', 'Escribe al menos dos letras; puedes buscar por nombre, código o marca.');
+            return;
+        }
+        if (contadorCatalogo) contadorCatalogo.textContent = 'Buscando…';
+        try {
+            const respuesta = await fetch(`${CATALOGO_URL}?q=${encodeURIComponent(q)}`, {
+                headers: { 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            });
+            if (!respuesta.ok) throw new Error('No se pudo consultar el catálogo.');
+            const datos = await respuesta.json();
+            if (secuencia !== secuenciaBusqueda) return;
+            const productos = datos.productos || [];
+            renderCatalogo(productos);
+            if (contadorCatalogo) contadorCatalogo.textContent = `${productos.length} ${productos.length === 1 ? 'producto encontrado' : 'productos encontrados'}`;
+        } catch (error) {
+            if (secuencia !== secuenciaBusqueda) return;
+            mostrarEstadoCatalogo('No se pudo cargar el catálogo', 'Intenta de nuevo en unos segundos.', 'bi-exclamation-circle');
+            if (contadorCatalogo) contadorCatalogo.textContent = '';
+        }
+    }
+
     if (buscCat) {
         buscCat.addEventListener('input', function() {
-            const q = this.value.trim().toLowerCase();
-            document.querySelectorAll('.fila-catalogo-corr').forEach(tr => {
-                tr.style.display = (!q || (tr.dataset.search || '').includes(q)) ? '' : 'none';
-            });
+            const q = this.value;
+            if (limpiarBuscCat) limpiarBuscCat.hidden = !q;
+            const secuencia = ++secuenciaBusqueda;
+            clearTimeout(temporizadorBusqueda);
+            if (normalizarBusqueda(q).length < 2) {
+                buscarCatalogo(q, secuencia);
+                return;
+            }
+            if (contadorCatalogo) contadorCatalogo.textContent = 'Buscando…';
+            temporizadorBusqueda = setTimeout(() => buscarCatalogo(q, secuencia), 280);
+        });
+        buscCat.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && this.value) {
+                this.value = '';
+                this.dispatchEvent(new Event('input'));
+            }
+        });
+    }
+    if (limpiarBuscCat) {
+        limpiarBuscCat.addEventListener('click', function() {
+            buscCat.value = '';
+            buscCat.dispatchEvent(new Event('input'));
+            buscCat.focus();
+        });
+    }
+
+    if (listaRetirados) {
+        listaRetirados.addEventListener('click', function(event) {
+            const btn = event.target.closest('.btn-restaurar-corr');
+            if (!btn) return;
+            const pos = retirados.findIndex(registro => String(registro.token) === btn.dataset.token);
+            if (pos < 0) return;
+            const registro = retirados[pos];
+            const maxTotal = getStockMaxTotal(registro.item.id);
+            const unidadesAReponer = Math.ceil(Number(registro.item.cantidad) * Number(registro.item.factorConversion || 1));
+            if (calcularUnidadesActualesProducto(registro.item.id) + unidadesAReponer > maxTotal) {
+                alert(`No hay stock suficiente para restaurar “${registro.item.nombre}”. Ajusta primero la cantidad actual.`);
+                return;
+            }
+            retirados.splice(pos, 1);
+            items.splice(Math.min(registro.indice, items.length), 0, registro.item);
+            renderItems();
         });
     }
 
     // Botón + Agregar producto
-    document.querySelectorAll('.btn-add-prod-corr').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const pid = Number(this.dataset.id);
+    if (tbodyCatalogo) {
+        tbodyCatalogo.addEventListener('click', function(event) {
+            const btn = event.target.closest('.btn-add-prod-corr');
+            if (!btn) return;
+            const pid = Number(btn.dataset.id);
             const tarifa = document.getElementById('selectTarifaCorr')?.value || 'Ocasional';
-            const maxTotal = Number(this.dataset.stockMax || 0);
+            const maxTotal = Number(btn.dataset.stockMax || 0);
             if (calcularUnidadesActualesProducto(pid) + 1 > maxTotal) {
-                alert(`No hay más stock disponible para '${this.dataset.nombre}' (máx ${maxTotal} u.).`);
+                alert(`No hay más stock disponible para '${btn.dataset.nombre}' (máx ${maxTotal} u.).`);
                 return;
             }
             const existingIdx = items.findIndex(i => Number(i.id) === pid && i.tipoUnidad === 'base');
             if (existingIdx >= 0) {
                 items[existingIdx].cantidad = Number(items[existingIdx].cantidad) + 1;
             } else {
-                const pBase = tarifa === 'Regular' ? Number(this.dataset.pcBase) : Number(this.dataset.pvBase);
+                const pBase = tarifa === 'Regular' ? Number(btn.dataset.pcBase) : Number(btn.dataset.pvBase);
                 items.push({
                     id: pid,
-                    codigo: this.dataset.codigo || '',
-                    nombre: this.dataset.nombre || '',
-                    marca: this.dataset.marca || '',
+                    codigo: btn.dataset.codigo || '',
+                    nombre: btn.dataset.nombre || '',
+                    marca: btn.dataset.marca || '',
                     tipoUnidad: 'base',
-                    unidadMedida: this.dataset.uBase || 'Pieza',
+                    unidadMedida: btn.dataset.uBase || 'Pieza',
                     factorConversion: 1,
-                    tieneSecundaria: this.dataset.tieneSec === '1',
-                    unidadBase: this.dataset.uBase || 'Pieza',
-                    unidadSecundaria: this.dataset.uSec || 'Paquete',
-                    factorSecundaria: Number(this.dataset.fSec || 1),
-                    precioVentaBase: Number(this.dataset.pvBase || 0),
-                    precioClienteBase: Number(this.dataset.pcBase || 0),
-                    precioVentaSecundario: Number(this.dataset.pvSec || 0),
-                    precioClienteSecundario: Number(this.dataset.pcSec || 0),
+                    tieneSecundaria: btn.dataset.tieneSec === '1',
+                    unidadBase: btn.dataset.uBase || 'Pieza',
+                    unidadSecundaria: btn.dataset.uSec || 'Paquete',
+                    factorSecundaria: Number(btn.dataset.fSec || 1),
+                    precioVentaBase: Number(btn.dataset.pvBase || 0),
+                    precioClienteBase: Number(btn.dataset.pcBase || 0),
+                    precioVentaSecundario: Number(btn.dataset.pvSec || 0),
+                    precioClienteSecundario: Number(btn.dataset.pcSec || 0),
                     precio: pBase,
                     cantidad: 1,
                 });
             }
             renderItems();
         });
-    });
+    }
 
     // Envío atómico sin doble clic
     const formCorr = document.getElementById('formCorregirVenta');

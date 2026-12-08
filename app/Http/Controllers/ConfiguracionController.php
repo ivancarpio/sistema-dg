@@ -8,9 +8,48 @@ use App\Models\Unidad;
 use App\Models\Categoria;
 use App\Models\Producto;
 use App\Models\Configuracion;
+use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ConfiguracionController extends Controller
 {
+    public function exportarBaseDatos(): StreamedResponse
+    {
+        abort_unless(auth()->check() && auth()->user()->tienePermiso('configuracion'), 403);
+
+        $conexion = DB::connection();
+        abort_unless($conexion->getDriverName() === 'mysql', 501, 'La exportación SQL está disponible para bases de datos MySQL/MariaDB.');
+        $pdo = $conexion->getPdo();
+        $base = $conexion->getDatabaseName();
+        $nombreArchivo = preg_replace('/[^a-zA-Z0-9_-]/', '_', $base) . '_backup_' . now()->format('Ymd_His') . '.sql';
+
+        return response()->streamDownload(function () use ($pdo, $conexion, $base) {
+            echo "-- Copia de seguridad SQL de {$base}\n-- Generada: " . now()->toDateTimeString() . "\n\nSET FOREIGN_KEY_CHECKS=0;\nSTART TRANSACTION;\n\n";
+            $tablas = $conexion->select('SHOW FULL TABLES WHERE Table_type = ?', ['BASE TABLE']);
+            foreach ($tablas as $fila) {
+                $tabla = array_values((array) $fila)[0];
+                $identificador = '`' . str_replace('`', '``', $tabla) . '`';
+                $crear = $conexion->selectOne('SHOW CREATE TABLE ' . $identificador);
+                $definicion = array_values((array) $crear)[1] ?? null;
+                if (!$definicion) continue;
+                echo "DROP TABLE IF EXISTS {$identificador};\n{$definicion};\n\n";
+
+                $columnas = $conexion->getSchemaBuilder()->getColumnListing($tabla);
+                $columnasSql = implode(', ', array_map(fn ($columna) => '`' . str_replace('`', '``', $columna) . '`', $columnas));
+                foreach ($conexion->table($tabla)->cursor() as $registro) {
+                    $valores = [];
+                    foreach ($columnas as $columna) {
+                        $valor = $registro->{$columna};
+                        $valores[] = $valor === null ? 'NULL' : $pdo->quote((string) $valor);
+                    }
+                    echo "INSERT INTO {$identificador} ({$columnasSql}) VALUES (" . implode(', ', $valores) . ");\n";
+                }
+                echo "\n";
+            }
+            echo "COMMIT;\nSET FOREIGN_KEY_CHECKS=1;\n";
+        }, $nombreArchivo, ['Content-Type' => 'application/sql; charset=UTF-8']);
+    }
+
     public function index()
     {
         if (!auth()->check() || !auth()->user()->tienePermiso('configuracion')) {

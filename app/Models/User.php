@@ -11,10 +11,20 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Cache;
 
-#[Fillable(['name', 'email', 'password', 'rol', 'ci', 'celular', 'fecha_nacimiento', 'fecha_ingreso', 'permisos'])]
+#[Fillable(['name', 'email', 'password', 'rol', 'ci', 'celular', 'fecha_nacimiento', 'fecha_ingreso', 'permisos', 'activo'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
+    private const PERMISOS_JEFATURA = [
+        'anular_ventas',
+        'tipo_cambio',
+        'finanzas',
+        'reportes',
+        'rrhh',
+        'usuarios',
+        'configuracion',
+    ];
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
@@ -31,6 +41,7 @@ class User extends Authenticatable
             'fecha_nacimiento'  => 'date',
             'fecha_ingreso'     => 'date',
             'permisos'          => 'array',
+            'activo'            => 'boolean',
             'ultima_conexion'   => 'datetime',
         ];
     }
@@ -51,6 +62,10 @@ class User extends Authenticatable
     {
         if ($this->rol === 'admin') {
             return true;
+        }
+
+        if (in_array($permiso, self::PERMISOS_JEFATURA, true)) {
+            return false;
         }
 
         $permisos = $this->permisos;
@@ -83,6 +98,12 @@ class User extends Authenticatable
                 'icono' => 'bi-box-seam',
                 'color' => 'info',
             ],
+            'compras' => [
+                'nombre' => 'Compras y Proveedores',
+                'descripcion' => 'Consultar el flujo de compras y gestionar contactos de proveedores.',
+                'icono' => 'bi-truck',
+                'color' => 'primary',
+            ],
             'ventas' => [
                 'nombre' => 'Historial de Ventas',
                 'descripcion' => 'Consultar y reimprimir comprobantes de venta.',
@@ -95,11 +116,23 @@ class User extends Authenticatable
                 'icono' => 'bi-slash-circle',
                 'color' => 'danger',
             ],
+            'tipo_cambio' => [
+                'nombre' => 'Actualizar tipo de cambio',
+                'descripcion' => 'Sincronizar la cotización BOB/PEN desde el tablero. Recomendado para jefes o personal autorizado.',
+                'icono' => 'bi-currency-exchange',
+                'color' => 'warning',
+            ],
             'arqueos' => [
-                'nombre' => 'Caja y Finanzas',
-                'descripcion' => 'Gaveta de efectivo, turnos y cierres, gastos operativos y caja chica.',
+                'nombre' => 'Gaveta de Efectivo',
+                'descripcion' => 'Abrir y cerrar turnos de caja, registrar cobros y movimientos de efectivo.',
                 'icono' => 'bi-wallet2',
                 'color' => 'warning',
+            ],
+            'finanzas' => [
+                'nombre' => 'Gastos y Caja Chica',
+                'descripcion' => 'Registrar gastos operativos, pagos periódicos y administrar el fondo de caja chica. Solo jefatura.',
+                'icono' => 'bi-cash-coin',
+                'color' => 'danger',
             ],
             'reportes' => [
                 'nombre' => 'Reportes y Cierre de Mes',

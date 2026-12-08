@@ -29,4 +29,9 @@ class Movimiento extends Model
     {
         return $this->belongsTo(Cotizacion::class, 'id_cotizacion');
     }
+
+    public function proveedorRecord()
+    {
+        return $this->belongsTo(Proveedor::class, 'id_proveedor');
+    }
 }

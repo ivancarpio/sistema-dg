@@ -126,6 +126,56 @@
     --bs-secondary-color: #475569;
 }
 
+/* Casillas, opciones e interruptores de los formularios. */
+.form-check-input:is([type="checkbox"], [type="radio"]) {
+    border: 2px solid var(--text-secondary);
+    background-color: var(--surface-card);
+}
+
+.form-check-input:is([type="checkbox"], [type="radio"]):not(.form-switch .form-check-input, [role="switch"]) {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.form-check-input:is([type="checkbox"], [type="radio"]):enabled {
+    cursor: pointer;
+}
+
+.form-check-input:is([type="checkbox"], [type="radio"]):is(:checked, :indeterminate) {
+    background-color: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
+}
+
+.form-switch .form-check-input[type="checkbox"]:not(:checked) {
+    --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23475569'/%3e%3c/svg%3e");
+}
+
+.form-check-input:is([type="checkbox"], [type="radio"]):focus-visible {
+    outline: 2px solid var(--color-primary-hover);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.form-check-input:is([type="checkbox"], [type="radio"]):disabled {
+    opacity: 1;
+    border-color: #64748b;
+    background-color: #e2e8f0;
+}
+
+.form-check-input:is([type="checkbox"], [type="radio"]):disabled:is(:checked, :indeterminate) {
+    background-color: var(--text-secondary);
+    border-color: var(--text-secondary);
+}
+
+@media (forced-colors: active) {
+    .form-check-input:is([type="checkbox"], [type="radio"]) {
+        appearance: auto;
+    }
+    .form-check-input:is([type="checkbox"], [type="radio"]):focus-visible {
+        outline-color: Highlight;
+    }
+}
+
 /* ==========================================================================
    TIPOGRAFÍA GLOBAL Y LEGIBILIDAD (>=14px + Tabular Numbers)
    ========================================================================== */

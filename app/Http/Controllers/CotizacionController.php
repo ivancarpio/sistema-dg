@@ -156,10 +156,6 @@ class CotizacionController extends Controller
      */
     public function create()
     {
-        $productos = Producto::with(['marca', 'unidad', 'unidadSecundaria', 'categoria'])
-            ->orderBy('nombre', 'asc')
-            ->get();
-
         $categorias = Categoria::orderBy('nombre')->get();
         $clientes = Cliente::orderBy('nombre', 'asc')->get();
         $tipoCambio = app(TipoCambioService::class)->actual();
@@ -169,12 +165,81 @@ class CotizacionController extends Controller
             'cotizacion' => null,
             'cotizacionOrigen' => null,
             'itemsIniciales' => [],
-            'productos' => $productos,
             'categorias' => $categorias,
             'clientes' => $clientes,
             'tipoCambio' => $tipoCambio,
             'numeroSugerido' => $numeroSugerido,
         ]);
+    }
+
+    /** Búsqueda bajo demanda del catálogo usado por crear, editar y recotizar. */
+    public function buscarProductos(Request $request)
+    {
+        $termino = mb_substr(trim((string) $request->query('q', '')), 0, 100);
+        $termino = preg_replace('/[^\p{L}\p{N}\s\-]+/u', ' ', $termino);
+        $palabras = preg_split('/\s+/u', $termino, -1, PREG_SPLIT_NO_EMPTY);
+        if (mb_strlen($termino) < 2 || empty($palabras)) {
+            return response()->json(['productos' => []]);
+        }
+
+        $query = Producto::with(['marca', 'unidad', 'unidadSecundaria']);
+        $categoriaId = $request->query('categoria');
+        if (is_scalar($categoriaId) && ctype_digit((string) $categoriaId)) {
+            $query->where('id_categoria', (int) $categoriaId);
+        }
+
+        foreach ($palabras as $palabra) {
+            $variantes = [$palabra];
+            if (preg_match('/ces$/iu', $palabra)) {
+                $variantes[] = preg_replace('/ces$/iu', 'z', $palabra);
+            }
+            if (mb_strlen($palabra) > 4 && preg_match('/es$/iu', $palabra)) {
+                $variantes[] = mb_substr($palabra, 0, -2);
+            }
+            if (mb_strlen($palabra) > 3 && preg_match('/s$/iu', $palabra)) {
+                $variantes[] = mb_substr($palabra, 0, -1);
+            } elseif (preg_match('/z$/iu', $palabra)) {
+                $variantes[] = preg_replace('/z$/iu', 'ces', $palabra);
+            } elseif (preg_match('/[aeiouáéíóú]$/iu', $palabra)) {
+                $variantes[] = $palabra . 's';
+            } elseif (mb_strlen($palabra) > 2) {
+                $variantes[] = $palabra . 'es';
+            }
+            $variantes = array_unique(array_filter($variantes));
+
+            $query->where(function ($coincidencias) use ($variantes) {
+                foreach ($variantes as $variante) {
+                    $coincidencias->orWhere('nombre', 'LIKE', '%' . $variante . '%')
+                        ->orWhere('codigo', 'LIKE', '%' . $variante . '%')
+                        ->orWhereHas('marca', function ($marca) use ($variante) {
+                            $marca->where('nombre', 'LIKE', '%' . $variante . '%');
+                        });
+                }
+            });
+        }
+
+        $productos = $query->orderBy('nombre')->get()->map(function ($producto) {
+            $tieneSecundaria = $producto->tieneUnidadSecundaria();
+            return [
+                'id' => $producto->id,
+                'codigo' => $producto->codigo ?? '',
+                'nombre' => $producto->nombre,
+                'marca' => optional($producto->marca)->nombre ?? 'Genérico',
+                'categoria_id' => $producto->id_categoria,
+                'stock' => intval($producto->stock ?? 0),
+                'unidad_base' => optional($producto->unidad)->nombre ?? 'Pieza',
+                'precio_venta_base' => floatval($producto->precio_venta ?? 0),
+                'precio_cliente_base' => ($producto->precio_cliente !== null && floatval($producto->precio_cliente) > 0)
+                    ? floatval($producto->precio_cliente)
+                    : floatval($producto->precio_venta ?? 0),
+                'tiene_secundaria' => $tieneSecundaria,
+                'unidad_secundaria' => $tieneSecundaria ? (optional($producto->unidadSecundaria)->nombre ?? 'Paquete') : '',
+                'precio_venta_secundario' => $tieneSecundaria ? floatval($producto->getPrecioSecundarioPara('Ocasional')) : 0,
+                'precio_cliente_secundario' => $tieneSecundaria ? floatval($producto->getPrecioSecundarioPara('Regular')) : 0,
+            ];
+        });
+
+        return response()->json(['productos' => $productos]);
     }
 
     /**
@@ -183,10 +248,6 @@ class CotizacionController extends Controller
     public function recotizar($id)
     {
         $origen = Cotizacion::with('detalles')->findOrFail($id);
-
-        $productos = Producto::with(['marca', 'unidad', 'unidadSecundaria', 'categoria'])
-            ->orderBy('nombre', 'asc')
-            ->get();
 
         $categorias = Categoria::orderBy('nombre')->get();
         $clientes = Cliente::orderBy('nombre', 'asc')->get();
@@ -222,7 +283,6 @@ class CotizacionController extends Controller
             'cotizacion'       => null,
             'cotizacionOrigen' => $origen,
             'itemsIniciales'   => $itemsIniciales,
-            'productos'        => $productos,
             'categorias'       => $categorias,
             'clientes'         => $clientes,
             'tipoCambio'       => $tipoCambio,
@@ -325,10 +385,6 @@ class CotizacionController extends Controller
     {
         $cotizacion = Cotizacion::with('detalles')->findOrFail($id);
 
-        $productos = Producto::with(['marca', 'unidad', 'unidadSecundaria', 'categoria'])
-            ->orderBy('nombre', 'asc')
-            ->get();
-
         $categorias = Categoria::orderBy('nombre')->get();
         $clientes = Cliente::orderBy('nombre', 'asc')->get();
         $tipoCambio = app(TipoCambioService::class)->actual();
@@ -350,7 +406,6 @@ class CotizacionController extends Controller
             'cotizacion' => $cotizacion,
             'cotizacionOrigen' => $cotizacion->cotizacionOrigen,
             'itemsIniciales' => $itemsIniciales,
-            'productos' => $productos,
             'categorias' => $categorias,
             'clientes' => $clientes,
             'tipoCambio' => $tipoCambio,

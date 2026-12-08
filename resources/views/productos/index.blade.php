@@ -87,7 +87,7 @@
     .header-prod-left {
         display: flex;
         align-items: center;
-        min-width: 240px;
+        min-width: 0;
         flex: 1 1 280px;
     }
     .header-prod-actions {
@@ -97,15 +97,17 @@
         justify-content: flex-end;
         gap: 8px;
         flex: 1 1 auto;
+        min-width: 0;
+        max-width: 100%;
     }
-    .header-prod-actions > .btn {
-        white-space: nowrap;
-    }
-    #contenedorExportacionProd {
-        display: flex;
+    .header-prod-actions > .btn,
+    .header-prod-actions .dropdown-toggle {
+        min-height: 38px;
+        display: inline-flex;
         align-items: center;
-        gap: 8px;
-        margin-right: 0 !important;
+        justify-content: center;
+        white-space: nowrap;
+        border-radius: 8px;
     }
 
     @media (max-width: 1199.98px) {
@@ -127,34 +129,28 @@
         }
         .header-prod-left {
             width: 100%;
+            flex-basis: auto;
         }
         .header-prod-actions {
             width: 100%;
             margin-left: 0;
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 8px;
-        }
-        #contenedorExportacionProd {
-            grid-column: 1 / -1;
-            width: 100%;
-            display: flex;
-        }
-        #contenedorExportacionProd select {
-            flex-grow: 1;
-            min-width: 0 !important;
         }
         .header-prod-actions .btn {
             width: 100%;
             justify-content: center;
             padding: 7px 8px !important;
             font-size: 0.82rem;
+            white-space: normal;
         }
         /* Encabezado más compacto */
         .header-prod-left h3 { font-size: 1.1rem !important; }
         .header-prod-left small { font-size: 0.78125rem !important; }
     }
 
+    @media (max-width: 1199.98px) {
         /* Stat cards compactas */
         .stat-card-prod {
             padding: 10px 10px;
@@ -222,8 +218,6 @@
         .prod-costo { font-size: 0.8125rem !important; }
         .badge-precio-cliente { font-size: 0.78125rem !important; padding: 1px 5px !important; }
         .col-stock .badge { font-size: 0.78125rem !important; padding: 2px 6px !important; }
-        .btn-action-prod { width: 28px !important; height: 28px !important; font-size: 0.8125rem !important; }
-
         /* Tabla más compacta */
         .table-custom-header th {
             padding: 8px 6px !important;
@@ -248,9 +242,57 @@
         .search-input { font-size: 0.82rem !important; }
     }
 
-    /* Tabla */
+    /* Tabla de productos */
+    .tabla-catalogo-scroll {
+        max-width: 100%;
+    }
+    #tablaProductos {
+        width: 100%;
+        min-width: 45rem;
+        table-layout: fixed;
+    }
+    #tablaProductos col.ancho-dato { width: 11%; }
+    #tablaProductos col.ancho-precio { width: 13%; }
+    #tablaProductos col.ancho-costo { width: 9%; }
+    #tablaProductos col.ancho-acciones { width: 6rem; }
+    #tablaProductos :is(th, td) {
+        overflow-wrap: anywhere;
+        padding-inline: 0.5rem;
+    }
+    #tablaProductos :is(.badge, .prod-codigo) {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    #tablaProductos .sub-info-prod .badge {
+        white-space: normal !important;
+    }
+    #tablaProductos .col-nombre > .d-flex > :last-child {
+        min-width: 0;
+    }
+    #tablaProductos .col-acciones {
+        position: sticky;
+        right: 0;
+        z-index: 1;
+        padding-inline: 0.35rem;
+        border-inline-start: 1px solid #e2e8f0;
+        background-color: var(--bs-table-bg, var(--bg-body));
+        white-space: nowrap;
+        overflow-wrap: normal;
+    }
+    #tablaProductos tbody tr:hover td {
+        --bs-table-bg: var(--surface-subtle);
+    }
+    #tablaProductos .col-acciones .btn-action-icon {
+        width: 2rem;
+        height: 2rem;
+        flex: 0 0 2rem;
+        font-size: 1rem;
+    }
+
     .table-custom-header th {
         background-color: #f8fafc !important;
+        vertical-align: middle;
         font-size: 0.82rem;
         font-weight: 800;
         color: #475569;
@@ -389,38 +431,30 @@
     </div>
     
     <div class="header-prod-actions align-items-center">
-        <!-- Selector y Botón de Exportación Excel -->
-        <div id="contenedorExportacionProd">
-            <select id="selectTipoExportacion" class="form-select" 
-                    style="border: 1.5px solid #cbd5e1; border-radius: 8px; font-weight: 600; color: #334155; height: 38px; min-width: 195px; font-size: 0.875rem;">
-                <option value="" selected disabled>Seleccione una opción</option>
-                <option value="catalogo">Exportar Catalogo de Productos</option>
-                <option value="compras">Exportar Flujo de Compras</option>
-                <option value="rentabilidad">Exportar Analisis de Rentabilidad</option>
-            </select>
-            <button type="button" class="btn btn-primary fw-bold px-3 d-flex align-items-center gap-1.5 shadow-sm" 
-                    style="border-radius: 8px; height: 38px; font-size: 0.88rem; white-space: nowrap; transition: all 0.2s ease;" 
-                    onclick="ejecutarExportacionProductos()">
-                Exportar
+        <div class="dropdown">
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle fw-bold px-3" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-file-earmark-excel me-1"></i> Exportar Excel
             </button>
+            <ul class="dropdown-menu">
+                <li><button type="button" class="dropdown-item" onclick="ejecutarExportacionProductos('catalogo')">Catálogo de productos</button></li>
+                <li><button type="button" class="dropdown-item" onclick="ejecutarExportacionProductos('rentabilidad')">Análisis de rentabilidad</button></li>
+            </ul>
         </div>
 
         <button type="button" class="btn fw-bold px-3 py-2 d-flex align-items-center shadow-sm" 
-                style="background: #f5f3ff; color: #7c3aed; border: 1.5px solid #ddd6fe; border-radius: 8px; height: 38px; font-size: 0.88rem; transition: all 0.2s ease;" 
+                style="background: #f5f3ff; color: #7c3aed; border: 1.5px solid #ddd6fe;"
                 data-bs-toggle="modal" data-bs-target="#modalAnalisisRentabilidad"
                 onclick="abrirModalRentabilidad()" title="Estudio comercial: productos más vendidos, rotación, márgenes de ganancia y clientes">
             <i class="bi bi-graph-up-arrow me-1.5 fs-6" style="color: #7c3aed;"></i> Análisis de Rentabilidad
         </button>
 
-        <button type="button" class="btn fw-bold px-3 py-2 d-flex align-items-center shadow-sm" 
-                style="background: #e0f2fe; color: #0284c7; border: 1.5px solid #bae6fd; border-radius: 8px; height: 38px; font-size: 0.88rem; transition: all 0.2s ease;" 
-                data-bs-toggle="modal" data-bs-target="#modalFlujoCompras"
-                onclick="abrirModalFlujoCompras()" title="Analizar compras, proveedores y dinero invertido en reposición">
-            <i class="bi bi-truck me-1.5 fs-6 text-primary"></i> Flujo de Compras
-        </button>
 
+
+        <a href="{{ route('productos.precios') }}" class="btn btn-outline-primary fw-bold">
+            <i class="bi bi-tags me-1"></i> Gestión de precios
+        </a>
         @auth
-        <button class="btn btn-primary fw-bold shadow-sm px-3 py-2 d-flex align-items-center" style="border-radius: 8px; height: 38px;" data-bs-toggle="modal" data-bs-target="#modalNuevoProducto">
+        <button type="button" class="btn btn-primary fw-bold shadow-sm px-3 py-2 d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#modalNuevoProducto">
             <i class="bi bi-plus-lg me-1"></i> Nuevo Producto
         </button>
         @endauth
@@ -430,7 +464,8 @@
 <!-- ============================================== -->
 <!-- STATS CARDS: MÉTRICAS DEL CATÁLOGO             -->
 <!-- ============================================== -->
-<div class="row g-2 g-md-3 mb-4">
+@fragment('catalogo-productos')
+<div class="row g-2 g-md-3 mb-4" id="indicadoresCatalogo">
     <!-- Total Productos -->
     <div class="col-6 col-md-3">
         <div class="stat-card-prod">
@@ -541,47 +576,56 @@
 
         <!-- Botón Actualizar -->
         <div class="col-md-2 d-flex justify-content-end">
-            <a href="/productos" class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center fw-bold" style="height: 44px; border-radius: 10px;">
+            <button type="button" id="btnActualizarProductos" data-url="{{ route('productos.index', ['actualizar_catalogo' => 1], false) }}" class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center fw-bold" style="height: 44px; border-radius: 10px;">
                 <i class="bi bi-arrow-repeat me-2 fs-5"></i> Actualizar
-            </a>
+            </button>
         </div>
     </div>
+    <p id="estadoActualizacionProductos" class="small mb-0 mt-2" role="status" hidden></p>
 </div>
 
 <!-- ============================================== -->
 <!-- TABLA PRINCIPAL DE PRODUCTOS                   -->
 <!-- ============================================== -->
 <div class="prod-card overflow-hidden mb-4">
-    <div class="table-responsive">
-        <table class="table table-custom align-middle m-0" id="tablaProductos" style="min-width: 960px;">
+    <div class="table-responsive tabla-catalogo-scroll" tabindex="0" role="region" aria-label="Tabla de productos">
+        <table class="table table-custom align-middle m-0" id="tablaProductos">
+            <colgroup>
+                <col>
+                <col class="ancho-dato" span="2">
+                <col class="ancho-precio" span="2">
+                <col class="ancho-costo">
+                <col class="ancho-dato">
+                <col class="ancho-acciones">
+            </colgroup>
             <thead class="table-custom-header">
                 <tr>
-                    <th class="ps-4 sortable text-start" style="min-width: 240px;" data-col="0">
+                    <th class="sortable text-start" data-col="0">
                         PRODUCTO <i class="icono-orden bi bi-caret-down-fill text-primary ms-1" style="font-size: 0.8em; opacity: 1;" title="Ordenado alfabéticamente (A - Z)"></i>
                     </th>
-                    <th class="sortable text-center text-nowrap" style="min-width: 105px;" data-col="1">
+                    <th class="sortable text-center" data-col="1">
                         CÓDIGO <i class="icono-orden bi bi-arrow-down-up ms-1" style="font-size: 0.8em; opacity: 0.5;"></i>
                     </th>
-                    <th class="sortable text-center text-nowrap" style="min-width: 100px;" data-col="2">
+                    <th class="sortable text-center" data-col="2">
                         MARCA <i class="icono-orden bi bi-arrow-down-up ms-1" style="font-size: 0.8em; opacity: 0.5;"></i>
                     </th>
-                    <th class="sortable text-end text-nowrap" style="min-width: 120px;" data-col="3">
+                    <th class="sortable text-end" data-col="3">
                         PRECIO VENTA <i class="icono-orden bi bi-arrow-down-up ms-1" style="font-size: 0.8em; opacity: 0.5;"></i>
                     </th>
-                    <th class="sortable text-end text-nowrap" style="min-width: 125px;" data-col="4">
+                    <th class="sortable text-end" data-col="4">
                         PRECIO CLIENTE <i class="icono-orden bi bi-arrow-down-up ms-1" style="font-size: 0.8em; opacity: 0.5;"></i>
                     </th>
-                    <th class="sortable text-end text-nowrap" style="min-width: 95px;" data-col="5">
+                    <th class="sortable text-end" data-col="5">
                         COSTO <i class="icono-orden bi bi-arrow-down-up ms-1" style="font-size: 0.8em; opacity: 0.5;"></i>
                     </th>
-                    <th class="sortable text-center text-nowrap" style="min-width: 115px;" data-col="6">
+                    <th class="sortable text-center" data-col="6">
                         STOCK <i class="icono-orden bi bi-arrow-down-up ms-1" style="font-size: 0.8em; opacity: 0.5;"></i>
                     </th>
-                    <th class="text-center pe-4 text-nowrap" style="min-width: 95px;">ACCIONES</th>
+                    <th class="text-center col-acciones">ACCIONES</th>
                 </tr>
             </thead>
             <tbody>
-                @forelse($productos as $producto)
+                @foreach($productos as $producto)
                 @php
                     $stockActual = $producto->stock ?? 0;
                     $stockMinimo = is_numeric($producto->stock_minimo) && $producto->stock_minimo > 0 ? intval($producto->stock_minimo) : 5;
@@ -606,7 +650,7 @@
                     data-precio-venta="{{ floatval($producto->precio_venta ?? 0) }}">
                     
                     <!-- Nombre del Producto -->
-                    <td class="ps-4 text-start col-nombre" data-sort-value="{{ strtolower($producto->nombre) }}">
+                    <td class="text-start col-nombre" data-sort-value="{{ strtolower($producto->nombre) }}">
                         <div class="d-flex align-items-center">
                             <div class="bg-primary bg-opacity-10 text-primary p-2 rounded-3 me-3">
                                 <i class="bi bi-box fs-5"></i>
@@ -744,8 +788,8 @@
                     </td>
                     
                     <!-- Acciones: Editar y Eliminar -->
-                    <td class="text-center pe-4">
-                        <div class="d-flex justify-content-center gap-2">
+                    <td class="text-center col-acciones">
+                        <div class="d-flex justify-content-center gap-1">
                             <button type="button" 
                                     class="btn-action-icon btn-action-edit btn-abrir-editar-prod" 
                                     data-id="{{ $producto->id }}"
@@ -776,25 +820,28 @@
                         </div>
                     </td>
                 </tr>
-                @empty
-                <tr>
+                @endforeach
+                <tr id="filaCatalogoVacio" @if($productos->isNotEmpty()) hidden @endif>
                     <td colspan="8" class="text-center py-5 text-muted">
                         <i class="bi bi-box-seam fs-1 d-block mb-2 text-muted"></i>
                         <h5>No hay productos registrados en el catálogo.</h5>
                         <p class="small text-muted">Presiona "+ Nuevo Producto" para registrar el primero.</p>
                     </td>
                 </tr>
-                @endforelse
+                <tr id="filaSinCoincidencias" hidden>
+                    <td colspan="8" class="text-center py-4 text-muted">No hay productos que coincidan con la búsqueda y los filtros.</td>
+                </tr>
             </tbody>
         </table>
     </div>
 
     <!-- Pie de tabla con contador -->
     <div class="p-3 bg-light border-top text-muted small d-flex justify-content-between align-items-center">
-        <span>Mostrando <strong id="contadorVisibles">{{ count($productos) }}</strong> de <strong>{{ count($productos) }}</strong> productos</span>
+        <span>Mostrando <strong id="contadorVisibles">{{ count($productos) }}</strong> de <strong id="contadorTotalProductos">{{ count($productos) }}</strong> productos</span>
         <span><i class="bi bi-info-circle me-1"></i> Haz clic en los títulos de columna para ordenar</span>
     </div>
 </div>
+@endfragment
 
 <!-- ============================================== -->
 <!-- ZONA DE MODALES                                -->
@@ -1156,6 +1203,10 @@
                         <label class="form-label text-dark fw-bold">Stock Mínimo (Alerta)</label>
                         <input type="number" name="stock_minimo" id="editStockMinimo" class="form-control fw-bold fs-5">
                     </div>
+                    <div class="mt-3">
+                        <label for="motivoCambioPrecioProducto" class="form-label fw-bold">Motivo del cambio de precio</label>
+                        <input id="motivoCambioPrecioProducto" name="motivo_cambio_precio" class="form-control" maxlength="255" placeholder="Obligatorio si cambias un precio">
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
@@ -1193,193 +1244,6 @@
 
 <!-- ======================================================== -->
 <!-- MODAL: FLUJO DE COMPRAS E INVERSIÓN EN REPOSICIÓN         -->
-<!-- ======================================================== -->
-<div class="modal fade" id="modalFlujoCompras" tabindex="-1" aria-labelledby="modalFlujoComprasLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable" style="max-width: 1220px;">
-        <div class="modal-content">
-            
-            <!-- Encabezado del Modal -->
-            <div class="modal-header">
-                <div>
-                    <h5 class="modal-title" id="modalFlujoComprasLabel"><i class="bi bi-truck me-2"></i>Flujo de Compras e Inversión en Inventario</h5>
-                    <small>Control ejecutivo de reposición, costos de compra, proveedores y capital reinyectado</small>
-                </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-            </div>
-
-            <!-- Cuerpo del Modal -->
-            <div class="modal-body" style="background: #f8fafc;">
-                
-                <!-- KPI CARDS: MÉTRICAS DE INVERSIÓN -->
-                <div class="row g-2 g-md-3 mb-3">
-                    <!-- Total Invertido -->
-                    <div class="col-6 col-md-3">
-                        <div class="p-3 bg-white rounded-3 shadow-xs border h-100 d-flex flex-column justify-content-between" style="border-color: #e2e8f0 !important;">
-                            <div class="d-flex align-items-center justify-content-between mb-1">
-                                <span class="text-muted small fw-bold" style="font-size: 0.78125rem;">TOTAL INVERTIDO</span>
-                                <div class="rounded-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px; background: #e0f2fe; color: #0284c7;">
-                                    <i class="bi bi-cash-stack fs-6"></i>
-                                </div>
-                            </div>
-                            <div>
-                                <h4 class="fw-bold mb-0 text-primary" id="kpiFlujoTotalInversion">{{ $monedaSimbolo ?? 'Bs.' }} 0.00</h4>
-                                <small class="text-muted" style="font-size: 0.78125rem;">Reposición valorada al costo</small>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Unidades Reabastecidas -->
-                    <div class="col-6 col-md-3">
-                        <div class="p-3 bg-white rounded-3 shadow-xs border h-100 d-flex flex-column justify-content-between" style="border-color: #e2e8f0 !important;">
-                            <div class="d-flex align-items-center justify-content-between mb-1">
-                                <span class="text-muted small fw-bold" style="font-size: 0.78125rem;">UNIDADES INGRESADAS</span>
-                                <div class="rounded-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px; background: #f1f5f9; color: #334155;">
-                                    <i class="bi bi-boxes fs-6"></i>
-                                </div>
-                            </div>
-                            <div>
-                                <h4 class="fw-bold mb-0 text-dark" id="kpiFlujoTotalUnidades">0 <small class="fw-normal text-muted" style="font-size: 0.875rem;">u.</small></h4>
-                                <small class="text-muted" style="font-size: 0.78125rem;">Artículos físicos recibidos</small>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Movimientos de Ingreso -->
-                    <div class="col-6 col-md-3">
-                        <div class="p-3 bg-white rounded-3 shadow-xs border h-100 d-flex flex-column justify-content-between" style="border-color: #e2e8f0 !important;">
-                            <div class="d-flex align-items-center justify-content-between mb-1">
-                                <span class="text-muted small fw-bold" style="font-size: 0.78125rem;">INGRESOS REGISTRADOS</span>
-                                <div class="rounded-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px; background: #f1f5f9; color: #334155;">
-                                    <i class="bi bi-receipt fs-6"></i>
-                                </div>
-                            </div>
-                            <div>
-                                <h4 class="fw-bold mb-0 text-dark" id="kpiFlujoTotalMovimientos">0 <small class="fw-normal text-muted" style="font-size: 0.875rem;">entradas</small></h4>
-                                <small class="text-muted" style="font-size: 0.78125rem;">Lotes y ajustes contabilizados</small>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Proveedor Principal -->
-                    <div class="col-6 col-md-3">
-                        <div class="p-3 bg-white rounded-3 shadow-xs border h-100 d-flex flex-column justify-content-between" style="border-color: #e2e8f0 !important;">
-                            <div class="d-flex align-items-center justify-content-between mb-1">
-                                <span class="text-muted small fw-bold" style="font-size: 0.78125rem;">MAYOR PROVEEDOR</span>
-                                <div class="rounded-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px; background: #f1f5f9; color: #334155;">
-                                    <i class="bi bi-building fs-6"></i>
-                                </div>
-                            </div>
-                            <div>
-                                <h5 class="fw-bold mb-0 text-truncate text-dark" id="kpiFlujoProveedorPrincipal" title="Principal proveedor por monto">N/A</h5>
-                                <small class="text-muted" style="font-size: 0.78125rem;">Mayor volumen financiero</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- BARRA DE FILTROS Y CONTROL -->
-                <div class="bg-white p-3 rounded-3 border shadow-xs mb-3" style="border-color: #e2e8f0 !important;">
-                    <div class="row g-2 align-items-center">
-                        
-                        <!-- Selector de Período Rápido -->
-                        <div class="col-12 col-xl-5">
-                            <label class="text-muted small fw-bold d-block mb-1" style="font-size: 0.78125rem;">PERÍODO:</label>
-                            <div class="btn-group btn-group-sm w-100 flex-wrap" role="group" id="btnGroupPeriodosFlujo">
-                                <button type="button" class="btn btn-outline-secondary fw-semibold btn-periodo-flujo" data-periodo="hoy" onclick="seleccionarPeriodoFlujo('hoy', this)">Hoy</button>
-                                <button type="button" class="btn btn-outline-secondary fw-semibold btn-periodo-flujo" data-periodo="semana" onclick="seleccionarPeriodoFlujo('semana', this)">Semana</button>
-                                <button type="button" class="btn btn-primary fw-bold btn-periodo-flujo" data-periodo="mes" onclick="seleccionarPeriodoFlujo('mes', this)">Este Mes</button>
-                                <button type="button" class="btn btn-outline-secondary fw-semibold btn-periodo-flujo" data-periodo="mes_anterior" onclick="seleccionarPeriodoFlujo('mes_anterior', this)">Mes Anterior</button>
-                                <button type="button" class="btn btn-outline-secondary fw-semibold btn-periodo-flujo" data-periodo="anio" onclick="seleccionarPeriodoFlujo('anio', this)">Año</button>
-                                <button type="button" class="btn btn-outline-secondary fw-semibold btn-periodo-flujo" data-periodo="todos" onclick="seleccionarPeriodoFlujo('todos', this)">Todo</button>
-                            </div>
-                        </div>
-
-                        <!-- Filtro de Proveedor -->
-                        <div class="col-12 col-sm-6 col-xl-3">
-                            <label class="text-muted small fw-bold d-block mb-1" style="font-size: 0.78125rem;">PROVEEDOR / ORIGEN:</label>
-                            <select id="filtroFlujoProveedor" class="form-select form-select-sm fw-semibold" style="height: 33px; border-radius: 6px;" onchange="recargarFlujoCompras()">
-                                <option value="">Todos los proveedores</option>
-                            </select>
-                        </div>
-
-                        <!-- Búsqueda en Vivo -->
-                        <div class="col-12 col-sm-6 col-xl-4">
-                            <label class="text-muted small fw-bold d-block mb-1" style="font-size: 0.78125rem;">BUSCAR PRODUCTO / CÓDIGO:</label>
-                            <div class="input-group input-group-sm">
-                                <span class="input-group-text bg-light border-end-0 text-muted" style="border-radius: 6px 0 0 6px;"><i class="bi bi-search"></i></span>
-                                <input type="text" id="filtroFlujoBuscar" class="form-control form-control-sm border-start-0" 
-                                       placeholder="Código, producto, marca..." 
-                                       style="border-radius: 0 6px 6px 0;" 
-                                       oninput="debounceRecargarFlujoCompras()">
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- Resumen de Top Proveedores (Pills visuales sobrios) -->
-                    <div id="contenedorTopProveedores" class="mt-2.5 pt-2.5 border-top d-flex align-items-center flex-wrap gap-1.5" style="display: none;">
-                        <span class="text-muted fw-bold me-1" style="font-size: 0.78125rem;"><i class="bi bi-building text-primary me-1"></i>Top Proveedores:</span>
-                        <div id="pillsTopProveedores" class="d-flex flex-wrap gap-1.5"></div>
-                    </div>
-                </div>
-
-                <!-- CONTENEDOR DE TABLA DE COMPRAS E INGRESOS -->
-                <div class="bg-white rounded-3 border shadow-xs overflow-hidden" style="border-color: #e2e8f0 !important;">
-                    
-                    <!-- Estado de Carga -->
-                    <div id="loadingFlujoCompras" class="py-5 text-center text-muted" style="display: none;">
-                        <div class="spinner-border text-primary spinner-border-sm mb-2" role="status"></div>
-                        <p class="small m-0 fw-semibold">Consultando flujo de compras e ingresos de inventario...</p>
-                    </div>
-
-                    <!-- Estado Vacío -->
-                    <div id="emptyFlujoCompras" class="py-5 text-center text-muted" style="display: none;">
-                        <div class="p-3 bg-light rounded-circle d-inline-flex mb-2">
-                            <i class="bi bi-inbox fs-3 text-secondary"></i>
-                        </div>
-                        <h6 class="fw-bold text-dark mb-1">No se encontraron ingresos de mercadería</h6>
-                        <p class="small text-muted mb-0">No hay movimientos registrados para el período o filtros seleccionados.</p>
-                    </div>
-
-            <!-- Encabezado de tabla sobrio en Flujo de Compras -->
-                    <div class="table-responsive" id="tablaContainerFlujoCompras" style="max-height: 460px;">
-                        <table class="table table-hover align-middle mb-0" style="font-size: 0.875rem;">
-                            <thead style="background: #1e293b; color: #ffffff; position: sticky; top: 0; z-index: 2;">
-                                <tr class="text-uppercase" style="font-size: 0.78125rem; letter-spacing: 0.5px;">
-                                    <th class="ps-3 py-2.5 text-white" style="background:#1e293b;">Fecha / Hora</th>
-                                    <th class="py-2.5 text-white" style="background:#1e293b;">Código</th>
-                                    <th class="py-2.5 text-white" style="background:#1e293b;">Producto & Marca</th>
-                                    <th class="text-center py-2.5 text-white" style="background:#1e293b;">Cant.</th>
-                                    <th class="text-end py-2.5 text-white" style="background:#1e293b;">Costo Unit.</th>
-                                    <th class="text-end py-2.5 text-white" style="background:#1e293b;">Total Invertido</th>
-                                    <th class="py-2.5 text-white" style="background:#1e293b;">Proveedor / Origen</th>
-                                    <th class="py-2.5 text-white" style="background:#1e293b;">Responsable</th>
-                                    <th class="pe-3 py-2.5 text-white" style="background:#1e293b;">Motivo</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tbodyFlujoCompras">
-                                <!-- Llenado dinámico vía AJAX -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Pie del Modal -->
-            <div class="modal-footer d-flex align-items-center justify-content-between">
-                <span class="text-muted small" id="infoFiltrosFlujoCompras">
-                    <i class="bi bi-info-circle me-1 text-primary"></i> Mostrando movimientos del mes en curso
-                </span>
-                <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cerrar</button>
-            </div>
-
-        </div>
-    </div>
-</div>
-
-<!-- ======================================================== -->
-<!-- MODAL: ANÁLISIS DE RENTABILIDAD Y ROTACIÓN DE PRODUCTOS    -->
 <!-- ======================================================== -->
 <div class="modal fade" id="modalAnalisisRentabilidad" tabindex="-1" aria-labelledby="modalAnalisisRentabilidadLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable" style="max-width: 1320px;">
@@ -1778,6 +1642,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('editPrecioClienteSec').value = (tieneSec && pClienteSec && parseFloat(pClienteSec) > 0) ? pClienteSec : '';
             }
 
+            formEditar.dataset.preciosAnteriores = JSON.stringify({
+                precio_venta: btnEdit.dataset.precioVenta || '',
+                precio_cliente: btnEdit.dataset.precioCliente || '',
+                precio_venta_secundario: pVentaSec || '',
+                precio_cliente_secundario: pClienteSec || ''
+            });
+            formEditar.elements.motivo_cambio_precio.value = '';
             if (modalEditar) modalEditar.show();
             return;
         }
@@ -1803,11 +1674,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (!tabla || !tbody) return;
 
-    // 1. Pre-procesar filas en memoria UNA SOLA VEZ para que la búsqueda y ordenación sean instantáneas (0 lag)
-    const domFilas = Array.from(tbody.querySelectorAll('tr.fila-producto'));
-    const cacheFilas = domFilas.map(tr => {
-        const celdas = Array.from(tr.children);
-        const sortValues = celdas.map(td => {
+    function indexarFila(tr) {
+        const sortValues = Array.from(tr.children, td => {
             const raw = td.getAttribute('data-sort-value') ?? '';
             const n = Number(raw);
             const isNum = raw !== '' && !isNaN(n);
@@ -1821,7 +1689,8 @@ document.addEventListener('DOMContentLoaded', function() {
             estadoStock: tr.getAttribute('data-estado-stock') || '',
             sortValues: sortValues
         };
-    });
+    }
+    let cacheFilas = Array.from(tbody.querySelectorAll('tr.fila-producto'), indexarFila);
 
     function escapeHtml(str) {
         if (!str) return '';
@@ -2029,16 +1898,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // 9. Actualizar caché en memoria para que búsqueda y orden sigan funcionando al 100%
         const idxCache = cacheFilas.findIndex(item => item.tr === tr);
         if (idxCache !== -1) {
-            cacheFilas[idxCache].texto = (tr.innerText || tr.textContent).toLowerCase();
-            cacheFilas[idxCache].categoria = String(p.id_categoria || '');
-            cacheFilas[idxCache].estadoStock = tr.getAttribute('data-estado-stock') || '';
-            const celdas = Array.from(tr.children);
-            cacheFilas[idxCache].sortValues = celdas.map(td => {
-                const raw = td.getAttribute('data-sort-value') ?? '';
-                const n = Number(raw);
-                const isNum = raw !== '' && !isNaN(n);
-                return isNum ? n : raw.toLowerCase();
-            });
+            cacheFilas[idxCache] = indexarFila(tr);
         }
         recalcularKpisProductos();
 
@@ -2105,6 +1965,32 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
+            const datosPrecios = JSON.parse(formEditar.dataset.preciosAnteriores || '{}');
+            const formData = new FormData(formEditar);
+            const camposPrecio = {{ \Illuminate\Support\Js::from(\App\Services\GestionPrecios::CAMPOS) }};
+            const valores = Object.fromEntries(Object.keys(camposPrecio).map(campo => [campo, formData.get(campo) || '']));
+            if (formData.get('habilitar_unidad_secundaria') === '1' && formData.get('id_unidad_secundaria')) {
+                if (Number(valores.precio_venta_secundario) <= 0) valores.precio_venta_secundario = valores.precio_cliente_secundario;
+                if (Number(valores.precio_cliente_secundario) <= 0) valores.precio_cliente_secundario = valores.precio_venta_secundario;
+            }
+            const importe = valor => valor === '' ? 'Sin tarifa' : Number(valor).toFixed(2);
+            const cambios = Object.keys(datosPrecios)
+                .filter(campo => importe(datosPrecios[campo]) !== importe(valores[campo]))
+                .map(campo => camposPrecio[campo] + ': ' + importe(datosPrecios[campo]) + ' → ' + importe(valores[campo]));
+            if (cambios.length) {
+                const motivo = formEditar.elements.motivo_cambio_precio;
+                if (!motivo.value.trim()) {
+                    alert('Indica el motivo del cambio de precio.');
+                    motivo.focus();
+                    return;
+                }
+                if (!confirm('¿Confirmas estos cambios de precio?\n\n' + cambios.join('\n'))) return;
+                formData.set('confirmar_cambio_precio', '1');
+            }
+            Object.entries(datosPrecios).forEach(([campo, valor]) => {
+                formData.append('precios_anteriores[' + campo + ']', valor);
+            });
+
             const btnSubmit = formEditar.querySelector('button[type="submit"]');
             const originalText = btnSubmit ? btnSubmit.innerHTML : 'Actualizar Producto';
             if (btnSubmit) {
@@ -2113,7 +1999,6 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             try {
-                const formData = new FormData(formEditar);
                 const response = await fetch(formEditar.action, {
                     method: 'POST',
                     headers: {
@@ -2262,6 +2147,11 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         if (contador) contador.textContent = visibles;
+        document.getElementById('contadorTotalProductos').textContent = cacheFilas.length;
+        const sinCoincidencias = document.getElementById('filaSinCoincidencias');
+        const filtroActivo = Boolean(texto || cat || stockState);
+        sinCoincidencias.hidden = visibles > 0 || !filtroActivo;
+        document.getElementById('filaCatalogoVacio').hidden = cacheFilas.length > 0 || filtroActivo;
     }
 
     if (buscador) {
@@ -2277,6 +2167,21 @@ document.addEventListener('DOMContentLoaded', function() {
     const headers = tabla.querySelectorAll('th.sortable');
     let colActual = 0; // Inicia ordenado alfabéticamente por Nombre de Producto (Col 0)
     let ordenAsc = true;
+
+    function ordenarTabla() {
+        cacheFilas.sort((a, b) => {
+            const valA = a.sortValues[colActual];
+            const valB = b.sortValues[colActual];
+            const sentido = ordenAsc ? 1 : -1;
+            if (typeof valA === 'number' && typeof valB === 'number') return sentido * (valA - valB);
+            if (valA < valB) return -sentido;
+            if (valA > valB) return sentido;
+            return 0;
+        });
+        const fragmento = document.createDocumentFragment();
+        cacheFilas.forEach(item => fragmento.appendChild(item.tr));
+        tbody.insertBefore(fragmento, document.getElementById('filaSinCoincidencias'));
+    }
 
     headers.forEach((header, index) => {
         header.style.cursor = 'pointer';
@@ -2301,26 +2206,60 @@ document.addEventListener('DOMContentLoaded', function() {
                 iconActual.style.opacity = '1';
             }
 
-            // Ordenamiento ultrarrápido en memoria pura
-            cacheFilas.sort((a, b) => {
-                const valA = a.sortValues[index];
-                const valB = b.sortValues[index];
-
-                if (typeof valA === 'number' && typeof valB === 'number') {
-                    return ordenAsc ? valA - valB : valB - valA;
-                }
-                if (valA < valB) return ordenAsc ? -1 : 1;
-                if (valA > valB) return ordenAsc ? 1 : -1;
-                return 0;
-            });
-
-            // Reinserción masiva en 1 solo reflow usando DocumentFragment
-            const fragment = document.createDocumentFragment();
-            for (let i = 0; i < cacheFilas.length; i++) {
-                fragment.appendChild(cacheFilas[i].tr);
-            }
-            tbody.appendChild(fragment);
+            ordenarTabla();
         });
+    });
+
+    const btnActualizar = document.getElementById('btnActualizarProductos');
+    const estadoActualizacion = document.getElementById('estadoActualizacionProductos');
+    const indicadores = document.getElementById('indicadoresCatalogo');
+
+    btnActualizar.addEventListener('click', async () => {
+        const etiqueta = btnActualizar.innerHTML;
+        btnActualizar.disabled = true;
+        btnActualizar.textContent = 'Actualizando…';
+        estadoActualizacion.hidden = true;
+
+        try {
+            const respuesta = await fetch(btnActualizar.dataset.url, {cache: 'no-store'});
+            if (!respuesta.ok || respuesta.redirected) {
+                throw new Error(respuesta.redirected ? 'Recarga la página si tu sesión venció.' : 'No se pudo actualizar el catálogo. Inténtalo de nuevo.');
+            }
+            const vista = new DOMParser().parseFromString(await respuesta.text(), 'text/html');
+            const nuevasFilas = vista.querySelector('#tablaProductos tbody');
+            const nuevosIndicadores = vista.getElementById('indicadoresCatalogo');
+            const categoriasActualizadas = vista.getElementById('filtroCategoria');
+            if (!nuevasFilas || !nuevosIndicadores || !categoriasActualizadas) {
+                throw new Error('No se recibieron los datos del catálogo. Inténtalo de nuevo.');
+            }
+
+            const categoriaActiva = filtroCat.selectedOptions[0];
+            if (categoriaActiva?.value && !Array.from(categoriasActualizadas.options).some(opcion => opcion.value === categoriaActiva.value)) {
+                categoriasActualizadas.append(categoriaActiva.cloneNode(true));
+            }
+            const valorCategoria = filtroCat.value;
+            filtroCat.replaceChildren(...categoriasActualizadas.children);
+            filtroCat.value = valorCategoria;
+
+            const desplazamiento = tabla.parentElement.scrollLeft;
+            tbody.replaceChildren(...nuevasFilas.children);
+            indicadores.replaceChildren(...nuevosIndicadores.children);
+            cacheFilas = Array.from(tbody.querySelectorAll('tr.fila-producto'), indexarFila);
+            ordenarTabla();
+            filtrarTabla();
+            tabla.parentElement.scrollLeft = desplazamiento;
+            estadoActualizacion.classList.remove('text-danger');
+            estadoActualizacion.textContent = 'Catálogo actualizado.';
+        } catch (error) {
+            estadoActualizacion.classList.add('text-danger');
+            estadoActualizacion.textContent = error instanceof TypeError
+                ? 'No se pudo conectar para actualizar el catálogo. Inténtalo de nuevo.'
+                : error.message;
+        } finally {
+            btnActualizar.innerHTML = etiqueta;
+            btnActualizar.disabled = false;
+            estadoActualizacion.hidden = false;
+        }
     });
 
     // 3. Generador de Códigos Estándar Ferretero
@@ -2432,28 +2371,9 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
-
-    const modalFlujoEl = document.getElementById('modalFlujoCompras');
-    if (modalFlujoEl) {
-        modalFlujoEl.addEventListener('show.bs.modal', function () {
-            recargarFlujoCompras();
-        });
-    }
 });
 
-function ejecutarExportacionProductos() {
-    const selector = document.getElementById('selectTipoExportacion');
-    const tipo = selector ? selector.value : '';
-
-    if (!tipo) {
-        if (typeof window.mostrarAlertaFlotante === 'function') {
-            window.mostrarAlertaFlotante('Por favor seleccione una opción en el listado antes de presionar Exportar.', 'warning', 4500);
-        } else {
-            alert('Por favor seleccione una opción en el listado antes de presionar Exportar.');
-        }
-        return;
-    }
-
+function ejecutarExportacionProductos(tipo) {
     if (tipo === 'catalogo') {
         const buscar = document.getElementById('buscadorProductos')?.value || '';
         const categoria = document.getElementById('filtroCategoria')?.value || '';
@@ -2466,9 +2386,6 @@ function ejecutarExportacionProductos() {
 
         const url = '{{ route("productos.exportar.excel") }}' + (params.toString() ? '?' + params.toString() : '');
         window.location.href = url;
-    } else if (tipo === 'compras') {
-        const url = '{{ route("productos.flujoCompras.excel") }}';
-        window.location.href = url;
     } else if (tipo === 'rentabilidad') {
         const url = '{{ route("productos.rentabilidad.excel") }}';
         window.location.href = url;
@@ -2476,212 +2393,7 @@ function ejecutarExportacionProductos() {
 }
 
 /* ======================================================== */
-/* LÓGICA DE FLUJO DE COMPRAS E INVERSIÓN (MODAL)           */
-/* ======================================================== */
-let periodoFlujoActual = 'mes';
-let debounceTimerFlujo = null;
-let proveedoresFlujoCargados = false;
-
-function abrirModalFlujoCompras() {
-    const modalEl = document.getElementById('modalFlujoCompras');
-    if (!modalEl) return;
-    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
-    modalInstance.show();
-
-    // Cargar datos por defecto del mes en curso
-    recargarFlujoCompras();
-}
-
-function seleccionarPeriodoFlujo(periodo, btn) {
-    periodoFlujoActual = periodo;
-    
-    // Actualizar estilos de botones
-    const botones = document.querySelectorAll('.btn-periodo-flujo');
-    botones.forEach(b => {
-        b.classList.remove('btn-primary', 'fw-bold');
-        b.classList.add('btn-outline-secondary', 'fw-semibold');
-    });
-    if (btn) {
-        btn.classList.remove('btn-outline-secondary', 'fw-semibold');
-        btn.classList.add('btn-primary', 'fw-bold');
-    }
-
-    recargarFlujoCompras();
-}
-
-function debounceRecargarFlujoCompras() {
-    clearTimeout(debounceTimerFlujo);
-    debounceTimerFlujo = setTimeout(() => {
-        recargarFlujoCompras();
-    }, 350);
-}
-
-function recargarFlujoCompras() {
-    const proveedor = document.getElementById('filtroFlujoProveedor')?.value || '';
-    const buscar = document.getElementById('filtroFlujoBuscar')?.value || '';
-
-    const loadingEl = document.getElementById('loadingFlujoCompras');
-    const emptyEl = document.getElementById('emptyFlujoCompras');
-    const tbodyEl = document.getElementById('tbodyFlujoCompras');
-
-    if (loadingEl) loadingEl.style.display = 'block';
-    if (emptyEl) emptyEl.style.display = 'none';
-    if (tbodyEl) tbodyEl.innerHTML = '';
-
-    const params = new URLSearchParams();
-    params.append('periodo', periodoFlujoActual);
-    if (proveedor) params.append('proveedor', proveedor);
-    if (buscar.trim()) params.append('buscar', buscar.trim());
-
-    fetch('{{ route("productos.flujoCompras") }}?' + params.toString(), {
-        headers: {
-            'Accept': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest'
-        }
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (loadingEl) loadingEl.style.display = 'none';
-
-        if (!data || !data.success) {
-            if (emptyEl) emptyEl.style.display = 'block';
-            return;
-        }
-
-        const moneda = '{{ $monedaSimbolo ?? "Bs." }}';
-
-        // Actualizar KPIs
-        const totalInv = Number(data.totales?.total_inversion || 0);
-        const kpiInv = document.getElementById('kpiFlujoTotalInversion');
-        if (kpiInv) {
-            kpiInv.textContent = moneda + ' ' + totalInv.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
-
-        const totalUnid = Number(data.totales?.total_unidades || 0);
-        const kpiUnid = document.getElementById('kpiFlujoTotalUnidades');
-        if (kpiUnid) {
-            kpiUnid.innerHTML = totalUnid.toLocaleString() + ' <small class="fw-normal text-muted" style="font-size: 0.82rem;">u.</small>';
-        }
-
-        const totalMovs = Number(data.totales?.total_movimientos || 0);
-        const kpiMovs = document.getElementById('kpiFlujoTotalMovimientos');
-        if (kpiMovs) {
-            kpiMovs.innerHTML = totalMovs.toLocaleString() + ' <small class="fw-normal text-muted" style="font-size: 0.82rem;">entradas</small>';
-        }
-
-        const provPrinc = data.totales?.proveedor_principal || 'N/A';
-        const kpiProv = document.getElementById('kpiFlujoProveedorPrincipal');
-        if (kpiProv) {
-            kpiProv.textContent = provPrinc;
-            kpiProv.title = provPrinc;
-        }
-
-        // Descripción de Filtros Activos
-        const infoFiltros = document.getElementById('infoFiltrosFlujoCompras');
-        if (infoFiltros) {
-            infoFiltros.innerHTML = '<i class="bi bi-info-circle me-1 text-primary"></i> ' + (data.filtros || 'Movimientos analizados');
-        }
-
-        // Llenar listado de proveedores en el selector si aún no se poblaron
-        const selectProv = document.getElementById('filtroFlujoProveedor');
-        if (selectProv && data.proveedores_lista && data.proveedores_lista.length > 0 && !proveedoresFlujoCargados) {
-            const valorActual = selectProv.value;
-            selectProv.innerHTML = '<option value="">Todos los proveedores</option>';
-            data.proveedores_lista.forEach(p => {
-                const opt = document.createElement('option');
-                opt.value = p;
-                opt.textContent = p;
-                if (p === valorActual) opt.selected = true;
-                selectProv.appendChild(opt);
-            });
-            proveedoresFlujoCargados = true;
-        }
-
-        // Renderizar Top Proveedores Pills
-        const contTopProv = document.getElementById('contenedorTopProveedores');
-        const pillsTopProv = document.getElementById('pillsTopProveedores');
-        if (contTopProv && pillsTopProv) {
-            if (data.totales?.top_proveedores && data.totales.top_proveedores.length > 0) {
-                contTopProv.style.display = 'flex';
-                pillsTopProv.innerHTML = '';
-                data.totales.top_proveedores.forEach(tp => {
-                    const pill = document.createElement('button');
-                    pill.type = 'button';
-                    pill.className = 'btn btn-xs border py-0.5 px-2.5 rounded-pill fw-semibold text-dark d-inline-flex align-items-center gap-1';
-                    pill.style.cssText = 'font-size: 0.78125rem; background: #f8fafc; border-color: #cbd5e1 !important;';
-                    pill.title = `Filtrar por ${tp.proveedor} (${moneda} ${Number(tp.inversion).toFixed(2)})`;
-                    pill.innerHTML = `<span>${tp.proveedor}</span> <span class="badge py-0 px-1.5" style="background: #e0f2fe; color: #0369a1;">${moneda} ${Number(tp.inversion).toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0})}</span>`;
-                    pill.onclick = () => filtrarPorProveedorChip(tp.proveedor);
-                    pillsTopProv.appendChild(pill);
-                });
-            } else {
-                contTopProv.style.display = 'none';
-            }
-        }
-
-        // Llenar Tabla de Movimientos
-        if (!data.items || data.items.length === 0) {
-            if (emptyEl) emptyEl.style.display = 'block';
-        } else {
-            if (emptyEl) emptyEl.style.display = 'none';
-            let html = '';
-            data.items.forEach(item => {
-                html += `
-                    <tr>
-                        <td class="ps-3 text-muted text-nowrap" style="font-size: 0.78125rem;">${item.fecha}</td>
-                        <td><span class="badge bg-light text-dark border font-monospace" style="font-size: 0.78125rem;">${item.codigo}</span></td>
-                        <td>
-                            <span class="fw-bold text-dark d-block text-truncate" style="max-width: 280px;" title="${item.producto}">${item.producto}</span>
-                            <small class="text-muted">${item.marca} • <span class="text-primary">${item.categoria}</span></small>
-                        </td>
-                        <td class="text-center fw-bold text-dark text-nowrap">
-                            ${Number(item.cantidad).toLocaleString()} <small class="text-muted fw-normal">${item.unidad}</small>
-                        </td>
-                        <td class="text-end text-muted text-nowrap">${moneda} ${item.costo_unit}</td>
-                        <td class="text-end fw-bold text-dark text-nowrap" style="font-size: 0.88rem;">${moneda} ${item.costo_total}</td>
-                        <td>
-                            <span class="badge px-2 py-1 text-truncate d-inline-block" style="max-width: 170px; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1;" title="${item.proveedor}">
-                                <i class="bi bi-building me-1 text-primary"></i>${item.proveedor}
-                            </span>
-                        </td>
-                        <td class="text-muted small text-nowrap">${item.responsable}</td>
-                        <td class="pe-3 text-muted small text-truncate" style="max-width: 200px;" title="${item.motivo}">${item.motivo}</td>
-                    </tr>
-                `;
-            });
-            tbodyEl.innerHTML = html;
-        }
-    })
-    .catch(err => {
-        console.error('Error al cargar flujo de compras:', err);
-        if (loadingEl) loadingEl.style.display = 'none';
-        if (emptyEl) emptyEl.style.display = 'block';
-    });
-}
-
-function filtrarPorProveedorChip(proveedor) {
-    const selectProv = document.getElementById('filtroFlujoProveedor');
-    if (selectProv) {
-        selectProv.value = proveedor;
-        recargarFlujoCompras();
-    }
-}
-
-function exportarExcelFlujoComprasModal() {
-    const proveedor = document.getElementById('filtroFlujoProveedor')?.value || '';
-    const buscar = document.getElementById('filtroFlujoBuscar')?.value || '';
-
-    const params = new URLSearchParams();
-    params.append('periodo', periodoFlujoActual);
-    if (proveedor) params.append('proveedor', proveedor);
-    if (buscar.trim()) params.append('buscar', buscar.trim());
-
-    const url = '{{ route("productos.flujoCompras.excel") }}?' + params.toString();
-    window.location.href = url;
-}
-
-/* ======================================================== */
-/* LÓGICA DE ANÁLISIS DE RENTABILIDAD, ROTACIÓN Y CLIENTES  */
+/* LÓGICA DE ANÁLISIS DE RENTABILIDAD Y ROTACIÓN             */
 /* ======================================================== */
 let debounceTimerRentabilidad = null;
 

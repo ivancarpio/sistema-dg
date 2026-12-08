@@ -64,6 +64,10 @@ class VentaController extends Controller
                 $query->where('estado', '!=', 'Anulada');
             } elseif ($ft === 'anuladas') {
                 $query->where('estado', 'Anulada');
+            } elseif ($ft === 'facturas') {
+                $query->where('tipo_documento', '01');
+            } elseif ($ft === 'boletas') {
+                $query->where('tipo_documento', '03');
             } elseif ($ft === 'fisicas') {
                 $query->whereNull('serie')
                       ->where(function ($s) {
@@ -72,8 +76,9 @@ class VentaController extends Controller
                       ->where('numero_nota', 'NOT LIKE', 'SYS-%');
             } elseif ($ft === 'sistema') {
                 $query->where(function ($s) {
-                    $s->where('numero_nota', 'LIKE', 'SYS-%')
-                      ->orWhereNotNull('serie');
+                    $s->where('tipo_documento', 'T')->orWhereNull('tipo_documento');
+                })->where(function ($s) {
+                    $s->where('numero_nota', 'LIKE', 'SYS-%')->orWhereNotNull('serie');
                 });
             }
         } else {
@@ -516,10 +521,6 @@ class VentaController extends Controller
             return redirect()->route('ventas.show', $venta->id)->with('error', $msgErr);
         }
 
-        $productos = Producto::with(['marca', 'unidad', 'unidadSecundaria', 'categoria'])
-            ->orderBy('nombre', 'asc')
-            ->get();
-
         $clientes = Cliente::orderBy('nombre', 'asc')->get();
         $arqueoActivo = ArqueoCaja::sesionActiva();
         $contextoCaja = $this->analizarContextoCajaVenta($venta, $arqueoActivo);
@@ -527,6 +528,7 @@ class VentaController extends Controller
 
         // Calcular unidades físicas ya consumidas por esta venta por producto para validar stock real disponible en UI
         $unidadesOriginalesPorProd = [];
+        $stockBaseMap = [];
         $itemsIniciales = [];
         foreach ($venta->detalles as $det) {
             $p = $det->producto;
@@ -537,6 +539,7 @@ class VentaController extends Controller
                 : 1.0;
             $uFis = intval(ceil(floatval($det->cantidad) * $factorDet));
             $unidadesOriginalesPorProd[$p->id] = ($unidadesOriginalesPorProd[$p->id] ?? 0) + $uFis;
+            $stockBaseMap[$p->id] = intval($p->stock ?? 0);
 
             $unidadMedidaDet = trim($det->unidad_medida ?? '');
             $nombreSec = optional($p->unidadSecundaria)->nombre;
@@ -569,14 +572,110 @@ class VentaController extends Controller
 
         return view('ventas.corregir', compact(
             'venta',
-            'productos',
             'clientes',
             'arqueoActivo',
             'contextoCaja',
             'monedaSimbolo',
             'itemsIniciales',
-            'unidadesOriginalesPorProd'
+            'unidadesOriginalesPorProd',
+            'stockBaseMap'
         ));
+    }
+
+    // Búsqueda bajo demanda para el catálogo del formulario de corrección.
+    public function buscarProductosCorreccion(Request $request, $id)
+    {
+        if (auth()->check() && !auth()->user()->tienePermiso('anular_ventas')) {
+            return response()->json(['message' => 'No tienes permiso para corregir ventas.'], 403);
+        }
+
+        $venta = Venta::with('detalles.producto')->findOrFail($id);
+        if ($msgErr = $this->validarVentaCorregible($venta)) {
+            return response()->json(['message' => $msgErr], 422);
+        }
+
+        $termino = mb_substr(trim((string) $request->query('q', '')), 0, 100);
+        $termino = preg_replace('/[^\p{L}\p{N}\s\-]+/u', ' ', $termino);
+        $palabras = preg_split('/\s+/u', $termino, -1, PREG_SPLIT_NO_EMPTY);
+        if (mb_strlen($termino) < 2 || empty($palabras)) {
+            return response()->json(['productos' => []]);
+        }
+
+        $unidadesOriginales = [];
+        foreach ($venta->detalles as $detalle) {
+            $producto = $detalle->producto;
+            if (!$producto) continue;
+            $factor = (!empty($detalle->factor_conversion) && floatval($detalle->factor_conversion) > 0)
+                ? floatval($detalle->factor_conversion)
+                : 1;
+            $unidadesOriginales[$producto->id] = ($unidadesOriginales[$producto->id] ?? 0)
+                + intval(ceil(floatval($detalle->cantidad) * $factor));
+        }
+
+        $query = Producto::with(['marca', 'unidad', 'unidadSecundaria']);
+
+        foreach ($palabras as $palabra) {
+            $variantes = [$palabra];
+            if (preg_match('/ces$/iu', $palabra)) {
+                $variantes[] = preg_replace('/ces$/iu', 'z', $palabra);
+            }
+            if (mb_strlen($palabra) > 4 && preg_match('/es$/iu', $palabra)) {
+                $variantes[] = mb_substr($palabra, 0, -2);
+            }
+            if (mb_strlen($palabra) > 3 && preg_match('/s$/iu', $palabra)) {
+                $variantes[] = mb_substr($palabra, 0, -1);
+            } elseif (preg_match('/z$/iu', $palabra)) {
+                $variantes[] = preg_replace('/z$/iu', 'ces', $palabra);
+            } elseif (preg_match('/[aeiouáéíóú]$/iu', $palabra)) {
+                $variantes[] = $palabra . 's';
+            } elseif (mb_strlen($palabra) > 2) {
+                $variantes[] = $palabra . 'es';
+            }
+            $variantes = array_unique(array_filter($variantes));
+
+            $query->where(function ($coincidencias) use ($variantes) {
+                foreach ($variantes as $variante) {
+                    $coincidencias->orWhere('nombre', 'LIKE', '%' . $variante . '%')
+                        ->orWhere('codigo', 'LIKE', '%' . $variante . '%')
+                        ->orWhereHas('marca', function ($marca) use ($variante) {
+                            $marca->where('nombre', 'LIKE', '%' . $variante . '%');
+                        });
+                }
+            });
+        }
+
+        $productos = $query->orderBy('nombre')->get()->map(function ($producto) use ($unidadesOriginales) {
+            $precioVentaBase = floatval($producto->precio_venta ?? 0);
+            $precioClienteBase = ($producto->precio_cliente !== null && floatval($producto->precio_cliente) > 0)
+                ? floatval($producto->precio_cliente)
+                : $precioVentaBase;
+            $precioVentaSecundario = floatval($producto->precio_venta_secundario ?? 0);
+            $precioClienteSecundario = ($producto->precio_cliente_secundario !== null && floatval($producto->precio_cliente_secundario) > 0)
+                ? floatval($producto->precio_cliente_secundario)
+                : $precioVentaSecundario;
+            $stock = intval($producto->stock ?? 0);
+            $unidadesOriginalesProducto = intval($unidadesOriginales[$producto->id] ?? 0);
+
+            return [
+                'id' => $producto->id,
+                'codigo' => $producto->codigo ?? '',
+                'nombre' => $producto->nombre,
+                'marca' => optional($producto->marca)->nombre ?? '—',
+                'stock' => $stock,
+                'stock_max' => $stock + $unidadesOriginalesProducto,
+                'unidades_originales' => $unidadesOriginalesProducto,
+                'tiene_secundaria' => !empty($producto->id_unidad_secundaria),
+                'unidad_base' => optional($producto->unidad)->nombre ?? 'Pieza',
+                'unidad_secundaria' => optional($producto->unidadSecundaria)->nombre ?? 'Paquete',
+                'factor_secundaria' => max(1, floatval($producto->factor_conversion ?? 1)),
+                'precio_venta_base' => $precioVentaBase,
+                'precio_cliente_base' => $precioClienteBase,
+                'precio_venta_secundario' => $precioVentaSecundario,
+                'precio_cliente_secundario' => $precioClienteSecundario,
+            ];
+        });
+
+        return response()->json(['productos' => $productos]);
     }
 
     // 7. Guardar Corrección in-place con inventario diferencial estricto, fecha intacta y caja sin doble conteo

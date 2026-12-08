@@ -70,7 +70,7 @@ class SerieComprobante extends Model
             $registro->save();
 
             $correlativo = $registro->correlativo_actual;
-            $numeroCompleto = $registro->serie . '-' . str_pad($correlativo, 8, '0', STR_PAD_LEFT);
+            $numeroCompleto = $registro->serie . '-' . $correlativo;
 
             return [
                 'serie'           => $registro->serie,

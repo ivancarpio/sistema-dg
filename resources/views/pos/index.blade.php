@@ -837,7 +837,7 @@
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <label class="label-pos-destacado m-0 d-flex align-items-center" for="inputNumeroNota">
                                 <i class="bi bi-receipt text-primary me-1.5 fs-6"></i>
-                                <span>Nº de Talonario</span>
+                                <span>Nº de Nota de Venta Física</span>
                                 <span class="badge bg-light text-secondary border ms-1.5 fw-normal py-0 px-1.5" style="font-size: 0.78125rem;">Opcional</span>
                             </label>
                             <span id="badgeAutoNumeroNota" class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle font-monospace py-0 px-1.5" style="font-size: 0.78125rem;">
@@ -1135,6 +1135,8 @@
     </div>
 </div>
 
+@include('pos.precio-carrito')
+
 <!-- JAVASCRIPT DEL CARRITO Y COBRO INTELIGENTE -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -1167,6 +1169,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Elementos DOM
     const listaCarrito = document.getElementById('listaCarrito');
+    const contenedorCarrito = document.getElementById('contenedorCarrito');
     const mensajeVacio = document.getElementById('mensajeCarritoVacio');
     const txtSubtotal = document.getElementById('txtSubtotal');
     const txtTotal = document.getElementById('txtTotal');
@@ -1704,6 +1707,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // Recalcular carrito si ya tiene productos
         if (forzarRecalculo && carrito.length > 0) {
             carrito.forEach(item => {
+                if (item.ajustePrecio) return;
                 if (nuevaTarifa === 'Regular') {
                     item.precio = item.precioCliente;
                     item.esTarifaCliente = true;
@@ -1877,6 +1881,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     existente.cantidad++;
                 } else {
                     alert(`¡Atención! Stock máximo alcanzado (${stockMaximo} ${unidadMedida}).`);
+                    renderizarCarrito();
+                    return;
                 }
             } else {
                 carrito.push({
@@ -1908,7 +1914,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             }
 
-            renderizarCarrito();
+            renderizarCarrito(itemKey);
 
             // Efecto visual de pulsación
             boton.classList.add('btn-success');
@@ -2526,10 +2532,12 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // 6. Dibujar el carrito en pantalla
-    function renderizarCarrito() {
+    function renderizarCarrito(itemSeleccionado = null) {
+        const scrollAnterior = contenedorCarrito.scrollTop;
         listaCarrito.innerHTML = '';
         inputsOcultos.innerHTML = '';
         let total = 0;
+        let filaSeleccionada = null;
 
         if (carrito.length === 0) {
             mensajeVacio.style.display = 'block';
@@ -2612,21 +2620,41 @@ document.addEventListener('DOMContentLoaded', function() {
                                 ${badgeTarifaItem}
                             </span>
                             <small class="text-muted" style="font-size: 0.78125rem;">U: ${monedaSimbolo} ${item.precio.toFixed(2)}</small>
+                            <button type="button" class="btn btn-sm btn-outline-primary py-0" onclick="editarPrecioCarrito(${index})" aria-label="Cambiar precio unitario" title="Cambiar precio unitario">
+                                <i class="bi bi-pencil"></i>
+                            </button>
                         </div>
+                        ${item.ajustePrecio ? '<small class="d-block text-primary">Precio especial · Solo esta venta</small>' : ''}
                         <span class="text-success fw-bold" style="font-size: 0.92rem;">${monedaSimbolo} ${subtotalItem.toFixed(2)}</span>
                     </div>
                 </div>
             `;
             listaCarrito.appendChild(li);
+            if (item.key === itemSeleccionado) filaSeleccionada = li;
 
             // Inputs ocultos para enviar al backend (con unidad y factor para descuento exacto de stock)
-            inputsOcultos.innerHTML += `
+            inputsOcultos.insertAdjacentHTML('beforeend', `
                 <input type="hidden" name="productos[${index}][id]" value="${item.id}">
                 <input type="hidden" name="productos[${index}][cantidad]" value="${item.cantidad}">
                 <input type="hidden" name="productos[${index}][precio]" value="${item.precio}">
                 <input type="hidden" name="productos[${index}][unidad_medida]" value="${item.unidadMedida || ''}">
                 <input type="hidden" name="productos[${index}][factor_conversion]" value="${item.factorConversion || 1}">
-            `;
+            `);
+            if (item.ajustePrecio) {
+                const camposAjuste = {
+                    precio_manual: '1',
+                    motivo_precio: item.ajustePrecio.motivo,
+                    tarifa_precio: item.esTarifaCliente ? 'regular' : 'ocasional',
+                    tipo_unidad: item.tipoUnidad === 'secundaria' ? 'secundaria' : 'base'
+                };
+                Object.entries(camposAjuste).forEach(([campo, valor]) => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'productos[' + index + '][' + campo + ']';
+                    input.value = valor;
+                    inputsOcultos.append(input);
+                });
+            }
         });
 
         txtSubtotal.textContent = `${monedaSimbolo} ${total.toFixed(2)}`;
@@ -2656,12 +2684,160 @@ document.addEventListener('DOMContentLoaded', function() {
         validarBotonCobrar();
         asignarEventosCarrito();
         guardarCarritoEnStorage();
+
+        if (filaSeleccionada && filaSeleccionada === listaCarrito.lastElementChild) {
+            contenedorCarrito.scrollTop = contenedorCarrito.scrollHeight;
+        } else {
+            contenedorCarrito.scrollTop = scrollAnterior;
+            if (filaSeleccionada) {
+                const inicioVisible = contenedorCarrito.getBoundingClientRect().top + contenedorCarrito.clientTop;
+                const finVisible = inicioVisible + contenedorCarrito.clientHeight;
+                const fila = filaSeleccionada.getBoundingClientRect();
+                if (fila.top < inicioVisible) {
+                    contenedorCarrito.scrollTop += fila.top - inicioVisible;
+                } else if (fila.bottom > finVisible) {
+                    contenedorCarrito.scrollTop += fila.bottom - finVisible;
+                }
+            }
+        }
     }
+
+    const formularioPrecio = document.getElementById('formPrecioCarrito');
+    const alertaPrecio = document.getElementById('mensajePrecioCarrito');
+    const botonPrecio = formularioPrecio.querySelector('[type=submit]');
+    let itemEditandoPrecio = null;
+    let tokenPrecio = null;
+
+    function quitarPrecioEspecial(item) {
+        if (!item.ajustePrecio) return true;
+        if (!confirm('¿Volver a la tarifa del catálogo y quitar el precio especial de este producto?')) return false;
+        delete item.ajustePrecio;
+        return true;
+    }
+
+    function actualizarBotonPrecio() {
+        const alcance = formularioPrecio.elements.alcance_precio.value;
+        botonPrecio.textContent = tokenPrecio ? 'Guardar en carrito y catálogo'
+            : alcance === 'catalogo' ? 'Revisar cambio al catálogo'
+            : alcance === 'venta' ? 'Aplicar solo a esta venta' : 'Continuar';
+    }
+
+    window.editarPrecioCarrito = function(index) {
+        itemEditandoPrecio = carrito[index];
+        if (!itemEditandoPrecio) return;
+        formularioPrecio.reset();
+        tokenPrecio = null;
+        alertaPrecio.classList.add('d-none');
+        formularioPrecio.elements.precio.value = Number(itemEditandoPrecio.precio).toFixed(2);
+        formularioPrecio.elements.motivo.value = itemEditandoPrecio.ajustePrecio?.motivo || '';
+        document.getElementById('productoPrecioCarrito').textContent = itemEditandoPrecio.nombre + ' · ' + itemEditandoPrecio.unidadMedida;
+        document.getElementById('actualPrecioCarrito').textContent =
+            (itemEditandoPrecio.esTarifaCliente ? 'Tarifa regular' : 'Tarifa ocasional') +
+            ' · Precio en la venta: ' + monedaSimbolo + ' ' + Number(itemEditandoPrecio.precio).toFixed(2);
+        const precioHabitual = itemEditandoPrecio.esTarifaCliente ? itemEditandoPrecio.precioCliente : itemEditandoPrecio.precioVenta;
+        document.getElementById('catalogoPrecioCarrito').textContent = 'Precio del catálogo: ' + monedaSimbolo + ' ' + Number(precioHabitual).toFixed(2);
+        actualizarBotonPrecio();
+        bootstrap.Modal.getOrCreateInstance(formularioPrecio.closest('.modal')).show();
+    };
+
+    formularioPrecio.addEventListener('input', () => {
+        tokenPrecio = null;
+        alertaPrecio.classList.add('d-none');
+        actualizarBotonPrecio();
+    });
+
+    async function solicitarCambioCatalogo(url, datos) {
+        datos.append('_token', formularioPrecio.elements._token.value);
+        const respuesta = await fetch(url, {method: 'POST', body: datos, headers: {'Accept': 'application/json'}});
+        const resultado = await respuesta.json().catch(() => null);
+        if ([401, 419].includes(respuesta.status) || respuesta.redirected) {
+            throw new Error('Vuelve a iniciar sesión o recarga la página antes de actualizar el catálogo.');
+        }
+        if (respuesta.status === 403) {
+            throw new Error('Tu cuenta no tiene permiso para actualizar el catálogo.');
+        }
+        if (!respuesta.ok || !resultado) {
+            const detalle = respuesta.status === 422 ? (Object.values(resultado?.errors || {}).flat()[0] || resultado?.message) : null;
+            throw new Error(detalle || 'El servidor no pudo actualizar el catálogo. Inténtalo de nuevo.');
+        }
+        return resultado;
+    }
+
+    formularioPrecio.addEventListener('submit', async evento => {
+        evento.preventDefault();
+        const item = itemEditandoPrecio;
+        if (!item || !carrito.includes(item)) return;
+        const precio = Number(formularioPrecio.elements.precio.value);
+        const motivo = formularioPrecio.elements.motivo.value.trim();
+        const cambiaCatalogo = formularioPrecio.elements.alcance_precio.value === 'catalogo';
+
+        botonPrecio.disabled = true;
+        const controles = Array.from(formularioPrecio.querySelectorAll('input:not([type=hidden])'));
+        controles.forEach(control => control.disabled = true);
+        try {
+            if (!motivo) throw new Error('Escribe el motivo del cambio de precio.');
+            if (cambiaCatalogo && !tokenPrecio) {
+                const campo = (item.esTarifaCliente ? 'precio_cliente' : 'precio_venta') +
+                    (item.tipoUnidad === 'secundaria' ? '_secundario' : '');
+                const datos = new FormData();
+                datos.append('id', item.id);
+                datos.append('campo', campo);
+                datos.append('precio', precio);
+                const resultado = await solicitarCambioCatalogo(
+                    {{ \Illuminate\Support\Js::from(route('productos.precios.previsualizar', 'pos', false)) }}, datos
+                );
+                const cambio = resultado.cambios[0];
+                tokenPrecio = resultado.token;
+                const anterior = cambio.anterior === null ? 'Sin tarifa' : monedaSimbolo + ' ' + Number(cambio.anterior).toFixed(2);
+                alertaPrecio.className = 'alert alert-info';
+                alertaPrecio.textContent = cambio.tarifa + ' en el catálogo: ' + anterior +
+                    ' → ' + monedaSimbolo + ' ' + Number(cambio.nuevo).toFixed(2);
+                actualizarBotonPrecio();
+                return;
+            }
+            if (cambiaCatalogo) {
+                const datos = new FormData();
+                datos.append('token', tokenPrecio);
+                datos.append('motivo', motivo);
+                await solicitarCambioCatalogo({{ \Illuminate\Support\Js::from(route('productos.precios.aplicar', [], false)) }}, datos);
+                if (item.esTarifaCliente) {
+                    item.precioCliente = precio;
+                    item.tienePrecioCliente = true;
+                } else {
+                    item.precioVenta = precio;
+                    if (!item.tienePrecioCliente) item.precioCliente = precio;
+                }
+                delete item.ajustePrecio;
+            } else {
+                const habitual = item.esTarifaCliente ? item.precioCliente : item.precioVenta;
+                if (precio === habitual) delete item.ajustePrecio;
+                else item.ajustePrecio = {motivo};
+            }
+            item.precio = precio;
+            renderizarCarrito();
+            bootstrap.Modal.getInstance(formularioPrecio.closest('.modal')).hide();
+            if (cambiaCatalogo) {
+                document.getElementById('btnActualizarCatalogoPos')?.click();
+                if (typeof window.mostrarAlertaFlotante === 'function') {
+                    window.mostrarAlertaFlotante('Precio guardado en Productos y aplicado al carrito.', 'success', 5000);
+                }
+            }
+        } catch (e) {
+            tokenPrecio = null;
+            alertaPrecio.className = 'alert alert-danger';
+            alertaPrecio.textContent = e.message;
+            actualizarBotonPrecio();
+        } finally {
+            controles.forEach(control => control.disabled = false);
+            botonPrecio.disabled = false;
+        }
+    });
 
     // Alternar individualmente el precio de un ítem en el carrito
     window.togglePrecioItem = function(index) {
         const item = carrito[index];
         if (!item) return;
+        if (!quitarPrecioEspecial(item)) return;
         if (item.esTarifaCliente) {
             item.precio = item.precioVenta;
             item.esTarifaCliente = false;
@@ -2693,6 +2869,7 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
+        if (!quitarPrecioEspecial(item)) return;
         item.tipoUnidad = nuevoTipo;
         item.key = nuevoKey;
         item.unidadMedida = esSec ? (item.unidadSecundaria || 'Paquete') : (item.unidadBase || 'Pieza');
@@ -2978,11 +3155,17 @@ document.addEventListener('DOMContentLoaded', function() {
                                 preciosSincronizados++;
                             }
 
-                            if (cartItem.precioVenta !== nuevoPV || cartItem.precioCliente !== nuevoPC) {
+                            cartItem.precioVentaBase = Number(pDb.precio_venta) || 0;
+                            cartItem.tienePrecioClienteBase = Number(pDb.precio_cliente) > 0;
+                            cartItem.precioClienteBase = cartItem.tienePrecioClienteBase ? Number(pDb.precio_cliente) : cartItem.precioVentaBase;
+                            cartItem.precioVentaSecundario = pVentaSecRaw > 0 ? pVentaSecRaw : pClienteSecRaw;
+                            cartItem.tienePrecioClienteSec = pClienteSecRaw > 0;
+                            cartItem.precioClienteSecundario = pClienteSecRaw > 0 ? pClienteSecRaw : cartItem.precioVentaSecundario;
+                            if (cartItem.precioVenta !== nuevoPV || cartItem.precioCliente !== nuevoPC || cartItem.tienePrecioCliente !== tienePC) {
                                 cartItem.precioVenta = nuevoPV;
                                 cartItem.precioCliente = nuevoPC;
                                 cartItem.tienePrecioCliente = tienePC;
-                                cartItem.precio = cartItem.esTarifaCliente ? nuevoPC : nuevoPV;
+                                if (!cartItem.ajustePrecio) cartItem.precio = cartItem.esTarifaCliente ? nuevoPC : nuevoPV;
                                 preciosSincronizados++;
                             }
                         }

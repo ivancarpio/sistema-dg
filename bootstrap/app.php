@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'permiso'     => \App\Http\Middleware\CheckPermission::class,
             'inactividad' => \App\Http\Middleware\CheckInactivity::class,
+            'usuario_activo' => \App\Http\Middleware\EnsureUserIsActive::class,
         ]);
         $middleware->appendToGroup('web', [
             \App\Http\Middleware\CheckInactivity::class,
@@ -22,6 +23,10 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*'),
+            fn (Request $request) => $request->is('api/*')
+                || ($request->expectsJson() && $request->routeIs(
+                    'productos.precios.previsualizar',
+                    'productos.precios.aplicar',
+                )),
         );
     })->create();

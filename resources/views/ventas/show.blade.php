@@ -24,7 +24,7 @@
     @endif
 
     <!-- BARRA SUPERIOR: NAVEGACIÓN Y ACCIONES -->
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-2 border-bottom">
+    <div class="d-flex flex-column flex-lg-row flex-wrap align-items-stretch align-items-lg-center justify-content-between gap-3 mb-4 pb-2 border-bottom">
         <div class="d-flex align-items-center gap-3">
             <a href="{{ route('ventas.index') }}" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
                 <i class="bi bi-arrow-left"></i> Historial de Ventas
@@ -91,7 +91,7 @@
         </div>
 
         <!-- BOTONERA DE ACCIONES -->
-        <div class="d-flex align-items-center gap-2 flex-wrap">
+        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap w-100">
 
             <!-- BOTÓN EMITIR A SUNAT -->
             @if($modalidadPeruActiva && $venta->es_comprobante_electronico && $venta->estado !== 'Anulada' && $venta->estado_sunat !== 'ACEPTADO')
@@ -102,6 +102,8 @@
                     </button>
                 </form>
             @endif
+
+            <div class="d-flex align-items-center justify-content-end gap-2 flex-wrap ms-auto">
 
             <!-- BOTÓN DESCARGAS SUNAT (XML Y CDR) -->
             @if($modalidadPeruActiva && $venta->xml_path)
@@ -188,6 +190,8 @@
                     @endif
                 @endif
             @endif
+
+            </div>
         </div>
     </div>
 

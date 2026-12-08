@@ -301,6 +301,32 @@ class ReporteController extends Controller
         ]));
     }
 
+    public function datosCierreMes(Request $request)
+    {
+        $request->validate(['mes' => 'required|string|regex:/^\\d{4}-\\d{2}$/']);
+        $datos = $this->obtenerDatosCierreMes($request->input('mes'));
+
+        return response()->json([
+            'success' => true,
+            'cerrado' => CierreMes::where('mes', $request->input('mes'))->where('estado', 'Cerrado')->exists(),
+            'items' => array_map(fn ($item) => [
+                'id' => $item['id'], 'codigo' => $item['codigo'], 'nombre' => $item['nombre'],
+                'marca' => $item['marca'], 'cantidad_anterior' => $item['cantidad_anterior'],
+                'ventas' => $item['ventas'], 'total_tienda' => $item['total_tienda'],
+                'precio_venta' => $item['precio_venta'] ?? null,
+                'verificado' => $item['verificado'], 'verificado_por' => $item['verificado_por'],
+                'fecha_verificacion' => $item['fecha_verificacion'],
+            ], $datos['items']),
+            'totalProductos' => $datos['totalProductos'],
+            'totalVentas' => $datos['totalVentas'],
+            'totalEnTienda' => $datos['totalEnTienda'],
+            'totalCantidadAnterior' => $datos['totalCantidadAnterior'],
+            'verificadosCount' => $datos['verificadosCount'],
+            'pendientesCount' => $datos['pendientesCount'],
+            'porcentaje' => $datos['porcentaje'],
+        ]);
+    }
+
     // ============================================================
     // GUARDAR CIERRE OFICIAL DE MES (SNAPSHOT PERMANENTE)
     // ============================================================
@@ -324,6 +350,7 @@ class ReporteController extends Controller
                 'codigo'             => $f['codigo'],
                 'nombre'             => $f['nombre'],
                 'marca'              => $f['marca'] ?? '—',
+                'precio_venta'       => $f['precio_venta'] ?? null,
                 'cantidad_anterior'  => $f['cantidad_anterior'],
                 'ventas'             => $f['ventas'],
                 'total_tienda'       => $f['total_tienda'],
@@ -663,6 +690,7 @@ class ReporteController extends Controller
                     'nombre'             => $snap['nombre'] ?? ($prodObj->nombre ?? 'Producto'),
                     'marca'              => $snap['marca'] ?? (optional(optional($prodObj)->marca)->nombre ?? '—'),
                     'cantidad_anterior'  => $cantAnt,
+                    'precio_venta'       => $snap['precio_venta'] ?? null,
                     'ventas'             => $vMes,
                     'venta'              => $vMes,
                     'total_tienda'       => $totTnd,
@@ -712,6 +740,7 @@ class ReporteController extends Controller
                     'nombre'             => $p->nombre,
                     'marca'              => optional($p->marca)->nombre ?? '—',
                     'cantidad_anterior'  => $cantidadAnterior,
+                    'precio_venta'       => (float) ($p->precio_venta ?? 0),
                     'ventas'             => $ventasMes,
                     'venta'              => $ventasMes,
                     'total_tienda'       => $totalTienda,

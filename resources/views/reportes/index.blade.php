@@ -278,9 +278,9 @@
                     <label class="form-label small text-muted fw-bold">Método de Pago</label>
                     <select name="metodo_pago" class="form-select bg-light">
                         <option value="">Todos los métodos</option>
-                        <option value="Efectivo" {{ request('metodo_pago') == 'Efectivo' ? 'selected' : '' }}>💵 Efectivo</option>
-                        <option value="QR"       {{ request('metodo_pago') == 'QR'       ? 'selected' : '' }}>📱 QR / Transferencia</option>
-                        <option value="Por Pagar" {{ request('metodo_pago') == 'Por Pagar' ? 'selected' : '' }}>⏳ Por Pagar (Crédito)</option>
+                        <option value="Efectivo" {{ request('metodo_pago') == 'Efectivo' ? 'selected' : '' }}>Efectivo</option>
+                        <option value="QR"       {{ request('metodo_pago') == 'QR'       ? 'selected' : '' }}>QR / Transferencia</option>
+                        <option value="Por Pagar" {{ request('metodo_pago') == 'Por Pagar' ? 'selected' : '' }}>Por Pagar (Crédito)</option>
                     </select>
                 </div>
 

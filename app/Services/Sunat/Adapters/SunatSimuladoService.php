@@ -29,7 +29,7 @@ class SunatSimuladoService implements SunatServiceInterface
         $rucEmisor = $config->ruc;
         $tipoDoc = $venta->tipo_documento ?: '03';
         $serie = $venta->serie ?: ($tipoDoc === '01' ? 'F001' : 'B001');
-        $correlativo = str_pad($venta->correlativo ?: $venta->id, 8, '0', STR_PAD_LEFT);
+        $correlativo = (string) ($venta->correlativo ?: $venta->id);
         $numeroCompleto = "{$serie}-{$correlativo}";
 
         $fechaEmision = Carbon::parse($venta->fecha ?: now())->format('Y-m-d');

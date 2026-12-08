@@ -5,12 +5,26 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Movimiento;
 use App\Models\Producto;
+use App\Models\Proveedor;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use App\Exports\InventarioHistoricoExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class InventarioController extends Controller
 {
+    public function exportarExcel()
+    {
+        $movimientos = Movimiento::with(['producto.marca', 'usuario', 'proveedorRecord'])
+            ->orderBy('fecha')->orderBy('id')->get();
+
+        return Excel::download(
+            new InventarioHistoricoExport($movimientos),
+            'Historico_Inventario_' . now()->format('Ymd_His') . '.xlsx'
+        );
+    }
+
     public function index(Request $request)
     {
         $query = Movimiento::with(['producto', 'usuario']);
@@ -124,6 +138,10 @@ class InventarioController extends Controller
             ->distinct()
             ->pluck('proveedor')
             ->toArray();
+        $proveedoresSugeridos = array_values(array_unique(array_merge(
+            Proveedor::where('activo', true)->orderBy('nombre')->pluck('nombre')->toArray(),
+            $proveedoresSugeridos
+        )));
 
         $cotizacionesProveedores = collect();
         if (\Illuminate\Support\Facades\Schema::hasTable('cotizaciones')) {
@@ -194,6 +212,9 @@ class InventarioController extends Controller
         $cantidadGeneral = intval($request->input('cantidad_general', 0));
         $modoGeneral = $request->input('modo_ingreso', 'piezas');
         $proveedor = trim($request->input('proveedor', '')) ?: null;
+        $proveedorId = $proveedor
+            ? Proveedor::whereRaw('LOWER(TRIM(nombre)) = ?', [mb_strtolower($proveedor)])->value('id')
+            : null;
         $idCotizacion = $request->filled('id_cotizacion') ? intval($request->id_cotizacion) : null;
 
         DB::beginTransaction();
@@ -265,6 +286,7 @@ class InventarioController extends Controller
                 $movimiento->costo_unitario = $costoUnit;
                 $movimiento->costo_total    = $costoTotal;
                 $movimiento->proveedor      = $proveedor;
+                $movimiento->id_proveedor   = $proveedorId;
                 $movimiento->id_cotizacion  = $idCotizacion;
                 $movimiento->stock_anterior = $stockAnterior;
                 $movimiento->stock_nuevo    = $stockNuevo;
@@ -379,7 +401,11 @@ class InventarioController extends Controller
                 $movimiento->cantidad       = $cantidadFisica;
                 $movimiento->costo_unitario = $costoUnit;
                 $movimiento->costo_total    = $costoTotal;
-                $movimiento->proveedor      = trim($request->input('proveedor_lote', '')) ?: null;
+                $proveedorLote = trim($request->input('proveedor_lote', '')) ?: null;
+                $movimiento->proveedor      = $proveedorLote;
+                $movimiento->id_proveedor   = $proveedorLote
+                    ? Proveedor::whereRaw('LOWER(TRIM(nombre)) = ?', [mb_strtolower($proveedorLote)])->value('id')
+                    : null;
                 $movimiento->id_cotizacion  = $request->filled('id_cotizacion_lote') ? intval($request->id_cotizacion_lote) : null;
                 $movimiento->stock_anterior = $stockAnterior;
                 $movimiento->stock_nuevo    = $stockNuevo;

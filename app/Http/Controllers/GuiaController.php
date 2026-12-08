@@ -91,7 +91,7 @@ class GuiaController extends Controller
                 'pasos'     => [
                     ['titulo' => 'Buscar y agregar productos del catálogo izquierdo', 'detalle' => 'Busca por nombre, código, marca o categoría. Si el producto tiene segunda unidad (ej. Caja o Paquete), selecciona la unidad en el selector del producto antes de pulsar Agregar.'],
                     ['titulo' => 'Ajustar cantidades, unidad y tarifa en el carrito', 'detalle' => 'Usa los botones - / +, escribe la cantidad directa, o haz clic en el badge de unidad o de tarifa (P. Venta / P. Cliente) dentro del ítem. El carrito se guarda automáticamente en el navegador.'],
-                    ['titulo' => 'Elegir Tipo de Comprobante y Talonario', 'detalle' => 'Selecciona Nota de Venta (T001), Boleta (B001) o Factura (F001, si está habilitada). Deja Nº de Talonario vacío para correlativo automático o escribe un número manual solo para talonario físico en Notas de Venta.'],
+                    ['titulo' => 'Elegir el comprobante', 'detalle' => 'Selecciona Nota de Venta para ventas internas, Boleta o Factura si corresponde. Las notas creadas por el sistema reciben un número automático como T001-1. El campo «Nº de Nota de Venta Física» solo se llena si ya entregaste una nota de un talonario impreso; en ese caso escribe el número que aparece en el papel.'],
                     ['titulo' => 'Seleccionar Lista de Precios y Cliente', 'detalle' => 'Elige Cliente Ocasional o Regular, usa el botón "Varios", el buscador predictivo o el botón "Ferreterías". Si es Cliente Regular registrado, se autocompletan sus datos y precios mayoristas.'],
                     ['titulo' => 'Elegir Método de Pago y Cobrar', 'detalle' => 'Selecciona Efectivo, QR Simple (muestra código QR) o Por Pagar (permite registrar adelanto opcional). Pulsa Cobrar y descarga o imprime el ticket.'],
                 ],
@@ -104,7 +104,7 @@ class GuiaController extends Controller
                 ],
                 'si_hacer' => [
                     'Abre primero tu turno en Caja y Finanzas -> Gaveta de Efectivo con el efectivo inicial real antes de iniciar ventas.',
-                    'Deja el campo "Nº de Talonario" completamente en blanco cada vez que emitas Boleta Electrónica (B001) o Factura (F001).',
+                    'Deja «Nº de Nota de Venta Física» vacío para una nota generada por el sistema. No uses ese campo para boletas o facturas: sus números los genera el sistema.',
                     'Cuando emitas Boleta mayor a S/ 700, ingresa el nombre real del cliente (no "Cliente Varios") y su DNI/CE de al menos 7 dígitos.',
                     'Verifica el stock disponible en unidad base antes de cambiar una fila del carrito a Caja/Paquete.',
                 ],
@@ -123,8 +123,8 @@ class GuiaController extends Controller
             [
                 'id'        => 'productos',
                 'categoria' => 'Operación Diaria',
-                'titulo'    => '3. Catálogo de Productos y Flujo de Compras',
-                'subtitulo' => 'Alta y edición de artículos, códigos SKU, unidad dual, precios y auditoría de compras.',
+                'titulo'    => '3. Catálogo de Productos',
+                'subtitulo' => 'Alta y edición de artículos, códigos SKU, unidad dual y precios.',
                 'ruta'      => '/productos',
                 'permiso'   => 'productos',
                 'tiene_acceso' => $acceso('productos'),
@@ -132,8 +132,8 @@ class GuiaController extends Controller
                 'pasos'     => [
                     ['titulo' => 'Registrar un nuevo producto', 'detalle' => 'Pulsa "+ Nuevo Producto", escribe el nombre (se sugiere o genera código automático), define Precio Venta, Precio Cliente Regular (opcional), Costo Unitario, Categoría, Marca, Unidad Base y Stock Mínimo.'],
                     ['titulo' => 'Configurar Segunda Unidad (Empaque)', 'detalle' => 'Activa el switch de Segunda Unidad si también vendes por Caja/Paquete/Tira: elige la unidad secundaria, cuántas unidades base contiene (Factor de Conversión) y sus precios secundarios obligatorios.'],
-                    ['titulo' => 'Analizar inversión en Flujo de Compras', 'detalle' => 'Pulsa "Flujo de Compras" para ver Total Invertido, Unidades Ingresadas, Mayor Proveedor, chips de Top Proveedores y el detalle de ingresos filtrables por período o texto.'],
-                    ['titulo' => 'Exportar reportes a Excel', 'detalle' => 'En el selector superior elige "Exportar Catalogo de Productos" (respeta filtros visibles) o "Exportar Flujo de Compras" y pulsa Exportar.'],
+                    ['titulo' => 'Consultar compras y proveedores', 'detalle' => 'Entra a "Compras y Proveedores" desde el menú lateral para revisar el Flujo de Compras o consultar las fichas de contacto.'],
+                    ['titulo' => 'Exportar el catálogo a Excel', 'detalle' => 'En el selector superior elige "Exportar Catalogo de Productos"; la exportación respeta los filtros visibles. El Flujo de Compras tiene su propia opción de exportación.'],
                 ],
                 'esquinas' => [
                     ['elemento' => '4 Tarjetas KPI superiores', 'funcion' => 'Total Catálogo, Stock en Tienda (unidades físicas), Stock Crítico y Valor en Tienda (a precio venta).'],
@@ -149,7 +149,6 @@ class GuiaController extends Controller
                 'no_hacer' => [
                     'NO dejes el Precio Secundario en 0 cuando habilites venta dual: el sistema rechazará guardar precios secundarios vacíos o en cero.',
                     'NO intentes eliminar productos que tengan stock mayor a 0, ventas o ingresos registrados en Kardex.',
-                    'NO uses "Exportar Flujo de Compras" esperando que tome los filtros internos del modal: el exportador de cabecera exporta el mes vigente completo.',
                 ],
                 'problemas' => [
                     ['problema' => 'El sistema no me deja eliminar un producto', 'causa' => 'Por integridad contable, no se borran artículos con stock > 0, con ventas históricas ni con movimientos de compras/Kardex.', 'solucion' => 'Si ya no lo vendes, lleva su stock a 0 desde Inventario -> Salida para que deje de salir en el POS.'],
@@ -192,16 +191,51 @@ class GuiaController extends Controller
                 ],
             ],
             [
+                'id'        => 'compras',
+                'categoria' => 'Inventario y Compras',
+                'titulo'    => '5. Compras y Proveedores',
+                'subtitulo' => 'Directorio de proveedores e historial de mercadería que ingresa al inventario.',
+                'ruta'      => '/compras',
+                'permiso'   => 'compras',
+                'tiene_acceso' => $acceso('compras'),
+                'icono'     => 'bi-truck',
+                'pasos'     => [
+                    ['titulo' => 'Registrar un proveedor', 'detalle' => 'Entra a Compras y Proveedores, pulsa «Nuevo proveedor» y guarda el nombre. Teléfono, correo, dirección e identificador fiscal son opcionales. Si no conoces algún dato, déjalo vacío.'],
+                    ['titulo' => 'Actualizar o archivar un proveedor', 'detalle' => 'Usa el lápiz para editar desde el listado; al guardar volverás al listado. El ojo abre su ficha e historial. Archivar lo oculta de los activos, pero conserva su historial y puedes activarlo otra vez.'],
+                    ['titulo' => 'Registrar una compra que ingresa al inventario', 'detalle' => 'Ve a Inventario, elige «Nuevo Ajuste» y selecciona Entrada. Escribe o registra el proveedor, vincula una cotización si aplica, agrega cantidades en unidades base y registra el costo real. Guarda para actualizar el stock y el flujo de compras.'],
+                    ['titulo' => 'Consultar el Flujo de Compras', 'detalle' => 'En Compras y Proveedores abre «Flujo de Compras». Filtra por período, proveedor o texto para revisar cantidades, costos e inversión. Puedes exportar el resultado a Excel.'],
+                ],
+                'esquinas' => [
+                    ['elemento' => 'Listado de proveedores', 'funcion' => 'Busca por nombre, contacto, teléfono, correo o identificador fiscal; el filtro de estado permite ver activos, archivados o todos.'],
+                    ['elemento' => 'Ficha del proveedor', 'funcion' => 'Muestra sus datos y las entradas de inventario relacionadas. Las entradas antiguas asociadas por nombre también pueden aparecer.'],
+                    ['elemento' => 'Flujo de Compras', 'funcion' => 'Resume entradas, unidades y costos. Una entrada sin costo correcto afecta los totales y reportes.'],
+                ],
+                'si_hacer' => [
+                    'Registra cada entrada de mercadería desde Inventario para que el stock y el historial de compras queden vinculados.',
+                    'Usa el costo por unidad base y revisa las cantidades antes de guardar.',
+                    'Si el proveedor no está en el directorio, puedes escribir su nombre en el ajuste y registrarlo luego en Compras y Proveedores.',
+                ],
+                'no_hacer' => [
+                    'No registres una factura o pago como entrada si la mercadería todavía no ingresó; el ajuste modifica el inventario.',
+                    'No borres ni recrees un proveedor para corregir sus datos: edita su ficha para conservar las relaciones históricas.',
+                ],
+                'problemas' => [
+                    ['problema' => 'No aparece una compra en la ficha del proveedor', 'causa' => 'La entrada pudo guardarse solo con texto antiguo, sin vincularse al registro del proveedor, o se registró con otro nombre.', 'solucion' => 'Comprueba el nombre y el período en Flujo de Compras. En adelante elige el proveedor del directorio al registrar la entrada.'],
+                    ['problema' => 'No puedo guardar el proveedor porque el nombre ya existe', 'causa' => 'Hay otro registro con el mismo nombre, aunque tenga mayúsculas o espacios distintos.', 'solucion' => 'Busca el nombre en el listado, edita el registro existente y evita crear duplicados.'],
+                    ['problema' => 'No puedo abrir Compras y Proveedores', 'causa' => 'Tu usuario no tiene el permiso «Compras».', 'solucion' => 'Solicita al administrador que habilite Compras en Usuarios y Permisos.'],
+                ],
+            ],
+            [
                 'id'        => 'ventas',
                 'categoria' => 'Comercial y Facturación',
-                'titulo'    => '5. Historial de Ventas, Corrección y Anulación',
+                'titulo'    => '6. Historial de Ventas, Corrección y Anulación',
                 'subtitulo' => 'Consulta de comprobantes, cobros de saldos, corrección diferencial sin anular y anulación total.',
                 'ruta'      => '/ventas',
                 'permiso'   => 'ventas',
                 'tiene_acceso' => $acceso('ventas'),
                 'icono'     => 'bi-receipt',
                 'pasos'     => [
-                    ['titulo' => 'Filtrar u ordenar notas y comprobantes', 'detalle' => 'En la pestaña "Notas de Venta", busca por cliente, número, producto o documento, filtra por fecha, cajero o estado (Completadas, Talonarios, Sistema, Anuladas) y ordena haciendo clic en los encabezados.'],
+                    ['titulo' => 'Buscar y filtrar ventas', 'detalle' => 'Busca por cliente, número, producto o documento. «Solo Sistema» muestra notas internas generadas por el sistema; «Nota de Venta Física» muestra notas de talonario en papel. Usa los filtros separados de Facturas y Boletas para comprobantes electrónicos.'],
                     ['titulo' => 'Consultar detalle, imprimir o descargar PDF', 'detalle' => 'Haz clic en el Nº de comprobante o el ícono ojo para abrir la vista detallada (/ventas/{id}); o usa el botón rojo PDF para imprimir/descargar al instante.'],
                     ['titulo' => 'Cobrar una nota pendiente', 'detalle' => 'Si una nota aún tiene saldo pendiente y NO fue consolidada, pulsa "Cobrar", elige Efectivo o QR e ingresa el monto.'],
                     ['titulo' => 'Corregir errores puntuales o devoluciones parciales', 'detalle' => 'Sobre una nota activa (con permiso anular_ventas), pulsa "Corregir". El sistema compara ítem por ítem: solo los productos modificados mueven inventario en Kardex, mantiene la fecha original de la venta y te deja elegir si la diferencia de dinero entró/salió hoy en Gaveta o fue solo error de digitación.'],
@@ -231,7 +265,7 @@ class GuiaController extends Controller
             [
                 'id'        => 'sunat',
                 'categoria' => 'Comercial y Facturación',
-                'titulo'    => '6. Facturación Electrónica (SUNAT) y Consolidación',
+                'titulo'    => '7. Facturación Electrónica (SUNAT) y Consolidación',
                 'subtitulo' => 'Comprobantes UBL 2.1, modos Simulado/Beta/Producción y agrupación de Notas de Venta.',
                 'ruta'      => '/ventas/consolidar',
                 'permiso'   => 'ventas',
@@ -267,7 +301,7 @@ class GuiaController extends Controller
             [
                 'id'        => 'clientes',
                 'categoria' => 'Comercial y Facturación',
-                'titulo'    => '7. Clientes Frecuentes, Créditos y Auditorías',
+                'titulo'    => '8. Clientes Frecuentes, Créditos y Auditorías',
                 'subtitulo' => 'Cartera regular, cobro de deudas, historial individual, Auditoría Cobros y Auditoría Créditos.',
                 'ruta'      => '/clientes',
                 'permiso'   => 'clientes',
@@ -302,7 +336,7 @@ class GuiaController extends Controller
             [
                 'id'        => 'cotizaciones',
                 'categoria' => 'Comercial y Facturación',
-                'titulo'    => '8. Cotizaciones, Proformas e Historial TC',
+                'titulo'    => '9. Cotizaciones, Proformas e Historial TC',
                 'subtitulo' => 'Proformas en Bs. o S/, ítems externos, comparativa de tipo de cambio, PDF y envío por WhatsApp.',
                 'ruta'      => '/cotizaciones',
                 'permiso'   => 'cotizaciones',
@@ -337,7 +371,7 @@ class GuiaController extends Controller
             [
                 'id'        => 'gaveta',
                 'categoria' => 'Caja y Finanzas',
-                'titulo'    => '9. Gaveta de Efectivo (Turnos y Cierres)',
+                'titulo'    => '10. Gaveta de Efectivo (Turnos y Cierres)',
                 'subtitulo' => 'Apertura de caja, seguimiento de efectivo y QR en vivo, egresos/retiros y arqueo de cierre.',
                 'ruta'      => '/arqueos/sesion',
                 'permiso'   => 'arqueos',
@@ -371,7 +405,7 @@ class GuiaController extends Controller
             [
                 'id'        => 'gastos',
                 'categoria' => 'Caja y Finanzas',
-                'titulo'    => '10. Gastos Operativos y Gastos Fijos del Mes',
+                'titulo'    => '11. Gastos Operativos y Gastos Fijos del Mes',
                 'subtitulo' => 'Registro centralizado de egresos, control de servicios recurrentes (alquiler/luz/internet) y exportación.',
                 'ruta'      => '/finanzas/gastos',
                 'permiso'   => 'arqueos',
@@ -381,7 +415,8 @@ class GuiaController extends Controller
                     ['titulo' => 'Registrar un gasto operativo puntual', 'detalle' => 'En pestaña "Historial de Gastos", pulsa "Nuevo Gasto", define Fecha, Categoría, Descripción, Monto y Origen de los Fondos (Gaveta, Caja Chica, Banco/QR o Aporte Gerencia).'],
                     ['titulo' => 'Configurar una plantilla de Gasto Fijo mensual', 'detalle' => 'Pulsa "+ Plantilla Fija" para registrar servicios recurrentes (Alquiler, Luz, Agua, Internet) con monto estimado, día de vencimiento y origen habitual.'],
                     ['titulo' => 'Controlar y pagar Gastos Fijos del Mes', 'detalle' => 'En pestaña "Gastos Fijos del Mes", selecciona el Mes a Revisar, pulsa "Marcar Pagado" sobre los servicios pendientes o vencidos, ajusta Fecha Real y Monto Pagado y confirma.'],
-                    ['titulo' => 'Exportar o anular un gasto', 'detalle' => 'Usa "Exportar Excel" (.csv) para descargar el listado filtrado, o el ícono de basurero si necesitas revertir un gasto (siempre que el turno y el Cierre de Mes sigan abiertos).'],
+                    ['titulo' => 'Anular un gasto', 'detalle' => 'Usa el ícono de basurero para revertir un gasto si el turno y el mes siguen abiertos.'],
+                    ['titulo' => 'Descargar el reporte de gastos', 'detalle' => 'Entra a Reportes → Caja y Finanzas, elige el período y pulsa «Exportar a Excel».'],
                 ],
                 'esquinas' => [
                     ['elemento' => 'Badge rojo en pestaña Gastos Fijos', 'funcion' => 'Indica cuántos servicios del mes seleccionado aún faltan por pagar o están vencidos.'],
@@ -405,7 +440,7 @@ class GuiaController extends Controller
             [
                 'id'        => 'caja-chica',
                 'categoria' => 'Caja y Finanzas',
-                'titulo'    => '11. Caja Chica (Fondo Fijo de Oficina)',
+                'titulo'    => '12. Caja Chica (Fondo Fijo de Oficina)',
                 'subtitulo' => 'Control Kardex acumulativo de fondo fijo, reposiciones, gastos menores y ajustes por conteo.',
                 'ruta'      => '/finanzas/caja-chica',
                 'permiso'   => 'arqueos',
@@ -415,6 +450,7 @@ class GuiaController extends Controller
                     ['titulo' => 'Inyectar saldo o reponer fondo', 'detalle' => 'Pulsa "+ Reponer Fondo", ingresa el monto y elige el origen: "Retirar de Gaveta de Ventas" (descuenta efectivo de Gaveta con turno abierto) o "Aporte Externo / Depósito Gerencia".'],
                     ['titulo' => 'Pagar un gasto menor con Caja Chica', 'detalle' => 'Pulsa "Gasto Rápido", verifica el saldo disponible, selecciona Categoría, Descripción y Monto. Crea automáticamente el Gasto Operativo y descuenta del saldo de Caja Chica.'],
                     ['titulo' => 'Aplicar un ajuste de auditoría (solo conteo físico)', 'detalle' => 'Si al contar billetes hay sobrante o faltante físico inexplicable, pulsa "Ajuste", elige Ingreso (+) o Egreso (-) e ingresa justificación obligatoria de mínimo 5 caracteres.'],
+                    ['titulo' => 'Descargar el reporte de Caja Chica', 'detalle' => 'Entra a Reportes → Caja y Finanzas, elige el período y pulsa «Exportar a Excel».'],
                 ],
                 'esquinas' => [
                     ['elemento' => 'KPI Saldo Disponible', 'funcion' => 'Alerta en rojo "Fondo Bajo" cuando el saldo es menor o igual a 50.00.'],
@@ -437,7 +473,7 @@ class GuiaController extends Controller
             [
                 'id'        => 'reportes',
                 'categoria' => 'Caja y Finanzas',
-                'titulo'    => '12. Reportes y Cierre de Mes Oficial',
+                'titulo'    => '13. Reportes y Cierre de Mes Oficial',
                 'subtitulo' => 'Analítica avanzada de ventas, rotación de productos, flujo financiero y cierre contable mensual.',
                 'ruta'      => '/reportes',
                 'permiso'   => 'reportes',
@@ -470,7 +506,7 @@ class GuiaController extends Controller
             [
                 'id'        => 'rrhh',
                 'categoria' => 'Control y Administración',
-                'titulo'    => '13. Recursos Humanos y Planillas (RRHH)',
+                'titulo'    => '14. Recursos Humanos y Planillas (RRHH)',
                 'subtitulo' => 'Directorio de personal, registro de adelantos/bonos/descuentos, liquidación salarial y boletas.',
                 'ruta'      => '/rrhh/empleados',
                 'permiso'   => 'rrhh',
@@ -506,7 +542,7 @@ class GuiaController extends Controller
             [
                 'id'        => 'admin',
                 'categoria' => 'Control y Administración',
-                'titulo'    => '14. Usuarios, Permisos, Seguridad y Configuración',
+                'titulo'    => '15. Usuarios, Permisos, Seguridad y Configuración',
                 'subtitulo' => 'Control de acceso por usuario, tiempo de sesión, catálogos base, QR, moneda y parámetros SUNAT.',
                 'ruta'      => '/usuarios',
                 'permiso'   => 'usuarios',
@@ -516,7 +552,8 @@ class GuiaController extends Controller
                     ['titulo' => 'Administrar Usuarios y Permisos (/usuarios)', 'detalle' => 'Crea cuentas con rol Administrador (acceso total) o Personalizado marcando solo los 12 módulos permitidos (POS, Productos, Ventas, Anular Ventas, Caja y Finanzas, Reportes, Inventario, Clientes, Cotizaciones, RRHH, Usuarios, Configuración).'],
                     ['titulo' => 'Configurar Catálogos Base (/configuracion)', 'detalle' => 'Gestiona Categorías (incluye "Asignación Masiva" para clasificar productos sin categoría), Marcas y Unidades de Medida en sus respectivas pestañas.'],
                     ['titulo' => 'Subir Logo, QR y Datos Comerciales', 'detalle' => 'En pestañas Pagos QR y Empresa actualiza la imagen QR visible al cobrar, activa/desactiva el modal automático QR y sube el logotipo oficial que se aplica a menú, login y PDFs.'],
-                    ['titulo' => 'Ajustar Facturación SUNAT y Series', 'detalle' => 'En pestaña Facturación configura RUC, Razón Social, Régimen, Entorno SUNAT, switches "Dos Mundos" (Notas / Boletas / Facturas / IGV) y administra Series y Correlativos laterales.'],
+                    ['titulo' => 'Ajustar Facturación y series', 'detalle' => 'En «Facturación y SUNAT» configura los datos fiscales, el entorno y las series. La letra identifica el tipo (F factura, B boleta, T nota interna); los tres números identifican la serie, y el número después del guion es el correlativo. Cambiar F001 por F002 inicia otra serie para comprobantes nuevos; no lo hagas para acortar el correlativo.'],
+                    ['titulo' => 'Exportar una copia de la base de datos', 'detalle' => 'En «Datos de Empresa», debajo de «Actualizar Logo Oficial», pulsa «Exportar base de datos (.sql)». Se descarga una copia de la base a la que está conectada esta instalación: local en desarrollo o producción en el servidor de producción. Guarda el archivo en una ubicación protegida y confirma que la descarga terminó.'],
                 ],
                 'esquinas' => [
                     ['elemento' => 'Cierre de Sesión por Inactividad (15 minutos)', 'funcion' => 'El servidor cierra la sesión tras 900 segundos sin peticiones HTTP; el aviso flotante permite pulsar "Seguir conectado".'],
@@ -531,11 +568,13 @@ class GuiaController extends Controller
                 'no_hacer' => [
                     'NO cambies el switch País/Moneda (Bs. ↔ S/) después de tener ventas, gastos y planillas registradas: cambia la etiqueta visual pero no convierte importes históricos.',
                     'NO reduzcas manualmente el correlativo de una serie oficial por debajo del último comprobante ya emitido.',
+                    'No envíes ni publiques el respaldo SQL: puede contener datos de clientes, ventas y usuarios. No restaures un respaldo sobre producción sin autorización y una copia previa.',
                     'NO elimines una Unidad de Medida (como Caja o Paquete) que siga asignada como unidad base o secundaria de algún producto.',
                 ],
                 'problemas' => [
                     ['problema' => 'El sistema no permite borrar un Usuario antiguo con historial', 'causa' => 'Por auditoría, los usuarios con ventas, arqueos o movimientos registrados no pueden eliminarse.', 'solucion' => 'Edita su cuenta, quítale todos los permisos y cámbiale la contraseña para inhabilitar su acceso de forma segura.'],
                     ['problema' => 'El sistema avisa que no puedes bajar el correlativo de una serie', 'causa' => 'Ya existen comprobantes emitidos con numeración superior en el historial.', 'solucion' => 'Mantén el correlativo actual igual o superior al último comprobante emitido para evitar duplicados fiscales.'],
+                    ['problema' => 'La descarga SQL no comienza o falla', 'causa' => 'La conexión de base de datos no está disponible, la sesión venció o el navegador bloqueó la descarga.', 'solucion' => 'Vuelve a iniciar sesión, comprueba que el sistema carga normalmente e inténtalo otra vez. Si continúa, informa al administrador; no copies credenciales de base de datos en el navegador.'],
                 ],
             ],
         ];
@@ -562,8 +601,8 @@ class GuiaController extends Controller
                     '1. Entra a Caja y Finanzas -> Gaveta de Efectivo y abre el turno declarando el sencillo real inicial.',
                     $peruActivo ? '2. Sincroniza el Tipo de Cambio en el Dashboard si realizarás cotizaciones o ventas con equivalencia en Soles.' : null,
                     $peruActivo
-                        ? '3. Opera en Punto de Venta (POS): deja Nº Talonario vacío para Boletas/Facturas y verifica si es Ocasional o Cliente Regular.'
-                        : '2. Opera en Punto de Venta (POS): verifica si es Cliente Ocasional o Cliente Regular y deja Nº Talonario vacío salvo boletas manuales físicas.',
+                        ? '3. Opera en Punto de Venta (POS): para una nota interna automática deja vacío Nº de Nota de Venta Física. Llénalo solo si emitiste una nota de talonario impreso. Facturas y boletas reciben correlativo automático.'
+                        : '2. Opera en Punto de Venta (POS): verifica si es Cliente Ocasional o Regular. Deja vacío Nº de Nota de Venta Física salvo que la venta se haya emitido en papel.',
                     ($peruActivo ? '4.' : '3.') . ' Al cerrar el día, cuenta el dinero físico en Gaveta, registra el monto real en "Cerrar Caja" y compara Exacto/Sobrante/Faltante.',
                 ])),
             ],

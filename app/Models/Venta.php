@@ -138,12 +138,17 @@ class Venta extends Model
     public function getNumeroIdentificadorAttribute(): string
     {
         if (!empty($this->numero_completo)) {
-            return $this->numero_completo;
+            return $this->numeroSinCerosIniciales($this->numero_completo);
         }
         if (!empty($this->numero_nota)) {
-            return $this->numero_nota;
+            return $this->numeroSinCerosIniciales($this->numero_nota);
         }
         return 'SYS-' . str_pad($this->id, 6, '0', STR_PAD_LEFT);
+    }
+
+    private function numeroSinCerosIniciales(string $numero): string
+    {
+        return preg_replace_callback('/^([A-Z0-9]{4,10})-0*(\d+)$/i', fn ($partes) => $partes[1] . '-' . (int) $partes[2], $numero);
     }
 
     /**

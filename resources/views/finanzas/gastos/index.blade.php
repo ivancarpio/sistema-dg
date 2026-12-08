@@ -21,10 +21,6 @@
         </div>
 
         <div class="d-flex flex-wrap gap-2 w-100 w-md-auto justify-content-start justify-content-md-end">
-            <a href="{{ route('finanzas.gastos.excel', request()->query()) }}" class="btn btn-outline-success d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 shadow-sm fw-semibold">
-                <i class="bi bi-file-earmark-excel"></i>
-                <span>Exportar Excel</span>
-            </a>
             <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 shadow-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#modalNuevoGasto">
                 <i class="bi bi-plus-circle-fill"></i>
                 <span>Nuevo Gasto</span>

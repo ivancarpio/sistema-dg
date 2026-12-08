@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\PrecioController;
 use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\VentaController;
@@ -23,6 +24,8 @@ use App\Http\Controllers\PlanillaController;
 use App\Http\Controllers\ComprobanteController;
 use App\Http\Controllers\FacturacionConsolidadaController;
 use App\Http\Controllers\GuiaController;
+use App\Http\Controllers\ComprasController;
+use App\Http\Controllers\ProveedorController;
 
 // ============================================================
 // 1. RUTAS PÚBLICAS DE AUTENTICACIÓN (LOGIN)
@@ -35,7 +38,7 @@ Route::middleware(['guest'])->group(function () {
 // ============================================================
 // 2. RUTAS PROTEGIDAS DEL SISTEMA (REQUIEREN INICIO DE SESIÓN)
 // ============================================================
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'usuario_activo'])->group(function () {
     
     // Cierre de Sesión y Keep-Alive
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -53,7 +56,7 @@ Route::middleware(['auth'])->group(function () {
 
     // Rutas para Cotización y Tipo de Cambio en Vivo (Ragnar Capital BOB / PEN)
     Route::get('/tipo-cambio/actual', [TipoCambioController::class, 'actual'])->name('tipo-cambio.actual');
-    Route::post('/tipo-cambio/actualizar', [TipoCambioController::class, 'actualizarAjax'])->name('tipo-cambio.actualizar');
+    Route::post('/tipo-cambio/actualizar', [TipoCambioController::class, 'actualizarAjax'])->middleware('permiso:tipo_cambio')->name('tipo-cambio.actualizar');
     Route::post('/tipo-cambio/convertir', [TipoCambioController::class, 'convertirAjax'])->name('tipo-cambio.convertir');
 
     // ============================================================
@@ -71,8 +74,12 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['permiso:productos'])->group(function () {
         Route::get('/productos', [ProductoController::class, 'index'])->name('productos.index');
         Route::get('/productos/exportar/excel', [ProductoController::class, 'exportarExcel'])->name('productos.exportar.excel');
-        Route::get('/productos/flujo-compras', [ProductoController::class, 'flujoCompras'])->name('productos.flujoCompras');
-        Route::get('/productos/flujo-compras/excel', [ProductoController::class, 'exportarFlujoComprasExcel'])->name('productos.flujoCompras.excel');
+        Route::get('/productos/precios', [PrecioController::class, 'index'])->name('productos.precios');
+        Route::get('/productos/precios/historial', [PrecioController::class, 'historial'])->name('productos.precios.historial');
+        Route::get('/productos/precios/plantilla', [PrecioController::class, 'plantilla'])->name('productos.precios.plantilla');
+        Route::post('/productos/precios/vista-previa/{metodo}', [PrecioController::class, 'previsualizar'])
+            ->whereIn('metodo', ['porcentaje', 'excel', 'lista', 'pos'])->name('productos.precios.previsualizar');
+        Route::post('/productos/precios/aplicar', [PrecioController::class, 'aplicar'])->name('productos.precios.aplicar');
         Route::get('/productos/rentabilidad', [ProductoController::class, 'rentabilidadAjax'])->name('productos.rentabilidad');
         Route::get('/productos/rentabilidad/excel', [ProductoController::class, 'exportarRentabilidadExcel'])->name('productos.rentabilidad.excel');
         Route::get('/productos/rentabilidad/clientes', [ProductoController::class, 'clientesRentabilidadAjax'])->name('productos.rentabilidad.clientes');
@@ -83,10 +90,25 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/categorias', [ProductoController::class, 'storeCategoria']);
     });
 
+    // MÓDULO: COMPRAS Y PROVEEDORES
+    Route::middleware(['permiso:compras'])->group(function () {
+        Route::get('/compras', [ComprasController::class, 'index'])->name('compras.index');
+        Route::get('/compras/flujo', [ComprasController::class, 'flujo'])->name('compras.flujo');
+        Route::get('/compras/flujo/excel', [ComprasController::class, 'exportarFlujoExcel'])->name('compras.flujo.excel');
+        Route::get('/compras/proveedores/{id}', [ProveedorController::class, 'show'])->name('compras.proveedores.show');
+        Route::post('/compras/proveedores', [ProveedorController::class, 'store'])->name('compras.proveedores.store');
+        Route::put('/compras/proveedores/{id}', [ProveedorController::class, 'update'])->name('compras.proveedores.update');
+        Route::post('/compras/proveedores/{id}/estado', [ProveedorController::class, 'toggleEstado'])->name('compras.proveedores.estado');
+    });
+
+    // Alta rápida desde Inventario (usa el permiso ya existente del módulo).
+    Route::middleware(['permiso:inventario'])->post('/inventario/proveedores/rapido', [ProveedorController::class, 'storeRapido'])->name('inventario.proveedores.rapido');
+
     // ============================================================
     // MÓDULO 3: GESTIÓN DE INVENTARIO Y STOCK
     // ============================================================
     Route::middleware(['permiso:inventario'])->group(function () {
+        Route::get('/inventario/exportar/excel', [InventarioController::class, 'exportarExcel'])->name('inventario.exportar.excel');
         Route::get('/inventario', [InventarioController::class, 'index']);
         Route::post('/inventario', [InventarioController::class, 'store']);
     });
@@ -116,6 +138,7 @@ Route::middleware(['auth'])->group(function () {
 
     // Sub-permiso de Anulación y Corrección de Ventas (requiere permiso de ventas y anular_ventas)
     Route::post('/ventas/{id}/anular', [VentaController::class, 'anular'])->middleware(['permiso:ventas', 'permiso:anular_ventas'])->name('ventas.anular');
+    Route::get('/ventas/{id}/corregir/productos', [VentaController::class, 'buscarProductosCorreccion'])->middleware(['permiso:ventas', 'permiso:anular_ventas'])->name('ventas.corregir.productos');
     Route::get('/ventas/{id}/corregir', [VentaController::class, 'corregir'])->middleware(['permiso:ventas', 'permiso:anular_ventas'])->name('ventas.corregir');
     Route::post('/ventas/{id}/corregir', [VentaController::class, 'guardarCorreccion'])->middleware(['permiso:ventas', 'permiso:anular_ventas'])->name('ventas.corregir.guardar');
 
@@ -138,6 +161,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['permiso:cotizaciones'])->group(function () {
         Route::get('/cotizaciones', [CotizacionController::class, 'index'])->name('cotizaciones.index');
         Route::get('/cotizaciones/crear', [CotizacionController::class, 'create'])->name('cotizaciones.create');
+        Route::get('/cotizaciones/productos/buscar', [CotizacionController::class, 'buscarProductos'])->name('cotizaciones.productos.buscar');
         Route::post('/cotizaciones', [CotizacionController::class, 'store'])->name('cotizaciones.store');
         Route::get('/cotizaciones/{id}/pdf', [CotizacionController::class, 'pdf'])->name('cotizaciones.pdf');
         Route::get('/cotizaciones/{id}/imprimir', [CotizacionController::class, 'imprimir'])->name('cotizaciones.imprimir');
@@ -165,6 +189,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/arqueos/{id}', [ArqueoController::class, 'show']);
         Route::get('/arqueos/{id}/excel', [ArqueoController::class, 'exportarExcel']);
 
+    });
+
+    // MODULO 6B: GASTOS, PAGOS FIJOS Y CAJA CHICA (JEFATURA)
+    Route::middleware(['permiso:finanzas'])->group(function () {
         // Gastos Operativos
         Route::get('/finanzas/gastos', [GastoController::class, 'index'])->name('finanzas.gastos.index');
         Route::post('/finanzas/gastos', [GastoController::class, 'store'])->name('finanzas.gastos.store');
@@ -201,6 +229,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/reportes/finanzas/excel', [ReporteController::class, 'exportarFinanzasExcel'])->name('reportes.finanzas.excel');
 
         Route::get('/reportes/cierre-mes', [ReporteController::class, 'cierreMes']);
+        Route::get('/reportes/cierre-mes/datos', [ReporteController::class, 'datosCierreMes']);
         Route::get('/reportes/cierre-mes/notas-producto', [ReporteController::class, 'notasProductoCierreMes']);
         Route::post('/reportes/cierre-mes/cerrar', [ReporteController::class, 'storeCierreMes']);
         Route::post('/reportes/cierre-mes/reabrir', [ReporteController::class, 'reabrirCierreMes']);
@@ -239,6 +268,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/usuarios', [UsuarioController::class, 'index']);
         Route::post('/usuarios', [UsuarioController::class, 'store']);
         Route::put('/usuarios/{id}', [UsuarioController::class, 'update']);
+        Route::post('/usuarios/{id}/estado', [UsuarioController::class, 'toggleActivo'])->name('usuarios.estado');
         Route::delete('/usuarios/{id}', [UsuarioController::class, 'destroy']);
     });
 
@@ -263,6 +293,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/configuracion/qr', [ConfiguracionController::class, 'updateQr']);
         Route::post('/configuracion/qr-toggle', [ConfiguracionController::class, 'toggleQrModal']);
         Route::post('/configuracion/logo', [ConfiguracionController::class, 'updateLogo']);
+        Route::get('/configuracion/base-datos/exportar', [ConfiguracionController::class, 'exportarBaseDatos'])->name('configuracion.baseDatos.exportar');
         Route::post('/configuracion/ajustes', [ConfiguracionController::class, 'updateAjustes']);
         Route::post('/configuracion/moneda', [ConfiguracionController::class, 'updateMoneda'])->name('configuracion.moneda');
         Route::post('/configuracion/modalidad-peru', [ConfiguracionController::class, 'updateModalidadPeru'])->name('configuracion.modalidadPeru');

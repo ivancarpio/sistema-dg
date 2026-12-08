@@ -640,25 +640,35 @@
         /* CONTENEDOR GLOBAL DE TOASTS / ALERTAS FLOTANTES (ESQUINA SUPERIOR DERECHA) */
         #contenedorAlertasDinamicas {
             position: fixed;
-            top: 24px;
-            right: 24px;
+            top: 18px;
+            right: 20px;
             z-index: 105000;
-            min-width: 340px;
-            max-width: 470px;
+            width: min(450px, calc(100vw - 32px));
+            max-height: min(42vh, 360px);
+            overflow-y: auto;
             pointer-events: none;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
+            scrollbar-width: thin;
         }
 
         #contenedorAlertasDinamicas .alert {
             pointer-events: auto;
             box-shadow: 0 12px 30px -4px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
-            border-radius: 14px !important;
+            border-radius: 13px !important;
             margin-bottom: 0 !important;
-            padding: 12px 14px !important;
+            padding: 10px 12px !important;
             position: relative;
             animation: toastNotificationIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            color: #1f2937;
+        }
+
+        #contenedorAlertasDinamicas .alert strong,
+        #contenedorAlertasDinamicas .alert .text-dark {
+            font-size: 0.875rem !important;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
         }
 
         /* Botón de cierre en cuadro visible y sin superposición */
@@ -725,12 +735,27 @@
 
         @media (max-width: 576px) {
             #contenedorAlertasDinamicas {
-                top: 14px;
-                right: 14px;
-                left: 14px;
-                min-width: auto;
-                max-width: none;
+                top: 68px;
+                right: 12px;
+                left: 12px;
+                width: auto;
+                max-height: 38vh;
             }
+        }
+
+        /* Mantener los formularios accesibles sin cubrir toda la pantalla en móvil. */
+        .modal .modal-content {
+            max-height: calc(100dvh - 2rem);
+        }
+
+        .modal .modal-body {
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        .modal-backdrop {
+            --bs-backdrop-opacity: 0.38;
         }
     </style>
 </head>
@@ -841,6 +866,19 @@
                 </li>
                 @endif
 
+                @if(auth()->check() && auth()->user()->tienePermiso('compras'))
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->is('compras*') ? 'active' : '' }}" href="{{ route('compras.index') }}" title="Compras y Proveedores">
+                        <div class="nav-icon-box"><i class="bi bi-truck"></i></div>
+                        <div class="nav-text-container">
+                            <div class="nav-title">Compras y Proveedores</div>
+                            <div class="nav-subtitle">Flujo y contactos</div>
+                        </div>
+                        @if(request()->is('compras*'))<span class="active-indicator-dot"></span>@endif
+                    </a>
+                </li>
+                @endif
+
                 @if(auth()->check() && auth()->user()->tienePermiso('ventas'))
                 <li class="nav-item">
                     <a class="nav-link {{ request()->is('ventas*') ? 'active' : '' }}" href="/ventas" title="Ventas">
@@ -893,7 +931,7 @@
                 @endif
 
                 <!-- Caja y Finanzas (Despliegue / Acordeón) -->
-                @if(auth()->check() && auth()->user()->tienePermiso('arqueos'))
+                @if(auth()->check() && (auth()->user()->tienePermiso('arqueos') || auth()->user()->tienePermiso('finanzas')))
                 @php
                     $isFinanzasActive = request()->is('arqueos*') || request()->is('finanzas*');
                 @endphp
@@ -917,6 +955,7 @@
                     <div class="sidebar-accordion-body {{ $isFinanzasActive ? 'show' : '' }}" id="collapseFinanzas">
                         <div class="sidebar-accordion-inner">
                             <ul class="sidebar-submenu">
+                                @if(auth()->user()->tienePermiso('arqueos'))
                                 <li class="subnav-item">
                                     <a class="subnav-link {{ request()->is('arqueos*') ? 'active' : '' }}" href="/arqueos/sesion" title="Plata en cajón, cobros del día y cierres">
                                         <div class="subnav-icon-box">
@@ -931,6 +970,8 @@
                                         @endif
                                     </a>
                                 </li>
+                                @endif
+                                @if(auth()->user()->tienePermiso('finanzas'))
                                 <li class="subnav-item">
                                     <a class="subnav-link {{ request()->is('finanzas/gastos*') ? 'active' : '' }}" href="/finanzas/gastos" title="Servicios, envíos e insumos">
                                         <div class="subnav-icon-box">
@@ -959,6 +1000,7 @@
                                         @endif
                                     </a>
                                 </li>
+                                @endif
                             </ul>
                         </div>
                     </div>
@@ -1604,6 +1646,14 @@
         window.mostrarAlertaGlobal = function(tipo, mensaje, duracionMs = 5000) {
             const mapaTipo = { error: 'danger', success: 'success', warning: 'warning', info: 'info', danger: 'danger' };
             return window.mostrarAlertaFlotante(mensaje, mapaTipo[tipo] || 'info', duracionMs);
+        };
+
+        // Reemplaza los diálogos nativos bloqueantes por el aviso compacto global.
+        window.alert = function(mensaje) {
+            const textoSeguro = String(mensaje ?? '').replace(/[&<>"']/g, caracter => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[caracter]);
+            return window.mostrarAlertaFlotante(textoSeguro, 'warning', 6000);
         };
 
         window.mostrarModalConfirmacion = function(opts = {}) {

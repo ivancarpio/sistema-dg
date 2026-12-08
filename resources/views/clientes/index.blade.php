@@ -403,8 +403,8 @@
         <div class="col-md-4">
             <select name="estado" class="form-select" style="height: 44px; font-size: 0.95rem;" onchange="this.form.submit()">
                 <option value="">Todos los estados de cuenta</option>
-                <option value="deuda" {{ request('estado') == 'deuda' ? 'selected' : '' }}>⏳ Con saldo pendiente (Deudores)</option>
-                <option value="al_dia" {{ request('estado') == 'al_dia' ? 'selected' : '' }}>✔ Al día (Sin deudas)</option>
+                <option value="deuda" {{ request('estado') == 'deuda' ? 'selected' : '' }}>Con saldo pendiente (Deudores)</option>
+                <option value="al_dia" {{ request('estado') == 'al_dia' ? 'selected' : '' }}>Al día (Sin deudas)</option>
             </select>
         </div>
         <div class="col-md-2 d-flex gap-2">
@@ -1014,8 +1014,8 @@
                         <div class="col-6 col-md-3 col-lg-2">
                             <select id="logFiltroMetodo" class="form-select form-select-sm bg-light" onchange="filtrarTablaCobros()">
                                 <option value="">Todos los métodos</option>
-                                <option value="efectivo">💵 Solo Efectivo</option>
-                                <option value="qr">📱 Solo QR</option>
+                                <option value="efectivo">Solo Efectivo</option>
+                                <option value="qr">Solo QR</option>
                             </select>
                         </div>
 
@@ -1023,8 +1023,8 @@
                         <div class="col-6 col-md-3 col-lg-2">
                             <select id="logFiltroTipo" class="form-select form-select-sm bg-light" onchange="filtrarTablaCobros()">
                                 <option value="">Todos los orígenes</option>
-                                <option value="credito">📑 Abonos Crédito (Deudas)</option>
-                                <option value="contado">🛒 Ventas Contado POS</option>
+                                <option value="credito">Abonos Crédito (Deudas)</option>
+                                <option value="contado">Ventas Contado POS</option>
                             </select>
                         </div>
 

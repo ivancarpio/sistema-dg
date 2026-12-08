@@ -9,17 +9,18 @@ use App\Models\Unidad;
 use App\Models\Categoria;
 use App\Services\CodigoProductoService;
 use App\Exports\ProductosExport;
-use App\Exports\FlujoComprasExport;
 use App\Exports\RentabilidadExport;
 use App\Models\Movimiento;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Services\GestionPrecios;
+use Illuminate\Validation\ValidationException;
 
 class ProductoController extends Controller
 {
     // 1. Mostrar la pantalla
-    public function index()
+    public function index(Request $request)
     {
         ini_set('memory_limit', '512M');
         $productos = Producto::with([
@@ -53,11 +54,13 @@ class ProductoController extends Controller
         $valorInventario = $stats->valor_inventario ?? 0;
         $tipoCambio = app(\App\Services\TipoCambioService::class)->actual();
 
-        return view('productos.index', compact(
+        $vista = view('productos.index', compact(
             'productos', 'marcas', 'unidades', 'categorias',
             'totalProductos', 'totalStockUnidades', 'productosCriticos', 'productosAlerta',
             'productosAgotados', 'productosStockBajo', 'valorInventario', 'tipoCambio'
         ));
+
+        return $request->boolean('actualizar_catalogo') ? $vista->fragment('catalogo-productos') : $vista;
     }
 
     
@@ -136,7 +139,7 @@ class ProductoController extends Controller
     }
 
     // 3. Actualizar el producto (El Lápiz)
-    public function update(Request $request, $id)
+    public function update(Request $request, $id, GestionPrecios $precios)
     {   
         // Si el código viene vacío, auto-generar
         if (empty($request->codigo)) {
@@ -158,7 +161,27 @@ class ProductoController extends Controller
             'precio_cliente_secundario' => 'nullable|numeric|min:0',
         ]);
 
-        $producto = Producto::findOrFail($id);
+        $request->validate([
+            'motivo_cambio_precio' => 'nullable|string|max:255',
+            'confirmar_cambio_precio' => 'nullable|in:1',
+            'precios_anteriores' => 'nullable|array:'.implode(',', array_keys(GestionPrecios::CAMPOS)),
+            'precios_anteriores.*' => 'nullable|numeric',
+        ]);
+
+        return DB::transaction(function () use ($id, $request, $precios) {
+            return $this->actualizarProductoBloqueado($request, Producto::lockForUpdate()->findOrFail($id), $precios);
+        });
+    }
+
+    private function actualizarProductoBloqueado(Request $request, Producto $producto, GestionPrecios $precios)
+    {
+        $preciosAnteriores = $producto->only(array_keys(GestionPrecios::CAMPOS));
+        foreach ($request->input('precios_anteriores', []) ?? [] as $campo => $valor) {
+            $esperado = $valor === null ? null : (float) $valor;
+            if ($preciosAnteriores[$campo] !== $esperado) {
+                throw ValidationException::withMessages(['precios' => 'Los precios de este producto cambiaron. Recarga Productos y vuelve a editarlo.']);
+            }
+        }
 
         if ($errorSec = $this->aplicarUnidadSecundaria($request, $producto)) {
             if ($request->ajax() || $request->wantsJson()) {
@@ -181,7 +204,24 @@ class ProductoController extends Controller
         $producto->precio_cliente = ($request->filled('precio_cliente') && is_numeric($request->precio_cliente)) ? floatval($request->precio_cliente) : null;
         $producto->stock_minimo = $request->stock_minimo ?? 0;
 
+        $cambios = [];
+        foreach ($preciosAnteriores as $campo => $anterior) {
+            $nuevo = $producto->{$campo} === null ? null : round($producto->{$campo}, 2);
+            if ($nuevo !== null && $nuevo > GestionPrecios::MAXIMO) {
+                throw ValidationException::withMessages(['precios' => 'Uno de los precios supera el importe máximo permitido.']);
+            }
+            if ($anterior !== $nuevo) {
+                $cambios[$campo] = [$anterior, $nuevo];
+            }
+        }
+        $motivo = trim((string) $request->input('motivo_cambio_precio'));
+        if ($cambios && (!$request->boolean('confirmar_cambio_precio') || $motivo === '')) {
+            throw ValidationException::withMessages(['motivo_cambio_precio' => 'Indica el motivo y confirma los nuevos precios.']);
+        }
         $producto->save();
+        foreach ($cambios as $campo => [$anterior, $nuevo]) {
+            $precios->registrar($producto, $request->user(), 'producto', $campo, $anterior, $nuevo, $motivo);
+        }
 
         if ($request->ajax() || $request->wantsJson()) {
             $producto->load(['categoria:id,nombre', 'marca:id,nombre', 'unidad:id,nombre', 'unidadSecundaria:id,nombre']);
@@ -411,178 +451,6 @@ class ProductoController extends Controller
         $nombreArchivo = 'Catalogo_Productos_' . now()->format('Ymd_His') . '.xlsx';
 
         return Excel::download(new ProductosExport($productos, $totales, $filtros), $nombreArchivo);
-    }
-
-    // 7. Flujo de Compras & Inversión en Reposición de Inventario
-    protected function getFlujoComprasData(Request $request)
-    {
-        $query = Movimiento::with(['producto.marca', 'producto.unidad', 'producto.categoria', 'usuario', 'cotizacion'])
-            ->whereIn(DB::raw('LOWER(tipo)'), ['entrada', 'agregar'])
-            ->where(function ($q) {
-                $q->whereNull('motivo')
-                  ->orWhere(function ($q2) {
-                      $q2->where('motivo', 'NOT LIKE', '%devolución%')
-                         ->where('motivo', 'NOT LIKE', '%devolucion%')
-                         ->where('motivo', 'NOT LIKE', '%anulación%')
-                         ->where('motivo', 'NOT LIKE', '%anulacion%');
-                  });
-            });
-
-        $periodo = $request->input('periodo', 'mes');
-        $filtrosDesc = [];
-
-        // Rango de fechas
-        if ($request->filled('fecha_desde') && $request->filled('fecha_hasta')) {
-            $desde = Carbon::parse($request->fecha_desde)->startOfDay();
-            $hasta = Carbon::parse($request->fecha_hasta)->endOfDay();
-            $query->whereBetween('fecha', [$desde, $hasta]);
-            $filtrosDesc[] = "Desde " . $desde->format('d/m/Y') . " hasta " . $hasta->format('d/m/Y');
-        } elseif ($periodo === 'hoy') {
-            $query->whereDate('fecha', Carbon::today());
-            $filtrosDesc[] = "Hoy (" . Carbon::today()->format('d/m/Y') . ")";
-        } elseif ($periodo === 'semana') {
-            $query->whereBetween('fecha', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()]);
-            $filtrosDesc[] = "Esta semana";
-        } elseif ($periodo === 'mes_anterior') {
-            $query->whereBetween('fecha', [Carbon::now()->subMonth()->startOfMonth(), Carbon::now()->subMonth()->endOfMonth()]);
-            $filtrosDesc[] = "Mes anterior (" . Carbon::now()->subMonth()->translatedFormat('F Y') . ")";
-        } elseif ($periodo === 'anio') {
-            $query->whereYear('fecha', Carbon::now()->year);
-            $filtrosDesc[] = "Año " . Carbon::now()->year;
-        } elseif ($periodo === 'todos') {
-            $filtrosDesc[] = "Historial completo";
-        } else {
-            // Por defecto: este mes
-            $query->whereBetween('fecha', [Carbon::now()->startOfMonth(), Carbon::now()->endOfMonth()]);
-            $filtrosDesc[] = "Este mes (" . Carbon::now()->translatedFormat('F Y') . ")";
-        }
-
-        // Filtro por proveedor
-        if ($request->filled('proveedor')) {
-            $prov = trim($request->proveedor);
-            $query->where('proveedor', 'LIKE', "%{$prov}%");
-            $filtrosDesc[] = "Proveedor: {$prov}";
-        }
-
-        // Filtro por búsqueda de producto / marca
-        if ($request->filled('buscar')) {
-            $buscar = trim($request->buscar);
-            $palabras = array_filter(explode(' ', $buscar));
-            $query->where(function($q) use ($palabras) {
-                foreach ($palabras as $p) {
-                    $q->where(function($sub) use ($p) {
-                        $sub->where('motivo', 'LIKE', "%{$p}%")
-                            ->orWhere('proveedor', 'LIKE', "%{$p}%")
-                            ->orWhereHas('producto', function($qp) use ($p) {
-                                $qp->where('nombre', 'LIKE', "%{$p}%")
-                                   ->orWhere('codigo', 'LIKE', "%{$p}%")
-                                   ->orWhereHas('marca', function($qm) use ($p) {
-                                       $qm->where('nombre', 'LIKE', "%{$p}%");
-                                   });
-                            });
-                    });
-                }
-            });
-            $filtrosDesc[] = "Búsqueda: '{$buscar}'";
-        }
-
-        $movimientos = $query->orderBy('fecha', 'desc')->orderBy('id', 'desc')->get();
-
-        // Calcular totales e inversión
-        $totalInversion = 0;
-        $totalUnidades = 0;
-        $proveedoresMap = [];
-
-        foreach ($movimientos as $m) {
-            $cant = floatval($m->cantidad ?? 0);
-            $cUnit = floatval($m->costo_unitario > 0 ? $m->costo_unitario : (optional($m->producto)->costo ?? 0));
-            $cTotal = floatval($m->costo_total > 0 ? $m->costo_total : ($cant * $cUnit));
-
-            // Si el registro previo no tenía costo_total guardado, lo normalizamos
-            $m->costo_unitario_calculado = $cUnit;
-            $m->costo_total_calculado = $cTotal;
-
-            $totalInversion += $cTotal;
-            $totalUnidades += $cant;
-
-            $provNom = $m->proveedor ?: (optional($m->cotizacion)->destinatario_empresa ?: (optional($m->cotizacion)->destinatario_nombre ?: 'Reposición General'));
-            if (!isset($proveedoresMap[$provNom])) {
-                $proveedoresMap[$provNom] = ['proveedor' => $provNom, 'inversion' => 0, 'unidades' => 0, 'compras' => 0];
-            }
-            $proveedoresMap[$provNom]['inversion'] += $cTotal;
-            $proveedoresMap[$provNom]['unidades'] += $cant;
-            $proveedoresMap[$provNom]['compras'] += 1;
-        }
-
-        usort($proveedoresMap, function($a, $b) {
-            return $b['inversion'] <=> $a['inversion'];
-        });
-
-        $proveedorPrincipal = !empty($proveedoresMap) ? $proveedoresMap[0]['proveedor'] : 'N/A';
-
-        $totales = [
-            'total_inversion'     => round($totalInversion, 2),
-            'total_unidades'      => $totalUnidades,
-            'total_movimientos'   => $movimientos->count(),
-            'proveedor_principal' => $proveedorPrincipal,
-            'top_proveedores'     => array_slice($proveedoresMap, 0, 5),
-        ];
-
-        return [$movimientos, $totales, $filtrosDesc];
-    }
-
-    public function flujoCompras(Request $request)
-    {
-        [$movimientos, $totales, $filtrosDesc] = $this->getFlujoComprasData($request);
-
-        $items = $movimientos->map(function($m) {
-            $prod = $m->producto;
-            return [
-                'id'           => $m->id,
-                'fecha'        => Carbon::parse($m->fecha)->format('d/m/Y H:i'),
-                'codigo'       => optional($prod)->codigo ?? 'N/A',
-                'producto'     => optional($prod)->nombre ?? 'Producto no encontrado',
-                'marca'        => optional(optional($prod)->marca)->nombre ?? 'Genérico',
-                'categoria'    => optional(optional($prod)->categoria)->nombre ?? 'General',
-                'cantidad'     => intval($m->cantidad),
-                'unidad'       => optional(optional($prod)->unidad)->nombre ?? 'u.',
-                'costo_unit'   => number_format($m->costo_unitario_calculado ?? 0, 2),
-                'costo_total'  => number_format($m->costo_total_calculado ?? 0, 2),
-                'costo_total_raw' => $m->costo_total_calculado ?? 0,
-                'proveedor'    => $m->proveedor ?: (optional($m->cotizacion)->destinatario_empresa ?: (optional($m->cotizacion)->destinatario_nombre ?: 'Reposición General')),
-                'responsable'  => optional($m->usuario)->name ?? 'Sistema',
-                'motivo'       => $m->motivo ?? 'Ingreso de stock',
-            ];
-        });
-
-        $proveedoresLista = DB::table('movimientos')
-            ->whereNotNull('proveedor')
-            ->where('proveedor', '!=', '')
-            ->distinct()
-            ->pluck('proveedor')
-            ->toArray();
-
-        return response()->json([
-            'success'           => true,
-            'totales'           => $totales,
-            'filtros'           => !empty($filtrosDesc) ? implode(' | ', $filtrosDesc) : 'Este mes',
-            'proveedores_lista' => $proveedoresLista,
-            'items'             => $items,
-        ]);
-    }
-
-    public function exportarFlujoComprasExcel(Request $request)
-    {
-        ini_set('memory_limit', '512M');
-        [$movimientos, $totales, $filtrosDesc] = $this->getFlujoComprasData($request);
-
-        $filtros = [
-            'descripcion' => !empty($filtrosDesc) ? implode(' | ', $filtrosDesc) : 'Flujo de Compras Completo'
-        ];
-
-        $nombreArchivo = 'Flujo_Compras_Inversion_' . now()->format('Ymd_His') . '.xlsx';
-
-        return Excel::download(new FlujoComprasExport($movimientos, $totales, $filtros), $nombreArchivo);
     }
 
     /**

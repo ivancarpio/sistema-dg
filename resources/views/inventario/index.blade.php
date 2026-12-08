@@ -408,7 +408,7 @@
 </style>
 
 {{-- ===== ENCABEZADO ===== --}}
-<div class="d-flex justify-content-between align-items-center gap-2 mb-4 header-inventario">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 header-inventario">
     <div class="d-flex align-items-center gap-2 header-inv-left">
         <div class="bg-info bg-opacity-10 p-2 rounded text-info header-inv-icon">
             <i class="bi bi-diagram-3-fill fs-3"></i>
@@ -418,9 +418,14 @@
             <small class="text-muted">Historial de entradas, salidas y ajustes de stock</small>
         </div>
     </div>
-    <button class="btn btn-primary fw-bold shadow-sm px-3 py-2 header-btn-ajuste" data-bs-toggle="modal" data-bs-target="#modalNuevoAjuste">
-        <i class="bi bi-plus-circle-fill me-1"></i>Nuevo Ajuste
-    </button>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ route('inventario.exportar.excel') }}" class="btn btn-outline-success fw-bold shadow-sm px-3 py-2">
+            <i class="bi bi-file-earmark-excel-fill me-1"></i>Exportar histórico a Excel
+        </a>
+        <button class="btn btn-primary fw-bold shadow-sm px-3 py-2 header-btn-ajuste" data-bs-toggle="modal" data-bs-target="#modalNuevoAjuste">
+            <i class="bi bi-plus-circle-fill me-1"></i>Nuevo Ajuste
+        </button>
+    </div>
 </div>
 
 {{-- ===== TARJETAS DE ESTADÍSTICAS ===== --}}
@@ -824,6 +829,9 @@
                             <div class="input-group input-group-sm">
                                 <span class="input-group-text bg-white text-muted"><i class="bi bi-building"></i></span>
                                 <input type="text" name="proveedor" id="inputProveedorAjuste" list="listaProveedoresAjuste" class="form-control" placeholder="Ej. Fábrica Tigre Perú, Importadora Central, etc.">
+                                <button type="button" class="btn btn-outline-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#modalProveedorRapido">
+                                    <i class="bi bi-plus-lg me-1"></i>Nuevo
+                                </button>
                                 <datalist id="listaProveedoresAjuste">
                                     @foreach($proveedoresSugeridos ?? [] as $provSug)
                                         <option value="{{ $provSug }}">
@@ -1045,6 +1053,42 @@
                 </button>
             </div>
         </form>
+    </div>
+</div>
+
+<div class="modal fade" id="modalProveedorRapido" tabindex="-1" aria-labelledby="modalProveedorRapidoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="modalProveedorRapidoLabel"><i class="bi bi-building-add me-2"></i>Agregar proveedor</h5>
+                    <small>Regístralo aquí y quedará disponible en tu directorio.</small>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form id="formProveedorRapido">
+                @csrf
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="rapidoProveedorNombre" class="form-label fw-semibold">Nombre del proveedor *</label>
+                        <input id="rapidoProveedorNombre" name="nombre" class="form-control" maxlength="255" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="rapidoProveedorContacto" class="form-label fw-semibold">Persona de contacto</label>
+                        <input id="rapidoProveedorContacto" name="contacto" class="form-control" maxlength="255">
+                    </div>
+                    <div>
+                        <label for="rapidoProveedorTelefono" class="form-label fw-semibold">Teléfono / WhatsApp</label>
+                        <input id="rapidoProveedorTelefono" name="telefono" class="form-control" maxlength="50" inputmode="tel">
+                    </div>
+                    <div class="alert alert-danger mt-3 mb-0 d-none" id="errorProveedorRapido" role="alert"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary fw-bold" id="btnGuardarProveedorRapido">Guardar proveedor</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
@@ -1530,6 +1574,42 @@ function filtrarTabla() {
 
 // Conectar buscador único superior para filtrado dinámico en pantalla
 document.addEventListener('DOMContentLoaded', function() {
+    const formProveedor = document.getElementById('formProveedorRapido');
+    if (formProveedor) {
+        formProveedor.addEventListener('submit', async function(event) {
+            event.preventDefault();
+            const boton = document.getElementById('btnGuardarProveedorRapido');
+            const error = document.getElementById('errorProveedorRapido');
+            boton.disabled = true;
+            error.classList.add('d-none');
+            try {
+                const respuesta = await fetch('{{ route("inventario.proveedores.rapido") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': formProveedor.querySelector('[name="_token"]').value
+                    },
+                    body: new FormData(formProveedor)
+                });
+                const data = await respuesta.json();
+                if (!respuesta.ok || !data.success) throw new Error(data.message || Object.values(data.errors || {}).flat()[0] || 'No se pudo guardar el proveedor.');
+                const option = document.createElement('option');
+                option.value = data.proveedor.nombre;
+                document.getElementById('listaProveedoresAjuste').appendChild(option);
+                document.getElementById('inputProveedorAjuste').value = data.proveedor.nombre;
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('modalProveedorRapido')).hide();
+                formProveedor.reset();
+                if (typeof window.mostrarAlertaFlotante === 'function') window.mostrarAlertaFlotante(data.message, 'success', 3500);
+            } catch (e) {
+                error.textContent = e.message;
+                error.classList.remove('d-none');
+            } finally {
+                boton.disabled = false;
+            }
+        });
+    }
+
     const inputBuscar = document.getElementById('inputBuscarInventario');
     if (inputBuscar) {
         inputBuscar.addEventListener('input', filtrarTabla);

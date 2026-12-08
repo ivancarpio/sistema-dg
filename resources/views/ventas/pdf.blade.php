@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Nota de Venta - {{ $venta->numero_nota }}</title>
+    <title>Nota de Venta - {{ $venta->numero_identificador }}</title>
     <style>
         @page {
             margin: 28px 32px;
@@ -196,7 +196,7 @@
             <!-- LADO DERECHO: TÍTULO Y NÚMERO DE NOTA -->
             <td class="company-info-col">
                 <div class="doc-title">Nota de Venta</div>
-                <div class="doc-number">Nº: {{ $venta->numero_nota }}</div>
+                <div class="doc-number">Nº: {{ $venta->numero_identificador }}</div>
                 <div class="doc-date">
                     <strong>Fecha:</strong> {{ \Carbon\Carbon::parse($venta->fecha)->format('d/m/Y H:i') }}
                 </div>

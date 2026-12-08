@@ -93,8 +93,8 @@
         cursor: pointer;
     }
     .form-switch-lg .form-check-input:checked {
-        background-color: #10b981;
-        border-color: #10b981;
+        background-color: var(--color-success-text);
+        border-color: var(--color-success-text);
     }
     /* Estilos limpios y sólidos para modales (evita transparencia/glitch) */
     .modal-content-clean {
@@ -733,6 +733,9 @@
                                             <i class="bi bi-cloud-arrow-up-fill me-1"></i> Actualizar Logo Oficial
                                         </button>
                                     </form>
+                                    <a href="{{ route('configuracion.baseDatos.exportar') }}" class="btn btn-outline-dark btn-sm w-100 fw-bold mt-3">
+                                        <i class="bi bi-database-down me-1"></i> Exportar base de datos (.sql)
+                                    </a>
                                 </div>
                                 <div class="mt-3 pt-3 border-top text-start small text-muted">
                                     <i class="bi bi-info-circle text-primary me-1"></i>
@@ -1196,7 +1199,7 @@
                         </span>
                         <select name="id_categoria" id="selectCategoriaDestino" class="form-select fw-bold border-start-0 select-masivo-cat" style="border-color: #cbd5e1; border-top-right-radius: 12px; border-bottom-right-radius: 12px; font-size: 0.92rem; color: #1e293b; background-color: #ffffff; cursor: pointer; min-height: 42px;">
                             <option value="" selected>-- Elige una categoría de la lista --</option>
-                            <option value="sin_categoria" class="text-danger fw-bold" style="padding: 8px; font-weight: 700;">❌ Quitar categoría (Dejar como "Sin Categoría")</option>
+                            <option value="sin_categoria" class="text-danger fw-bold" style="padding: 8px; font-weight: 700;">Quitar categoría (Dejar como "Sin Categoría")</option>
                             <optgroup label="Categorías Disponibles" style="font-weight: 700; color: #0284c7; padding: 4px;">
                                 @foreach($categorias as $cat)
                                     <option value="{{ $cat->id }}" style="color: #1e293b; font-weight: 500; padding: 6px 8px;">

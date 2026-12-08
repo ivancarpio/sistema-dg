@@ -142,6 +142,7 @@
                     @forelse($usuarios as $user)
                     @php
                         $userPermisos = is_array($user->permisos) ? $user->permisos : (json_decode($user->permisos ?? '[]', true) ?? []);
+                        $userPermisos = array_values(array_filter($userPermisos, fn($permiso) => $user->tienePermiso($permiso)));
                         $totalModulos = count($catalogoPermisos);
                         $conteoPermisos = ($user->rol === 'admin') ? $totalModulos : count($userPermisos);
                         $enLinea = $user->estaEnLinea();
@@ -237,13 +238,20 @@
                         <td class="text-center">
                             @if($user->rol === 'admin')
                                 <span class="badge bg-primary text-white rounded-pill px-3 py-2 fw-bold">
-                                    <i class="bi bi-shield-fill-check me-1"></i> Administrador
+                                    <i class="bi bi-shield-fill-check me-1"></i> Jefe / Administrador
                                 </span>
                             @else
                                 <span class="badge bg-secondary text-white rounded-pill px-3 py-2 fw-bold">
-                                    <i class="bi bi-person-badge-fill me-1"></i> Cajero
+                                    <i class="bi bi-person-badge-fill me-1"></i> Cajero / Empleado
                                 </span>
                             @endif
+                            <div class="mt-2">
+                                @if($user->activo)
+                                    <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle">Acceso habilitado</span>
+                                @else
+                                    <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle">Acceso inhabilitado</span>
+                                @endif
+                            </div>
                         </td>
 
                         <!-- Permisos Asignados -->
@@ -279,21 +287,30 @@
 
                         <!-- Acciones -->
                         <td class="text-end pe-4">
-                            <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3 me-1 fw-bold" 
+                            <div class="d-inline-flex flex-wrap justify-content-end align-items-center gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3 me-1 fw-bold"
                                     data-bs-toggle="modal" data-bs-target="#modalEditarUsuario{{ $user->id }}" title="Editar datos y permisos">
                                 <i class="bi bi-pencil-square"></i> Editar
                             </button>
 
                             @if(auth()->id() != $user->id)
-                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2" 
+                                <form action="{{ route('usuarios.estado', $user->id) }}" method="POST" class="m-0" onsubmit="return confirm('{{ $user->activo ? '¿Inhabilitar el acceso al sistema de esta cuenta?' : '¿Habilitar nuevamente el acceso al sistema de esta cuenta?' }}')">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm {{ $user->activo ? 'btn-outline-warning' : 'btn-outline-success' }} rounded-pill px-3 fw-bold">
+                                        <i class="bi {{ $user->activo ? 'bi-person-lock' : 'bi-person-check' }} me-1"></i>
+                                        {{ $user->activo ? 'Inhabilitar acceso' : 'Habilitar acceso' }}
+                                    </button>
+                                </form>
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-2 fw-bold"
                                         data-bs-toggle="modal" data-bs-target="#modalEliminarUsuario{{ $user->id }}" title="Eliminar usuario">
-                                    <i class="bi bi-trash"></i>
+                                    <i class="bi bi-trash me-1"></i> Eliminar
                                 </button>
                             @else
                                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2 disabled" title="Tu sesión actual">
                                     <i class="bi bi-person-check-fill"></i>
                                 </button>
                             @endif
+                            </div>
                         </td>
                     </tr>
                     @empty
@@ -379,8 +396,8 @@
                         <div class="col-md-4">
                             <label class="form-label text-muted small fw-bold">Rol en el Sistema *</label>
                             <select name="rol" class="form-select select-rol-modal fw-bold" data-target="editar-permisos-{{ $user->id }}" required>
-                                <option value="cajero" {{ $user->rol == 'cajero' ? 'selected' : '' }}>Cajero</option>
-                                <option value="admin" {{ $user->rol == 'admin' ? 'selected' : '' }}>Administrador (Total)</option>
+                                <option value="cajero" {{ $user->rol == 'cajero' ? 'selected' : '' }}>Cajero / Empleado operativo</option>
+                                <option value="admin" {{ $user->rol == 'admin' ? 'selected' : '' }}>Jefe / Administrador (Total)</option>
                             </select>
                         </div>
                     </div>
@@ -409,17 +426,22 @@
                     <div class="row g-2" id="editar-permisos-{{ $user->id }}">
                         @foreach($catalogoPermisos as $slug => $permiso)
                         @php
-                            $tiene = ($user->rol === 'admin') || in_array($slug, $userPermisosModal);
+                            $tiene = $user->tienePermiso($slug);
+                            $jefatura = in_array($slug, ['anular_ventas', 'tipo_cambio', 'finanzas', 'reportes', 'rrhh', 'usuarios', 'configuracion']);
                         @endphp
                         <div class="col-md-6">
                             <label class="permiso-card d-flex align-items-center w-100 m-0">
-                                <input class="form-check-input me-3 check-permiso" type="checkbox" name="permisos[]" value="{{ $slug }}" {{ $tiene ? 'checked' : '' }} style="width: 1.25rem; height: 1.25rem;">
+                                <input class="form-check-input me-3 check-permiso" type="checkbox" name="permisos[]" value="{{ $slug }}" data-jefatura="{{ $jefatura ? '1' : '0' }}" {{ $tiene ? 'checked' : '' }} {{ $jefatura && $user->rol !== 'admin' ? 'disabled' : '' }} style="width: 1.25rem; height: 1.25rem;">
                                 <div class="d-flex align-items-center">
                                     <div class="p-2 rounded bg-light text-{{ $permiso['color'] }} me-2">
                                         <i class="bi {{ $permiso['icono'] }} fs-5"></i>
                                     </div>
                                     <div>
-                                        <div class="fw-bold text-dark small" style="line-height: 1.2;">{{ $permiso['nombre'] }}</div>
+                                        <div class="fw-bold text-dark small" style="line-height: 1.2;">{{ $permiso['nombre'] }}
+                                            @if(in_array($slug, ['anular_ventas', 'tipo_cambio', 'finanzas', 'reportes', 'rrhh', 'usuarios', 'configuracion']))
+                                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1">Jefatura</span>
+                                            @endif
+                                        </div>
                                         <small class="text-muted" style="font-size: 0.8125rem;">{{ $permiso['descripcion'] }}</small>
                                     </div>
                                 </div>
@@ -526,8 +548,8 @@
                     <div class="col-md-4">
                         <label class="form-label text-muted small fw-bold">Rol en el Sistema *</label>
                         <select name="rol" class="form-select select-rol-modal fw-bold" data-target="nuevo-permisos-container" required>
-                            <option value="cajero" selected>Cajero</option>
-                            <option value="admin">Administrador (Total)</option>
+                            <option value="cajero" selected>Cajero / Empleado operativo</option>
+                            <option value="admin">Jefe / Administrador (Total)</option>
                         </select>
                     </div>
                 </div>
@@ -556,17 +578,22 @@
                 <div class="row g-2" id="nuevo-permisos-container">
                     @foreach($catalogoPermisos as $slug => $permiso)
                     @php
-                        $defaultCheck = in_array($slug, ['pos', 'ventas', 'clientes', 'cotizaciones']);
+                        $defaultCheck = in_array($slug, ['pos', 'ventas', 'arqueos', 'clientes', 'cotizaciones']);
+                        $jefatura = in_array($slug, ['anular_ventas', 'tipo_cambio', 'finanzas', 'reportes', 'rrhh', 'usuarios', 'configuracion']);
                     @endphp
                     <div class="col-md-6">
                         <label class="permiso-card d-flex align-items-center w-100 m-0">
-                            <input class="form-check-input me-3 check-permiso" type="checkbox" name="permisos[]" value="{{ $slug }}" {{ $defaultCheck ? 'checked' : '' }} style="width: 1.25rem; height: 1.25rem;">
+                            <input class="form-check-input me-3 check-permiso" type="checkbox" name="permisos[]" value="{{ $slug }}" data-jefatura="{{ $jefatura ? '1' : '0' }}" {{ $defaultCheck ? 'checked' : '' }} {{ $jefatura ? 'disabled' : '' }} style="width: 1.25rem; height: 1.25rem;">
                             <div class="d-flex align-items-center">
                                 <div class="p-2 rounded bg-light text-{{ $permiso['color'] }} me-2">
                                     <i class="bi {{ $permiso['icono'] }} fs-5"></i>
                                 </div>
                                 <div>
-                                    <div class="fw-bold text-dark small" style="line-height: 1.2;">{{ $permiso['nombre'] }}</div>
+                                    <div class="fw-bold text-dark small" style="line-height: 1.2;">{{ $permiso['nombre'] }}
+                                        @if(in_array($slug, ['anular_ventas', 'tipo_cambio', 'finanzas', 'reportes', 'rrhh', 'usuarios', 'configuracion']))
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1">Jefatura</span>
+                                        @endif
+                                    </div>
                                     <small class="text-muted" style="font-size: 0.8125rem;">{{ $permiso['descripcion'] }}</small>
                                 </div>
                             </div>
@@ -624,8 +651,14 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.select-rol-modal').forEach(select => {
         select.addEventListener('change', function() {
             const containerId = this.getAttribute('data-target');
+            const checks = document.querySelectorAll(`#${containerId} .check-permiso`);
+            checks.forEach(c => {
+                if (c.dataset.jefatura === '1') {
+                    c.disabled = this.value !== 'admin';
+                    if (this.value !== 'admin') c.checked = false;
+                }
+            });
             if (this.value === 'admin') {
-                const checks = document.querySelectorAll(`#${containerId} .check-permiso`);
                 checks.forEach(c => c.checked = true);
             }
         });

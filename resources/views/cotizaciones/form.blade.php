@@ -241,7 +241,7 @@
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                         <h6 class="fw-bold text-dark mb-0">
                             <i class="bi bi-box-seam-fill text-primary me-2"></i>Catálogo de Productos
-                            <span class="badge bg-secondary-subtle text-secondary border ms-1" id="badgeTotalCatalogo">{{ count($productos) }}</span>
+                            <span class="badge bg-secondary-subtle text-secondary border ms-1" id="badgeTotalCatalogo">0</span>
                         </h6>
                         <button type="button" class="btn btn-outline-primary btn-sm fw-bold text-nowrap" data-bs-toggle="modal" data-bs-target="#modalItemExterno">
                             <i class="bi bi-plus-lg me-1"></i> Ítem Libre / Externo
@@ -253,7 +253,7 @@
                         <div class="col-12 col-sm-7">
                             <div class="input-group input-group-sm">
                                 <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
-                                <input type="text" id="buscarCatalogo" class="form-control border-start-0" placeholder="Buscar producto, código o marca..." autofocus>
+                                <input type="search" id="buscarCatalogo" class="form-control border-start-0" placeholder="Buscar producto, código o marca..." autocomplete="off" maxlength="100" autofocus>
                             </div>
                         </div>
                         <div class="col-12 col-sm-5">
@@ -296,85 +296,17 @@
                                     <th class="text-center pe-3 text-nowrap" style="width: 106px;">ACCIÓN</th>
                                 </tr>
                             </thead>
-                            <tbody id="tbodyCatalogo">
-                                @forelse($productos as $p)
-                                @php
-                                    $unidadBase = optional($p->unidad)->nombre ?? 'Pieza';
-                                    $pClienteBase = ($p->precio_cliente !== null && $p->precio_cliente > 0) ? floatval($p->precio_cliente) : floatval($p->precio_venta);
-                                    $pVentaBase = floatval($p->precio_venta);
-
-                                    $tieneSec = $p->tieneUnidadSecundaria();
-                                    $unidadSec = $tieneSec ? (optional($p->unidadSecundaria)->nombre ?? 'Paquete') : '';
-                                    $pVentaSec = $tieneSec ? $p->getPrecioSecundarioPara('Ocasional') : 0;
-                                    $pClienteSec = $tieneSec ? $p->getPrecioSecundarioPara('Regular') : 0;
-                                @endphp
-                                <tr class="fila-catalogo-prod"
-                                    data-id="{{ $p->id }}"
-                                    data-codigo="{{ strtolower($p->codigo ?? '') }}"
-                                    data-nombre="{{ strtolower($p->nombre) }}"
-                                    data-marca="{{ strtolower(optional($p->marca)->nombre ?? '') }}"
-                                    data-categoria="{{ $p->id_categoria }}"
-                                    data-stock="{{ $p->stock }}"
-                                    data-nombre-real="{{ $p->nombre }}"
-                                    data-codigo-real="{{ $p->codigo ?? '' }}"
-                                    data-unidad-base="{{ $unidadBase }}"
-                                    data-pventa-base="{{ $pVentaBase }}"
-                                    data-pcliente-base="{{ $pClienteBase }}"
-                                    data-tiene-sec="{{ $tieneSec ? '1' : '0' }}"
-                                    data-unidad-sec="{{ $unidadSec }}"
-                                    data-pventa-sec="{{ $pVentaSec }}"
-                                    data-pcliente-sec="{{ $pClienteSec }}">
-                                    <td class="ps-3">
-                                        <div class="fw-bold text-dark prod-nombre-wrap" title="{{ $p->nombre }}">{{ $p->nombre }}</div>
-                                        <div class="d-flex flex-wrap align-items-center gap-1 mt-1" style="font-size: 12.5px;">
-                                            @if($p->codigo)
-                                                <span class="badge bg-light text-dark border px-1.5 py-0" style="font-size: 12.5px;">{{ $p->codigo }}</span>
-                                            @endif
-                                            <span class="text-muted">{{ optional($p->marca)->nombre ?? 'Genérico' }} • <strong>{{ $unidadBase }}</strong></span>
-                                        </div>
-                                    </td>
-                                    <td class="text-center">
-                                        @if($p->stock > 0)
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle">{{ $p->stock }}</span>
-                                        @else
-                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">0</span>
-                                        @endif
-                                    </td>
-                                    <td class="text-end text-nowrap">
-                                        <div class="fw-bold text-primary precio-visible-catalogo text-nowrap" style="font-size: 14px;" data-pventa="{{ $pVentaBase }}" data-pcliente="{{ $pClienteBase }}">
-                                            <span class="lbl-simbolo-moneda">{{ $simboloInicial }}</span> <span class="val-num-catalogo">{{ number_format($pVentaBase, 2) }}</span>
-                                        </div>
-                                        <small class="text-muted tarifa-lbl-catalogo d-block" style="font-size: 12.5px;">P. Venta</small>
-                                    </td>
-                                    <td class="text-center pe-3 text-nowrap">
-                                        <button type="button" class="btn btn-sm btn-primary fw-bold btn-agregar-cot" onclick="agregarProductoDesdeFila(this, false)">
-                                            <i class="bi bi-plus-lg"></i><span>Agregar</span>
-                                        </button>
-                                        @if($tieneSec && $unidadSec)
-                                            <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold mt-1 py-0 px-1.5 d-block w-100 text-truncate" style="font-size: 12.5px;" onclick="agregarProductoDesdeFila(this, true)" title="Agregar por {{ $unidadSec }}">
-                                                + {{ $unidadSec }}
-                                            </button>
-                                        @endif
-                                    </td>
-                                </tr>
-                                @empty
-                                <tr>
-                                    <td colspan="4" class="text-center py-4 text-muted">
-                                        No hay productos registrados en el inventario.
-                                    </td>
-                                </tr>
-                                @endforelse
-                            </tbody>
+                            <tbody id="tbodyCatalogo"></tbody>
                         </table>
                     </div>
-                    <div id="noResultadosCatalogo" class="text-center py-5 text-muted d-none">
+                    <div id="noResultadosCatalogo" class="text-center py-5 text-muted">
                         <i class="bi bi-search fs-3 opacity-50"></i>
-                        <p class="small mt-2 mb-0">No se encontraron productos con ese criterio de búsqueda.</p>
+                        <p class="small mt-2 mb-0">Busca al menos dos letras para mostrar productos del catálogo.</p>
                     </div>
                 </div>
                 <div class="card-footer bg-light border-top py-2 px-3 d-flex justify-content-between align-items-center small text-muted">
                     <span>Catálogo disponible para cotizar</span>
-                    <span class="fw-semibold text-dark"><span id="badgeFooterCatalogo">{{ count($productos) }}</span> producto(s)</span>
+                    <span class="fw-semibold text-dark"><span id="badgeFooterCatalogo">0</span> producto(s)</span>
                 </div>
             </div>
         </div>
@@ -500,8 +432,8 @@
                                         <i class="bi bi-currency-exchange text-primary me-1"></i>Moneda Cotización
                                     </label>
                                     <select name="moneda" id="selectMonedaCotizacion" class="form-select form-select-sm fw-bold">
-                                        <option value="BOB" {{ $monedaInicial === 'BOB' ? 'selected' : '' }}>🇧🇴 Bolivianos (Bs.)</option>
-                                        <option value="PEN" {{ $monedaInicial === 'PEN' ? 'selected' : '' }}>🇵🇪 Soles Peruanos (S/)</option>
+                                        <option value="BOB" {{ $monedaInicial === 'BOB' ? 'selected' : '' }}>Bolivianos (Bs.)</option>
+                                        <option value="PEN" {{ $monedaInicial === 'PEN' ? 'selected' : '' }}>Soles Peruanos (S/)</option>
                                     </select>
                                 </div>
                                 <div class="col-12 col-sm-5">
@@ -695,6 +627,7 @@
 <script>
     const CLIENTES_LISTA = @json($clientesJson);
     const MONEDA_SISTEMA_BASE = @json($monedaPrincipal ?? 'BOB');
+    const CATALOGO_URL = @json(route('cotizaciones.productos.buscar'));
     let itemsCotizacion = @json($itemsParaJs);
     let monedaAnterior = document.getElementById('selectMonedaCotizacion') ? document.getElementById('selectMonedaCotizacion').value : 'BOB';
 
@@ -742,42 +675,122 @@
         return Math.round(res * 100) / 100;
     }
 
-    function filtrarCatalogo() {
-        const q = (document.getElementById('buscarCatalogo').value || '').toLowerCase().trim();
-        const catId = document.getElementById('filtroCategoriaCatalogo').value;
-        const filas = document.querySelectorAll('.fila-catalogo-prod');
-        let visibles = 0;
+    let temporizadorCatalogo = null;
+    let secuenciaCatalogo = 0;
 
-        filas.forEach(f => {
-            const fCat = f.getAttribute('data-categoria');
-            if (catId && String(fCat) !== String(catId)) {
-                f.style.display = 'none';
-                return;
-            }
-            if (q) {
-                const cod = f.getAttribute('data-codigo') || '';
-                const nom = f.getAttribute('data-nombre') || '';
-                const mar = f.getAttribute('data-marca') || '';
-                if (!cod.includes(q) && !nom.includes(q) && !mar.includes(q)) {
-                    f.style.display = 'none';
-                    return;
-                }
-            }
-            f.style.display = '';
-            visibles++;
-        });
-
-        const noRes = document.getElementById('noResultadosCatalogo');
-        if (noRes) {
-            noRes.classList.toggle('d-none', visibles > 0);
-        }
+    function actualizarContadorCatalogo(cantidad) {
         const badge = document.getElementById('badgeTotalCatalogo');
-        if (badge) {
-            badge.textContent = visibles;
-        }
         const badgeFoot = document.getElementById('badgeFooterCatalogo');
-        if (badgeFoot) {
-            badgeFoot.textContent = visibles;
+        if (badge) badge.textContent = cantidad;
+        if (badgeFoot) badgeFoot.textContent = cantidad;
+    }
+
+    function mostrarEstadoCatalogo(titulo, detalle, icono = 'bi-search') {
+        const estado = document.getElementById('noResultadosCatalogo');
+        if (estado) {
+            estado.innerHTML = `<i class="bi ${icono} fs-3 opacity-50"></i>
+                <p class="small mt-2 mb-0"><strong class="d-block text-dark">${escHtml(titulo)}</strong>${escHtml(detalle)}</p>`;
+            estado.classList.remove('d-none');
+        }
+        const tbody = document.getElementById('tbodyCatalogo');
+        if (tbody) tbody.innerHTML = '';
+        actualizarContadorCatalogo(0);
+    }
+
+    function renderizarCatalogo(productos) {
+        const tbody = document.getElementById('tbodyCatalogo');
+        const estado = document.getElementById('noResultadosCatalogo');
+        if (!tbody) return;
+        if (!productos.length) {
+            mostrarEstadoCatalogo('No encontramos productos', 'Prueba con otro nombre, código, marca o categoría.');
+            return;
+        }
+
+        if (estado) estado.classList.add('d-none');
+        tbody.innerHTML = productos.map(producto => {
+            const nombre = escHtml(producto.nombre);
+            const codigo = escHtml(producto.codigo || '');
+            const marca = escHtml(producto.marca || 'Genérico');
+            const unidadBase = escHtml(producto.unidad_base || 'Pieza');
+            const unidadSec = escHtml(producto.unidad_secundaria || '');
+            const precioVenta = Number(producto.precio_venta_base || 0);
+            const precioCliente = Number(producto.precio_cliente_base || 0);
+            const precioVentaSec = Number(producto.precio_venta_secundario || 0);
+            const precioClienteSec = Number(producto.precio_cliente_secundario || 0);
+            const tieneSec = Boolean(producto.tiene_secundaria && unidadSec);
+            const stock = Number(producto.stock || 0);
+
+            return `<tr class="fila-catalogo-prod"
+                data-id="${Number(producto.id)}" data-codigo="${escHtml(codigo.toLowerCase())}"
+                data-nombre="${escHtml(nombre.toLowerCase())}" data-marca="${escHtml(marca.toLowerCase())}"
+                data-categoria="${Number(producto.categoria_id || 0)}" data-stock="${stock}"
+                data-nombre-real="${nombre}" data-codigo-real="${codigo}" data-unidad-base="${unidadBase}"
+                data-pventa-base="${precioVenta}" data-pcliente-base="${precioCliente}"
+                data-tiene-sec="${tieneSec ? '1' : '0'}" data-unidad-sec="${unidadSec}"
+                data-pventa-sec="${precioVentaSec}" data-pcliente-sec="${precioClienteSec}">
+                <td class="ps-3">
+                    <div class="fw-bold text-dark prod-nombre-wrap" title="${nombre}">${nombre}</div>
+                    <div class="d-flex flex-wrap align-items-center gap-1 mt-1" style="font-size:12.5px;">
+                        ${codigo ? `<span class="badge bg-light text-dark border px-1.5 py-0" style="font-size:12.5px;">${codigo}</span>` : ''}
+                        <span class="text-muted">${marca} • <strong>${unidadBase}</strong></span>
+                    </div>
+                </td>
+                <td class="text-center"><span class="badge ${stock > 0 ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle'}">${stock}</span></td>
+                <td class="text-end text-nowrap">
+                    <div class="fw-bold text-primary precio-visible-catalogo text-nowrap" style="font-size:14px;" data-pventa="${precioVenta}" data-pcliente="${precioCliente}">
+                        <span class="lbl-simbolo-moneda">${escHtml(simboloActual())}</span> <span class="val-num-catalogo">${convertirDesdeSistemaACotizacion(precioVenta).toFixed(2)}</span>
+                    </div>
+                    <small class="text-muted tarifa-lbl-catalogo d-block" style="font-size:12.5px;">P. Venta</small>
+                </td>
+                <td class="text-center pe-3 text-nowrap">
+                    <button type="button" class="btn btn-sm btn-primary fw-bold btn-agregar-cot" onclick="agregarProductoDesdeFila(this, false)"><i class="bi bi-plus-lg"></i><span>Agregar</span></button>
+                    ${tieneSec ? `<button type="button" class="btn btn-sm btn-outline-secondary fw-semibold mt-1 py-0 px-1.5 d-block w-100 text-truncate" style="font-size:12.5px;" onclick="agregarProductoDesdeFila(this, true)" title="Agregar por ${unidadSec}">+ ${unidadSec}</button>` : ''}
+                </td>
+            </tr>`;
+        }).join('');
+        actualizarContadorCatalogo(productos.length);
+        actualizarPreciosCatalogo();
+    }
+
+    async function buscarCatalogo(secuencia) {
+        const busqueda = document.getElementById('buscarCatalogo');
+        const categoria = document.getElementById('filtroCategoriaCatalogo');
+        const q = (busqueda?.value || '').trim();
+        const catId = categoria?.value || '';
+        if (q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().length < 2) {
+            mostrarEstadoCatalogo('Busca un producto para comenzar', 'Escribe al menos dos letras para mostrar coincidencias.');
+            return;
+        }
+        mostrarEstadoCatalogo('Buscando productos…', 'Cargando coincidencias del catálogo.', 'bi-arrow-repeat');
+        try {
+            const params = new URLSearchParams({ q });
+            if (catId) params.set('categoria', catId);
+            const respuesta = await fetch(`${CATALOGO_URL}?${params.toString()}`, {
+                headers: { 'Accept': 'application/json' }, credentials: 'same-origin'
+            });
+            if (!respuesta.ok) throw new Error('No se pudo consultar el catálogo.');
+            const datos = await respuesta.json();
+            if (secuencia !== secuenciaCatalogo) return;
+            renderizarCatalogo(datos.productos || []);
+        } catch (error) {
+            if (secuencia !== secuenciaCatalogo) return;
+            mostrarEstadoCatalogo('No se pudo cargar el catálogo', 'Intenta nuevamente en unos segundos.', 'bi-exclamation-circle');
+        }
+    }
+
+    function programarBusquedaCatalogo(inmediata = false) {
+        clearTimeout(temporizadorCatalogo);
+        const secuencia = ++secuenciaCatalogo;
+        const q = document.getElementById('buscarCatalogo')?.value || '';
+        if (q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().length < 2) {
+            mostrarEstadoCatalogo('Busca un producto para comenzar', 'Escribe al menos dos letras para mostrar coincidencias.');
+            return;
+        }
+        if (inmediata) {
+            buscarCatalogo(secuencia);
+        } else {
+            mostrarEstadoCatalogo('Buscando productos…', 'Cargando coincidencias del catálogo.', 'bi-arrow-repeat');
+            temporizadorCatalogo = setTimeout(() => buscarCatalogo(secuencia), 280);
         }
     }
 
@@ -1105,10 +1118,18 @@
     // Event listeners
     document.addEventListener('DOMContentLoaded', function () {
         const buscador = document.getElementById('buscarCatalogo');
-        if (buscador) buscador.addEventListener('input', filtrarCatalogo);
+        if (buscador) {
+            buscador.addEventListener('input', () => programarBusquedaCatalogo());
+            buscador.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && this.value) {
+                    this.value = '';
+                    programarBusquedaCatalogo();
+                }
+            });
+        }
 
         const filtroCat = document.getElementById('filtroCategoriaCatalogo');
-        if (filtroCat) filtroCat.addEventListener('change', filtrarCatalogo);
+        if (filtroCat) filtroCat.addEventListener('change', () => programarBusquedaCatalogo(true));
 
         const rVenta = document.getElementById('tarifaVenta');
         if (rVenta) rVenta.addEventListener('change', actualizarPreciosCatalogo);

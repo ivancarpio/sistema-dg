@@ -537,16 +537,18 @@
                     <select name="filtro_tipo" class="form-select bg-light">
                         <option value="">Todas las notas</option>
                         <option value="completadas" {{ request('filtro_tipo') == 'completadas' ? 'selected' : '' }}>
-                            🟢 Completadas (Válidas)
+                            Completadas (Válidas)
                         </option>
                         <option value="fisicas" {{ request('filtro_tipo') == 'fisicas' ? 'selected' : '' }}>
-                            📝 Talonario Físico (Manual)
+                            Nota de Venta Física
                         </option>
                         <option value="sistema" {{ request('filtro_tipo') == 'sistema' ? 'selected' : '' }}>
-                            💻 Solo Sistema (SYS)
+                            Solo Sistema
                         </option>
+                        <option value="facturas" {{ request('filtro_tipo') == 'facturas' ? 'selected' : '' }}>Facturas</option>
+                        <option value="boletas" {{ request('filtro_tipo') == 'boletas' ? 'selected' : '' }}>Boletas</option>
                         <option value="anuladas" {{ request('filtro_tipo') == 'anuladas' ? 'selected' : '' }}>
-                            🔴 Solo Anuladas
+                            Solo Anuladas
                         </option>
                     </select>
                 </div>

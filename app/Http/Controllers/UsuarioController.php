@@ -63,9 +63,11 @@ class UsuarioController extends Controller
         if ($request->rol === 'admin') {
             $permisos = $catalogoKeys;
         } elseif (auth()->user()->rol !== 'admin') {
-            // Un no-admin no puede otorgar permisos que él mismo no posee
             $misPermisos = auth()->user()->permisos ?? [];
             $permisos = array_values(array_intersect($permisos, $misPermisos));
+        }
+        if ($request->rol !== 'admin') {
+            $permisos = array_values(array_diff($permisos, ['anular_ventas', 'tipo_cambio', 'finanzas', 'reportes', 'rrhh', 'usuarios', 'configuracion']));
         }
 
         $user = new User();
@@ -114,9 +116,9 @@ class UsuarioController extends Controller
 
         // Evitar que el único admin se degrade a cajero
         if ($user->rol === 'admin' && $request->rol !== 'admin') {
-            $adminCount = User::where('rol', 'admin')->count();
-            if ($adminCount <= 1) {
-                return back()->withErrors(['No puedes quitar el rol de Administrador al único administrador registrado en el sistema.']);
+            $adminsActivos = User::where('rol', 'admin')->where('activo', true)->count();
+            if ($user->activo && $adminsActivos <= 1) {
+                return back()->withErrors(['No puedes quitar el rol de Administrador al único Administrador activo del sistema.']);
             }
         }
 
@@ -127,6 +129,9 @@ class UsuarioController extends Controller
         } elseif (auth()->user()->rol !== 'admin') {
             $misPermisos = auth()->user()->permisos ?? [];
             $permisos = array_values(array_intersect($permisos, $misPermisos));
+        }
+        if ($request->rol !== 'admin') {
+            $permisos = array_values(array_diff($permisos, ['anular_ventas', 'tipo_cambio', 'finanzas', 'reportes', 'rrhh', 'usuarios', 'configuracion']));
         }
 
         $user->name             = trim($request->name);
@@ -163,9 +168,9 @@ class UsuarioController extends Controller
             if (auth()->user()->rol !== 'admin') {
                 return back()->withErrors(['Solo un Administrador puede eliminar otra cuenta de Administrador.']);
             }
-            $adminCount = User::where('rol', 'admin')->count();
-            if ($adminCount <= 1) {
-                return back()->withErrors(['No puedes eliminar al único Administrador del sistema.']);
+            $adminsActivos = User::where('rol', 'admin')->where('activo', true)->count();
+            if ($user->activo && $adminsActivos <= 1) {
+                return back()->withErrors(['No puedes eliminar al único Administrador activo del sistema.']);
             }
         }
 
@@ -173,7 +178,7 @@ class UsuarioController extends Controller
             || \App\Models\ArqueoCaja::where('id_usuario', $id)->exists()
             || \App\Models\Movimiento::where('id_usuario', $id)->exists();
         if ($tieneHistorial) {
-            return back()->withErrors(["No se puede eliminar al usuario '{$user->name}' porque posee ventas, arqueos o movimientos históricos registrados. Para bloquearle el acceso, edita su cuenta y retira sus permisos."]);
+            return back()->withErrors(["No se puede eliminar al usuario '{$user->name}' porque posee ventas, arqueos o movimientos históricos registrados. Para suspender su acceso, usa la opción Inhabilitar acceso."]);
         }
 
         try {
@@ -183,5 +188,39 @@ class UsuarioController extends Controller
         } catch (\Throwable $e) {
             return back()->withErrors(["No se pudo eliminar al usuario '{$user->name}' porque tiene registros vinculados en auditoría."]);
         }
+    }
+
+    public function toggleActivo($id)
+    {
+        if (!auth()->check() || !auth()->user()->tienePermiso('usuarios')) {
+            return redirect('/pos')->with('error', 'Acceso denegado.');
+        }
+
+        if ((int) auth()->id() === (int) $id) {
+            return back()->withErrors(['No puedes inhabilitar tu propia cuenta mientras tienes la sesión abierta.']);
+        }
+
+        $user = User::findOrFail($id);
+
+        if ($user->rol === 'admin' && auth()->user()->rol !== 'admin') {
+            return back()->withErrors(['Solo un Administrador puede cambiar el acceso de otra cuenta Administrador.']);
+        }
+
+        if ($user->activo && $user->rol === 'admin') {
+            $adminsActivos = User::where('rol', 'admin')->where('activo', true)->count();
+            if ($adminsActivos <= 1) {
+                return back()->withErrors(['No puedes inhabilitar al único Administrador activo del sistema.']);
+            }
+        }
+
+        $user->activo = !$user->activo;
+        $user->save();
+        if (!$user->activo) {
+            Cache::forget('user_online_' . $user->id);
+        }
+
+        return back()->with('success', $user->activo
+            ? "Se habilitó el acceso de '{$user->name}'."
+            : "Se inhabilitó el acceso de '{$user->name}'.");
     }
 }

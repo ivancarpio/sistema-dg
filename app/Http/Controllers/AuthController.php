@@ -25,6 +25,16 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials)) {
+            if (Auth::user()->activo === false) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors([
+                    'email' => 'El acceso de esta cuenta está inhabilitado. Contacta al administrador.',
+                ])->onlyInput('email');
+            }
+
             $request->session()->regenerate();
             $request->session()->put('last_activity_time', time());
 

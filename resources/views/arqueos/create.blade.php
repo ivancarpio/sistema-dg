@@ -122,13 +122,13 @@
                                 onchange="window.location='?periodo={{ $periodo }}&metodo_pago='+this.value">
                                 <option value="">Todo</option>
                                 <option value="Efectivo" {{ request('metodo_pago') == 'Efectivo' ? 'selected' : '' }}>
-                                    💵 Efectivo
+                                    Efectivo
                                 </option>
                                 <option value="QR" {{ request('metodo_pago') == 'QR' ? 'selected' : '' }}>
-                                    📱 QR
+                                    QR
                                 </option>
                                 <option value="Por Pagar" {{ request('metodo_pago') == 'Por Pagar' ? 'selected' : '' }}>
-                                    ⏳ Solo con deuda
+                                    Solo con deuda
                                 </option>
                             </select>
                         </div>

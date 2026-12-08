@@ -18,10 +18,6 @@
         </div>
 
         <div class="d-flex flex-wrap gap-2 w-100 w-md-auto justify-content-start justify-content-md-end">
-            <a href="{{ route('finanzas.cajachica.excel', request()->query()) }}" class="btn btn-outline-success d-inline-flex align-items-center gap-1 px-3 py-2 rounded-3 shadow-sm fw-semibold">
-                <i class="bi bi-file-earmark-excel"></i>
-                <span class="d-none d-sm-inline">Exportar</span>
-            </a>
             <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-1 px-3 py-2 rounded-3 shadow-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#modalAjuste">
                 <i class="bi bi-sliders"></i>
                 <span>Ajuste</span>

@@ -269,11 +269,11 @@
             <label class="form-label small fw-bold text-muted mb-1">Estado de Stock</label>
             <select name="estado_stock" class="form-select bg-light">
                 <option value="">Todos los stocks</option>
-                <option value="con_stock" {{ request('estado_stock') == 'con_stock' ? 'selected' : '' }}>🟢 Con Stock (>0)</option>
-                <option value="optimo" {{ request('estado_stock') == 'optimo' ? 'selected' : '' }}>🟢 Stock Óptimo</option>
-                <option value="alerta" {{ request('estado_stock') == 'alerta' ? 'selected' : '' }}>🟡 Por Agotarse</option>
-                <option value="critico" {{ request('estado_stock') == 'critico' ? 'selected' : '' }}>🔴 Críticos (≤ Mín)</option>
-                <option value="agotado" {{ request('estado_stock') == 'agotado' ? 'selected' : '' }}>⚫ Agotados (0)</option>
+                <option value="con_stock" {{ request('estado_stock') == 'con_stock' ? 'selected' : '' }}>Con Stock (>0)</option>
+                <option value="optimo" {{ request('estado_stock') == 'optimo' ? 'selected' : '' }}>Stock Óptimo</option>
+                <option value="alerta" {{ request('estado_stock') == 'alerta' ? 'selected' : '' }}>Por Agotarse</option>
+                <option value="critico" {{ request('estado_stock') == 'critico' ? 'selected' : '' }}>Críticos (≤ Mín)</option>
+                <option value="agotado" {{ request('estado_stock') == 'agotado' ? 'selected' : '' }}>Agotados (0)</option>
             </select>
         </div>
 
