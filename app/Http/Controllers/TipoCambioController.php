@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Configuracion;
 use App\Models\TipoCambio;
 use App\Services\TipoCambioService;
-use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -24,16 +23,8 @@ class TipoCambioController extends Controller
      */
     public function actual(): JsonResponse
     {
-        $actual = $this->tipoCambioService->actual();
-
-        return response()->json([
-            'success' => true,
-            'tasa_venta' => (float)$actual->tasa_venta,
-            'tasa_compra' => (float)$actual->tasa_compra,
-            'consultado_en' => Carbon::parse($actual->consultado_en)->format('d/m/Y H:i'),
-            'hace_cuanto' => Carbon::parse($actual->consultado_en)->diffForHumans(),
-            'fuente' => $actual->fuente,
-        ]);
+        return response()->json($this->datosTasa($this->tipoCambioService->actual()))
+            ->header('Cache-Control', 'no-store');
     }
 
     /**
@@ -55,25 +46,32 @@ class TipoCambioController extends Controller
                 return response()->json([
                     'success' => false,
                     'message' => 'No se pudo sincronizar con Ragnar Capital. Se mantiene la última cotización guardada.',
-                ], 500);
+                ], 503);
             }
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Tipo de cambio sincronizado en tiempo real con Ragnar Capital.',
-                'tasa_venta' => (float)$registro->tasa_venta,
-                'tasa_compra' => (float)$registro->tasa_compra,
-                'consultado_en' => Carbon::parse($registro->consultado_en)->format('d/m/Y H:i:s'),
-                'hace_cuanto' => 'Hace un momento',
-                'fuente' => $registro->fuente,
-            ]);
+            return response()->json($this->datosTasa($registro));
         } catch (\Throwable $e) {
             Log::error("Error actualizando tipo de cambio via AJAX: " . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Error al conectar con la API: ' . $e->getMessage(),
-            ], 500);
+                'message' => 'No se pudo consultar a Ragnar. Se conserva el último valor disponible.',
+            ], 503);
         }
+    }
+
+    private function datosTasa(TipoCambio $registro): array
+    {
+        return [
+            'success' => true,
+            'tasa_venta' => (float) $registro->tasa_venta,
+            'tasa_compra' => (float) $registro->tasa_compra,
+            'consultado_en' => $registro->consultado_en?->format('d/m/Y H:i:s'),
+            'hace_cuanto' => $registro->consultado_en?->diffForHumans(),
+            'timestamp' => $registro->consultado_en?->timestamp ?? 0,
+            'id' => $registro->id ?? 0,
+            'fuente' => $registro->fuente,
+            'verificada' => $this->tipoCambioService->estaVerificado($registro),
+        ];
     }
 
     /**
@@ -97,20 +95,19 @@ class TipoCambioController extends Controller
         $monto = (float)$request->input('monto');
         $direccion = $request->input('direccion');
         $tipo = $request->input('tipo', 'venta');
+        $actual = $this->tipoCambioService->actual();
 
         if ($direccion === 'pen_a_bob') {
-            $resultado = $this->tipoCambioService->convertirPenABob($monto, $tipo);
+            $resultado = $this->tipoCambioService->convertirPenABob($monto, $tipo, $actual);
         } else {
-            $resultado = $this->tipoCambioService->convertirBobAPen($monto, $tipo);
+            $resultado = $this->tipoCambioService->convertirBobAPen($monto, $tipo, $actual);
         }
-
-        $actual = $this->tipoCambioService->actual();
 
         return response()->json([
             'success' => true,
             'monto_origen' => $monto,
             'monto_convertido' => $resultado,
-            'tasa_aplicada' => $tipo === 'compra' ? (float)$actual->tasa_compra : (float)$actual->tasa_venta,
+            'tasa_aplicada' => (float) ($tipo === 'compra' && $actual->tasa_compra ? $actual->tasa_compra : $actual->tasa_venta),
             'tipo' => $tipo,
             'direccion' => $direccion,
         ]);

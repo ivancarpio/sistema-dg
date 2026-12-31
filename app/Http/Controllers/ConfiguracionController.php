@@ -268,6 +268,19 @@ class ConfiguracionController extends Controller
     // ==========================================
     // AJUSTES GENERALES Y CONFIGURACIÓN QR
     // ==========================================
+    public function actualizarNombreSistema(Request $request)
+    {
+        $datos = $request->validate([
+            'nombre_sistema' => 'present|nullable|string|max:80',
+        ], [
+            'nombre_sistema.max' => 'El nombre del sistema puede tener hasta 80 caracteres.',
+        ]);
+
+        Configuracion::set('nombre_sistema', $datos['nombre_sistema'], 'Nombre visible en el menú y en el inicio de sesión');
+
+        return back()->with('success', 'Nombre del sistema actualizado.');
+    }
+
     public function updateAjustes(Request $request)
     {
         // Switch de QR

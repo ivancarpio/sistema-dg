@@ -276,11 +276,13 @@
     }
 
     /* Animación de giro para botón Actualizar Catálogo */
-    /* Segmented pill selector para unidades duales en POS */
+    /* Selector de presentaciones en POS */
+    .selector-unidades-row { flex-wrap: wrap; }
     .grupo-unidades-pos {
         border: 1px solid #cbd5e1 !important;
         background-color: #f1f5f9;
         display: inline-flex;
+        flex-wrap: wrap;
         padding: 2px !important;
     }
     .btn-toggle-unidad {
@@ -527,6 +529,7 @@
                             $factorSec = $tieneSec ? floatval($producto->factor_conversion ?? 1) : 1;
                             $pVentaSec = $tieneSec ? $producto->getPrecioSecundarioPara('Ocasional') : 0;
                             $pClienteSec = $tieneSec ? $producto->getPrecioSecundarioPara('Regular') : 0;
+                            $mediaCaja = $producto->mediaCaja();
                             $tienePClienteSec = $tieneSec && (($producto->precio_cliente_secundario !== null && $producto->precio_cliente_secundario > 0) || ($producto->precio_venta_secundario !== null && $producto->precio_venta_secundario > 0));
                         @endphp
                         <tr class="fila-producto" 
@@ -547,6 +550,7 @@
                             data-precio-venta-secundario="{{ $pVentaSec }}"
                             data-precio-cliente-secundario="{{ $pClienteSec }}"
                             data-tiene-precio-cliente-sec="{{ $tienePClienteSec ? '1' : '0' }}"
+                            data-media-caja='@json($mediaCaja)'
                             data-unidad-activa="base"
                             data-precio-venta="{{ $producto->precio_venta }}"
                             data-precio-cliente="{{ $pClienteBase }}"
@@ -575,6 +579,11 @@
                                             <button type="button" class="btn btn-xs py-0.5 px-2 rounded-pill fw-bold btn-toggle-unidad" data-tipo="secundaria" style="font-size: 0.78125rem;">
                                                 <i class="bi bi-boxes me-0.5"></i>{{ $unidadSec }} (x{{ number_format($factorSec, 0) }})
                                             </button>
+                                            @if($mediaCaja)
+                                                <button type="button" class="btn btn-xs py-0.5 px-2 rounded-pill fw-bold btn-toggle-unidad" data-tipo="media_caja" style="font-size: 0.78125rem;">
+                                                    Media caja (x{{ $mediaCaja['factor'] }})
+                                                </button>
+                                            @endif
                                         </div>
                                     </div>
                                 @else
@@ -766,8 +775,8 @@
                             </span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center text-muted mt-1" style="font-size: 0.78125rem;">
-                            <span><i class="bi bi-arrow-repeat text-success me-0.5"></i> Cotización Ragnar</span>
-                            <span>Tasa Venta: 1 Sol = <strong>Bs. {{ number_format($tipoCambio->tasa_venta ?? 3.6, 2) }}</strong></span>
+                            <span data-tc-estado>{{ $tipoCambio->consultado_en?->format('d/m/Y H:i') ?? 'Tasa de referencia' }}</span>
+                            <span>1 S/ = <strong>Bs. <span data-tc-venta>{{ number_format($tipoCambio->tasa_venta, 2) }}</span></strong></span>
                         </div>
                         @endif
                     </div>
@@ -1149,7 +1158,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Configuración Multimoneda y Tipo de Cambio Ragnar Capital
     const monedaSimbolo = '{{ $monedaSimbolo ?? "Bs." }}';
     const paisOperacion = '{{ $paisOperacion ?? "BO" }}';
-    const tasaVentaPos = {{ (float)($tipoCambio->tasa_venta ?? 3.6) }};
+    let tasaVentaPos = {{ (float)($tipoCambio->tasa_venta ?? 3.6) }};
     const txtTotalEquivalente = document.getElementById('txtTotalEquivalente');
 
     function calcularEquivalente(total) {
@@ -1174,6 +1183,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const txtSubtotal = document.getElementById('txtSubtotal');
     const txtTotal = document.getElementById('txtTotal');
     const inputTotalVenta = document.getElementById('inputTotalVenta');
+    document.addEventListener('tipo-cambio:actualizado', ({ detail: tasa }) => {
+        tasaVentaPos = tasa.tasa_venta;
+        calcularEquivalente(Number(inputTotalVenta.value));
+        if (document.getElementById('modalQR')?.classList.contains('show')) {
+            actualizarEquivalenteQr();
+        }
+    });
     const inputCliente = document.getElementById('inputCliente');
     const inputIdCliente = document.getElementById('inputIdCliente');
     const inputNumeroNota = document.getElementById('inputNumeroNota');
@@ -1369,13 +1385,17 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Abrir Modal QR manualmente a demanda
+    function actualizarEquivalenteQr() {
+        const equivalente = document.getElementById('equivModalQR');
+        if (equivalente && txtTotalEquivalente) {
+            equivalente.textContent = `${txtTotalEquivalente.textContent} (Tasa: ${tasaVentaPos.toFixed(2)})`;
+        }
+    }
+
     window.abrirModalQRManual = function() {
         if (totalModalQR && txtTotal) {
             totalModalQR.textContent = txtTotal.textContent;
-            const equivModal = document.getElementById('equivModalQR');
-            if (equivModal && txtTotalEquivalente) {
-                equivModal.innerHTML = `<i class="bi bi-arrow-repeat me-1"></i> ${txtTotalEquivalente.textContent} (Tasa: ${tasaVentaPos.toFixed(2)})`;
-            }
+            actualizarEquivalenteQr();
         }
         const modalEl = document.getElementById('modalQR');
         if (modalEl && typeof bootstrap !== 'undefined') {
@@ -1736,23 +1756,61 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Función para refrescar precios y etiquetas de una fila según la unidad activa (base o secundaria)
+    function datosPresentacionesPos(fila) {
+        const datos = fila.dataset;
+        const precioVentaBase = Number(datos.precioVentaBase) || 0;
+        const precioVentaSecundario = Number(datos.precioVentaSecundario) || 0;
+        return {
+            unidadBase: datos.unidadBase || 'Pieza',
+            precioVentaBase,
+            precioClienteBase: Number(datos.precioClienteBase) || precioVentaBase,
+            tienePrecioClienteBase: datos.tienePrecioClienteBase === '1',
+            tieneSecundaria: datos.tieneSecundaria === '1',
+            unidadSecundaria: datos.unidadSecundaria || 'Paquete',
+            factorSecundaria: Number(datos.factorSecundaria) || 1,
+            precioVentaSecundario,
+            precioClienteSecundario: Number(datos.precioClienteSecundario) || precioVentaSecundario,
+            tienePrecioClienteSec: datos.tienePrecioClienteSec === '1',
+            mediaCaja: JSON.parse(datos.mediaCaja || 'null'),
+        };
+    }
+
+    function presentacionPos(datos, tipo) {
+        if (tipo === 'media_caja') {
+            const media = datos.mediaCaja;
+            return media && {
+                unidadMedida: 'Media caja',
+                factorConversion: media.factor,
+                precioVenta: media.venta,
+                precioCliente: media.cliente,
+                tienePrecioCliente: media.cliente !== media.venta,
+            };
+        }
+        if (tipo === 'secundaria') {
+            return datos.tieneSecundaria && {
+                unidadMedida: datos.unidadSecundaria,
+                factorConversion: datos.factorSecundaria,
+                precioVenta: datos.precioVentaSecundario,
+                precioCliente: datos.precioClienteSecundario || datos.precioVentaSecundario,
+                tienePrecioCliente: datos.tienePrecioClienteSec,
+            };
+        }
+        return {
+            unidadMedida: datos.unidadBase,
+            factorConversion: 1,
+            precioVenta: datos.precioVentaBase,
+            precioCliente: datos.precioClienteBase || datos.precioVentaBase,
+            tienePrecioCliente: datos.tienePrecioClienteBase,
+        };
+    }
+
+    // Refrescar precios y disponibilidad según la presentación elegida.
     function actualizarFilaSegunUnidad(fila) {
-        if (!fila) return;
         const tipo = fila.dataset.unidadActiva || 'base';
-        const esSec = (tipo === 'secundaria');
-
-        const pVentaBase = parseFloat(fila.dataset.precioVentaBase) || 0;
-        const pClienteBase = parseFloat(fila.dataset.precioClienteBase) || pVentaBase;
-        const tienePCBase = (fila.dataset.tienePrecioClienteBase === '1');
-
-        const pVentaSec = parseFloat(fila.dataset.precioVentaSecundario) || 0;
-        const pClienteSec = parseFloat(fila.dataset.precioClienteSecundario) || pVentaSec;
-        const tienePCSec = (fila.dataset.tienePrecioClienteSec === '1');
-
-        const pVenta = esSec ? pVentaSec : pVentaBase;
-        const pCliente = esSec ? pClienteSec : pClienteBase;
-        const tienePC = esSec ? tienePCSec : tienePCBase;
+        const presentacion = presentacionPos(datosPresentacionesPos(fila), tipo);
+        if (!presentacion) return;
+        const { precioVenta: pVenta, precioCliente: pCliente, tienePrecioCliente: tienePC,
+            unidadMedida: unidadNom, factorConversion } = presentacion;
 
         fila.dataset.precioVenta = pVenta;
         fila.dataset.precioCliente = pCliente;
@@ -1773,22 +1831,15 @@ document.addEventListener('DOMContentLoaded', function() {
             wrapMismo.style.setProperty('display', tienePC ? 'none' : 'block', 'important');
         }
 
-        const unidadNom = esSec ? (fila.dataset.unidadSecundaria || 'Paquete') : (fila.dataset.unidadBase || 'Pieza');
         const lblStock = fila.querySelector('.txt-unidad-stock');
         if (lblStock) {
-            if (esSec) {
-                const factor = parseFloat(fila.dataset.factorSecundaria) || 1;
-                const stkBase = parseInt(fila.dataset.stock) || 0;
-                const equiv = Math.floor(stkBase / factor);
-                lblStock.innerHTML = `<span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-1.5 py-0.5">${unidadNom} (disp: ~${equiv})</span>`;
-            } else {
-                lblStock.textContent = unidadNom;
-            }
+            const equiv = Math.floor((Number(fila.dataset.stock) || 0) / Math.max(1, factorConversion));
+            lblStock.textContent = tipo === 'base' ? unidadNom : `${unidadNom} · ${equiv} disponibles`;
         }
 
         const lblBtn = fila.querySelector('.lbl-btn-agregar');
         if (lblBtn) {
-            lblBtn.textContent = esSec ? `+ ${unidadNom}` : 'Agregar';
+            lblBtn.textContent = tipo === 'base' ? 'Agregar' : unidadNom;
         }
     }
 
@@ -1813,7 +1864,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (btnToggle) {
                 const fila = btnToggle.closest('tr');
                 if (!fila) return;
-                const tipo = btnToggle.dataset.tipo; // 'base' o 'secundaria'
+                const tipo = btnToggle.dataset.tipo;
                 fila.dataset.unidadActiva = tipo;
 
                 fila.querySelectorAll('.btn-toggle-unidad').forEach(b => {
@@ -1838,27 +1889,10 @@ document.addEventListener('DOMContentLoaded', function() {
             const stockBase = parseInt(fila.dataset.stock) || 0;
 
             const tipoUnidad = fila.dataset.unidadActiva || 'base';
-            const esSec = (tipoUnidad === 'secundaria');
-
-            const unidadMedida = esSec
-                ? (fila.dataset.unidadSecundaria || 'Paquete')
-                : (fila.dataset.unidadBase || 'Pieza');
-
-            const factorConversion = esSec
-                ? (parseFloat(fila.dataset.factorSecundaria) || 1)
-                : 1;
-
-            const precioVenta = esSec
-                ? (parseFloat(fila.dataset.precioVentaSecundario) || 0)
-                : (parseFloat(fila.dataset.precioVentaBase) || 0);
-
-            const precioCliente = esSec
-                ? (parseFloat(fila.dataset.precioClienteSecundario) || precioVenta)
-                : (parseFloat(fila.dataset.precioClienteBase) || precioVenta);
-
-            const tienePrecioCliente = esSec
-                ? (fila.dataset.tienePrecioClienteSec === '1')
-                : (fila.dataset.tienePrecioClienteBase === '1');
+            const datosPresentaciones = datosPresentacionesPos(fila);
+            const presentacion = presentacionPos(datosPresentaciones, tipoUnidad);
+            if (!presentacion) return;
+            const { unidadMedida, factorConversion, precioVenta, precioCliente } = presentacion;
 
             const itemKey = `${id}_${tipoUnidad}`;
             const stockMaximo = obtenerMaxPermitidoPos(id, itemKey, stockBase, factorConversion);
@@ -1891,22 +1925,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     codigo: codigo,
                     nombre: nombre,
                     tipoUnidad: tipoUnidad,
-                    unidadMedida: unidadMedida,
-                    factorConversion: factorConversion,
-                    tieneSecundaria: fila.dataset.tieneSecundaria === '1',
-                    unidadBase: fila.dataset.unidadBase || 'Pieza',
-                    unidadSecundaria: fila.dataset.unidadSecundaria || 'Paquete',
-                    factorSecundaria: parseFloat(fila.dataset.factorSecundaria) || 1,
-                    precioVentaBase: parseFloat(fila.dataset.precioVentaBase) || 0,
-                    precioClienteBase: parseFloat(fila.dataset.precioClienteBase) || 0,
-                    tienePrecioClienteBase: fila.dataset.tienePrecioClienteBase === '1',
-                    precioVentaSecundario: parseFloat(fila.dataset.precioVentaSecundario) || 0,
-                    precioClienteSecundario: parseFloat(fila.dataset.precioClienteSecundario) || 0,
-                    tienePrecioClienteSec: fila.dataset.tienePrecioClienteSec === '1',
+                    ...datosPresentaciones,
+                    ...presentacion,
                     stockBase: stockBase,
-                    precioVenta: precioVenta,
-                    precioCliente: precioCliente,
-                    tienePrecioCliente: tienePrecioCliente,
                     precio: precioAUsar,
                     esTarifaCliente: esCliente,
                     cantidad: 1,
@@ -2501,6 +2522,12 @@ document.addEventListener('DOMContentLoaded', function() {
         const hayProductos = carrito.length > 0;
         const hayCliente = inputCliente && inputCliente.value.trim() !== '';
 
+        if (carrito.some(item => item.presentacionNoDisponible)) {
+            btnCobrar.disabled = true;
+            btnCobrar.textContent = 'Revisa las presentaciones del carrito';
+            return;
+        }
+
         if (hayProductos && hayCliente) {
             btnCobrar.disabled = false;
             const total = parseFloat(inputTotalVenta.value) || 0;
@@ -2569,23 +2596,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 ? `<span class="badge" style="font-size: 0.78125rem; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; cursor: pointer;" title="Tarifa Cliente Regular aplicada. Haz clic para alternar a Precio Venta"><i class="bi bi-tag-fill me-0.5"></i>P. Cliente</span>`
                 : `<span class="badge bg-light text-secondary border" style="font-size: 0.78125rem; cursor: pointer;" title="Tarifa Venta Ocasional aplicada. Haz clic para alternar a Precio Cliente">P. Venta</span>`;
 
-            const badgeUnidad = item.tieneSecundaria
-                ? `<span class="badge ${item.tipoUnidad === 'secundaria' ? 'bg-primary text-white' : 'bg-light text-dark border'} fw-bold ms-1" 
-                         style="font-size: 0.78125rem; cursor: pointer; transition: all 0.2s;" 
-                         onclick="toggleUnidadItemCarrito(${index})" 
-                         title="Haz clic para alternar entre ${item.unidadBase || 'Pieza'} y ${item.unidadSecundaria || 'Paquete'}">
-                        ${item.tipoUnidad === 'secundaria' 
-                            ? `<i class="bi bi-boxes me-0.5"></i>${item.unidadMedida} (x${Math.round(item.factorConversion)})` 
-                            : `<i class="bi bi-tag me-0.5"></i>${item.unidadMedida}`}
-                        <i class="bi bi-arrow-left-right opacity-75 ms-1" style="font-size: 0.78125rem;"></i>
-                   </span>`
-                : (item.tipoUnidad === 'secundaria'
-                    ? `<span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle fw-bold ms-1" style="font-size: 0.78125rem;">
-                            <i class="bi bi-boxes me-0.5"></i>${item.unidadMedida} (x${Math.round(item.factorConversion)})
-                       </span>`
-                    : `<span class="badge bg-light text-secondary border fw-normal ms-1" style="font-size: 0.78125rem;">
-                            ${item.unidadMedida}
-                       </span>`);
+            const opcionesUnidad = ['base', 'secundaria', 'media_caja'].flatMap(tipo => {
+                const presentacion = presentacionPos(item, tipo);
+                if (!presentacion && tipo !== item.tipoUnidad) return [];
+                const unidad = presentacion ?? item;
+                const etiqueta = unidad.unidadMedida + (tipo === 'base' ? '' : ` (x${unidad.factorConversion})`);
+                const activa = tipo === (item.tipoUnidad || 'base');
+                const opcion = new Option(presentacion ? etiqueta : etiqueta + ' · no disponible', tipo, activa, activa);
+                opcion.disabled = !presentacion;
+                return [opcion.outerHTML];
+            });
+            const selectorUnidad = opcionesUnidad.length > 1
+                ? `<select class="form-select form-select-sm d-inline-block w-auto ms-1 py-0" aria-label="Presentación"
+                    onchange="cambiarUnidadItemCarrito(${index}, this)">${opcionesUnidad.join('')}</select>`
+                : `<span class="badge bg-light text-secondary border fw-normal ms-1">${item.unidadMedida}</span>`;
 
             const li = document.createElement('li');
             li.className = 'list-group-item bg-white rounded-3 shadow-sm mb-2 p-2.5 border-0';
@@ -2594,7 +2618,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="me-2" style="flex: 1 1 auto; min-width: 0;">
                         <span class="badge bg-light text-secondary border font-monospace me-1" style="font-size: 0.78125rem; padding: 2px 6px;">${item.codigo}</span>
                         <span class="fw-bold text-dark d-inline" style="font-size: 0.88rem; line-height: 1.35; word-break: break-word;">${item.nombre}</span>
-                        ${badgeUnidad}
+                        ${selectorUnidad}
                     </div>
                     <button type="button" class="btn btn-sm btn-link text-danger p-0 btn-eliminar-item text-decoration-none ms-1 flex-shrink-0" data-index="${index}" title="Quitar producto">
                         <i class="bi bi-trash3 fs-5"></i>
@@ -2639,13 +2663,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 <input type="hidden" name="productos[${index}][precio]" value="${item.precio}">
                 <input type="hidden" name="productos[${index}][unidad_medida]" value="${item.unidadMedida || ''}">
                 <input type="hidden" name="productos[${index}][factor_conversion]" value="${item.factorConversion || 1}">
+                <input type="hidden" name="productos[${index}][tipo_unidad]" value="${item.tipoUnidad || 'base'}">
             `);
             if (item.ajustePrecio) {
                 const camposAjuste = {
                     precio_manual: '1',
-                    motivo_precio: item.ajustePrecio.motivo,
+                    motivo_precio: item.ajustePrecio.motivo ?? '',
                     tarifa_precio: item.esTarifaCliente ? 'regular' : 'ocasional',
-                    tipo_unidad: item.tipoUnidad === 'secundaria' ? 'secundaria' : 'base'
                 };
                 Object.entries(camposAjuste).forEach(([campo, valor]) => {
                     const input = document.createElement('input');
@@ -2726,6 +2750,14 @@ document.addEventListener('DOMContentLoaded', function() {
         itemEditandoPrecio = carrito[index];
         if (!itemEditandoPrecio) return;
         formularioPrecio.reset();
+        const opcionCatalogo = formularioPrecio.querySelector('[value="catalogo"]');
+        if (opcionCatalogo) {
+            const derivado = itemEditandoPrecio.tipoUnidad === 'media_caja';
+            opcionCatalogo.disabled = derivado;
+            opcionCatalogo.closest('label').classList.toggle('d-none', derivado);
+            formularioPrecio.querySelector('[data-aviso-precio-media-caja]').classList.toggle('d-none', !derivado);
+            if (derivado) formularioPrecio.querySelector('[value="venta"]').checked = true;
+        }
         tokenPrecio = null;
         alertaPrecio.classList.add('d-none');
         formularioPrecio.elements.precio.value = Number(itemEditandoPrecio.precio).toFixed(2);
@@ -2775,7 +2807,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const controles = Array.from(formularioPrecio.querySelectorAll('input:not([type=hidden])'));
         controles.forEach(control => control.disabled = true);
         try {
-            if (!motivo) throw new Error('Escribe el motivo del cambio de precio.');
+            if (cambiaCatalogo && item.tipoUnidad === 'media_caja') {
+                throw new Error('La tarifa de media caja se calcula a partir del precio del empaque en Productos.');
+            }
             if (cambiaCatalogo && !tokenPrecio) {
                 const campo = (item.esTarifaCliente ? 'precio_cliente' : 'precio_venta') +
                     (item.tipoUnidad === 'secundaria' ? '_secundario' : '');
@@ -2828,7 +2862,8 @@ document.addEventListener('DOMContentLoaded', function() {
             alertaPrecio.textContent = e.message;
             actualizarBotonPrecio();
         } finally {
-            controles.forEach(control => control.disabled = false);
+            controles.forEach(control => control.disabled = control.name === 'alcance_precio'
+                && control.value === 'catalogo' && item.tipoUnidad === 'media_caja');
             botonPrecio.disabled = false;
         }
     });
@@ -2848,35 +2883,32 @@ document.addEventListener('DOMContentLoaded', function() {
         renderizarCarrito();
     };
 
-    // Alternar individualmente la unidad (Pieza <-> Paquete) de un ítem en el carrito
-    window.toggleUnidadItemCarrito = function(index) {
+    window.cambiarUnidadItemCarrito = function(index, selector) {
         const item = carrito[index];
-        if (!item || !item.tieneSecundaria) return;
+        if (!item) return;
 
-        const nuevoTipo = (item.tipoUnidad === 'secundaria') ? 'base' : 'secundaria';
+        const nuevoTipo = selector.value;
+        selector.value = item.tipoUnidad || 'base';
+        const presentacion = presentacionPos(item, nuevoTipo);
+        if (!presentacion) return;
         const nuevoKey = `${item.id}_${nuevoTipo}`;
         if (carrito.some((it, i) => i !== index && it.key === nuevoKey)) {
             alert('Este producto ya se encuentra agregado con esa unidad en otro renglón del carrito.');
             return;
         }
 
-        const esSec = (nuevoTipo === 'secundaria');
-        const nuevoFactor = esSec ? (item.factorSecundaria || 1) : 1;
         const stockBase = item.stockBase || 0;
-        const maxPermitido = obtenerMaxPermitidoPos(item.id, item.key, stockBase, nuevoFactor);
+        const maxPermitido = obtenerMaxPermitidoPos(item.id, item.key, stockBase, presentacion.factorConversion);
         if (maxPermitido < 1) {
-            alert(`Stock insuficiente (${stockBase} u.) para convertir a 1 ${esSec ? (item.unidadSecundaria || 'Paquete') : (item.unidadBase || 'Pieza')}.`);
+            alert(`Stock insuficiente (${stockBase} u.) para vender 1 ${presentacion.unidadMedida}.`);
             return;
         }
 
         if (!quitarPrecioEspecial(item)) return;
         item.tipoUnidad = nuevoTipo;
         item.key = nuevoKey;
-        item.unidadMedida = esSec ? (item.unidadSecundaria || 'Paquete') : (item.unidadBase || 'Pieza');
-        item.factorConversion = nuevoFactor;
-        item.precioVenta = esSec ? (item.precioVentaSecundario || 0) : (item.precioVentaBase || 0);
-        item.precioCliente = esSec ? (item.precioClienteSecundario || item.precioVenta) : (item.precioClienteBase || item.precioVenta);
-        item.tienePrecioCliente = esSec ? item.tienePrecioClienteSec : item.tienePrecioClienteBase;
+        Object.assign(item, presentacion);
+        delete item.presentacionNoDisponible;
 
         item.precio = item.esTarifaCliente ? item.precioCliente : item.precioVenta;
         item.stockMaximo = maxPermitido;
@@ -3003,6 +3035,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const pVentaSec = pVentaSecRaw > 0 ? pVentaSecRaw : pClienteSecRaw;
             const pClienteSec = pClienteSecRaw > 0 ? pClienteSecRaw : pVentaSec;
             const tienePCSec = (pClienteSecRaw > 0);
+            const mediaCaja = p.media_caja ?? null;
 
             const stk = parseInt(p.stock) || 0;
             const minStk = parseInt(p.stock_minimo) || 5;
@@ -3034,6 +3067,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             <button type="button" class="btn btn-xs py-0.5 px-2 rounded-pill fw-bold btn-toggle-unidad" data-tipo="secundaria" style="font-size: 0.78125rem;">
                                 <i class="bi bi-boxes me-0.5"></i>${unidadSec} (x${Math.round(factorSec)})
                             </button>
+                            ${mediaCaja ? `<button type="button" class="btn btn-xs py-0.5 px-2 rounded-pill fw-bold btn-toggle-unidad" data-tipo="media_caja" style="font-size: 0.78125rem;">Media caja (x${mediaCaja.factor})</button>` : ''}
                         </div>
                     </div>`
                 : `<div class="mt-0.5">
@@ -3061,6 +3095,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     data-precio-venta-secundario="${pVentaSec}"
                     data-precio-cliente-secundario="${pClienteSec}"
                     data-tiene-precio-cliente-sec="${tienePCSec ? '1' : '0'}"
+                    data-media-caja='${JSON.stringify(mediaCaja)}'
                     data-unidad-activa="base"
                     data-precio-venta="${pVentaBase}" 
                     data-precio-cliente="${pClienteBase}" 
@@ -3129,56 +3164,48 @@ document.addEventListener('DOMContentLoaded', function() {
                     actualizarTablaProductosDOM(data.productos);
 
                     // Sincronización inteligente de precios y stock con productos ya existentes en el carrito
-                    let preciosSincronizados = 0;
+                    const itemsSincronizados = new Set();
+                    const filasPorId = new Map(Array.from(filasProductos, fila => [fila.dataset.id, fila]));
                     carrito.forEach(cartItem => {
-                        const pDb = data.productos.find(p => String(p.id) === String(cartItem.id));
-                        if (pDb) {
-                            const esSec = (cartItem.tipoUnidad === 'secundaria');
-                            const factor = esSec ? (parseFloat(pDb.factor_conversion) || 1) : 1;
-                            const pVentaSecRaw = parseFloat(pDb.precio_venta_secundario) || 0;
-                            const pClienteSecRaw = parseFloat(pDb.precio_cliente_secundario) || 0;
-                            const nuevoPV = esSec ? (pVentaSecRaw > 0 ? pVentaSecRaw : pClienteSecRaw) : (parseFloat(pDb.precio_venta) || 0);
-                            const tienePC = esSec
-                                ? (pDb.precio_cliente_secundario !== null && pClienteSecRaw > 0)
-                                : (pDb.precio_cliente !== null && parseFloat(pDb.precio_cliente) > 0);
-                            const nuevoPC = tienePC
-                                ? (esSec ? pClienteSecRaw : parseFloat(pDb.precio_cliente))
-                                : nuevoPV;
-
-                            const nuevoStockBase = parseInt(pDb.stock) || 0;
-                            cartItem.stockBase = nuevoStockBase;
-                            cartItem.factorConversion = factor;
-                            const maxReal = obtenerMaxPermitidoPos(cartItem.id, cartItem.key, nuevoStockBase, factor);
-                            cartItem.stockMaximo = maxReal;
-                            if (cartItem.cantidad > maxReal && maxReal >= 1) {
-                                cartItem.cantidad = maxReal;
-                                preciosSincronizados++;
+                        const fila = filasPorId.get(String(cartItem.id));
+                        if (!fila) {
+                            if (cartItem.tipoUnidad === 'media_caja') {
+                                cartItem.mediaCaja = null;
+                                cartItem.stockBase = 0;
+                                cartItem.presentacionNoDisponible = true;
                             }
+                            return;
+                        }
+                        const datos = datosPresentacionesPos(fila);
+                        Object.assign(cartItem, datos);
+                        cartItem.stockBase = Number(fila.dataset.stock) || 0;
+                        const presentacion = presentacionPos(datos, cartItem.tipoUnidad || 'base');
+                        cartItem.presentacionNoDisponible = cartItem.tipoUnidad === 'media_caja' && !presentacion;
+                        if (!presentacion) return;
 
-                            cartItem.precioVentaBase = Number(pDb.precio_venta) || 0;
-                            cartItem.tienePrecioClienteBase = Number(pDb.precio_cliente) > 0;
-                            cartItem.precioClienteBase = cartItem.tienePrecioClienteBase ? Number(pDb.precio_cliente) : cartItem.precioVentaBase;
-                            cartItem.precioVentaSecundario = pVentaSecRaw > 0 ? pVentaSecRaw : pClienteSecRaw;
-                            cartItem.tienePrecioClienteSec = pClienteSecRaw > 0;
-                            cartItem.precioClienteSecundario = pClienteSecRaw > 0 ? pClienteSecRaw : cartItem.precioVentaSecundario;
-                            if (cartItem.precioVenta !== nuevoPV || cartItem.precioCliente !== nuevoPC || cartItem.tienePrecioCliente !== tienePC) {
-                                cartItem.precioVenta = nuevoPV;
-                                cartItem.precioCliente = nuevoPC;
-                                cartItem.tienePrecioCliente = tienePC;
-                                if (!cartItem.ajustePrecio) cartItem.precio = cartItem.esTarifaCliente ? nuevoPC : nuevoPV;
-                                preciosSincronizados++;
-                            }
+                        if (cartItem.precioVenta !== presentacion.precioVenta || cartItem.precioCliente !== presentacion.precioCliente) {
+                            itemsSincronizados.add(cartItem.key);
+                        }
+                        Object.assign(cartItem, presentacion);
+                        if (!cartItem.ajustePrecio) {
+                            cartItem.precio = cartItem.esTarifaCliente ? presentacion.precioCliente : presentacion.precioVenta;
                         }
                     });
-
-                    if (preciosSincronizados > 0) {
-                        renderizarCarrito();
-                    }
+                    carrito.forEach(item => {
+                        item.stockMaximo = obtenerMaxPermitidoPos(item.id, item.key, item.stockBase, item.factorConversion);
+                        if (item.stockMaximo > 0 && item.cantidad > item.stockMaximo) {
+                            item.cantidad = item.stockMaximo;
+                            itemsSincronizados.add(item.key);
+                        }
+                    });
+                    renderizarCarrito();
 
                     // Mostrar notificación de actualización
                     if (toastActualizarPos && txtToastActualizarPos) {
-                        if (preciosSincronizados > 0) {
-                            txtToastActualizarPos.innerHTML = `<strong>¡Catálogo y carrito sincronizados!</strong> Se actualizaron los precios de ${preciosSincronizados} producto(s) en tu carrito sin perder tu avance.`;
+                        if (carrito.some(item => item.presentacionNoDisponible)) {
+                            txtToastActualizarPos.textContent = 'Revisa el carrito. Hay una presentación de media caja que ya no está disponible.';
+                        } else if (itemsSincronizados.size > 0) {
+                            txtToastActualizarPos.innerHTML = `<strong>¡Catálogo y carrito sincronizados!</strong> Se actualizaron los precios o cantidades de ${itemsSincronizados.size} renglón(es).`;
                         } else {
                             txtToastActualizarPos.innerHTML = `<strong>¡Catálogo actualizado!</strong> Se cargaron los precios y existencias más recientes (${data.total} productos con stock). Tu carrito se mantuvo intacto.`;
                         }

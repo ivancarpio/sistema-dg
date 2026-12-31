@@ -155,8 +155,8 @@
                         <tbody id="detalleCambiosPrecios"></tbody>
                     </table>
                 </div>
-                <label for="motivoPrecios" class="form-label fw-bold">Motivo</label>
-                <input id="motivoPrecios" name="motivo" class="form-control" maxlength="255" placeholder="Ej. Nuevo costo del proveedor" required>
+                <label for="motivoPrecios" class="form-label fw-bold">Motivo (opcional)</label>
+                <input id="motivoPrecios" name="motivo" class="form-control" maxlength="255" placeholder="Ej. Nuevo costo del proveedor">
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>

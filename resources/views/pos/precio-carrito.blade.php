@@ -13,8 +13,8 @@
                 <div id="mensajePrecioCarrito" class="alert d-none" role="status"></div>
                 <label class="form-label" for="nuevoPrecioCarrito">Nuevo precio unitario</label>
                 <input id="nuevoPrecioCarrito" class="form-control mb-3" name="precio" type="number" step="0.01" min="0" max="{{ \App\Services\GestionPrecios::MAXIMO }}" required>
-                <label class="form-label" for="motivoPrecioCarrito">Motivo</label>
-                <input id="motivoPrecioCarrito" class="form-control mb-3" name="motivo" maxlength="255" placeholder="Ej. Precio acordado con el cliente" required>
+                <label class="form-label" for="motivoPrecioCarrito">Motivo (opcional)</label>
+                <input id="motivoPrecioCarrito" class="form-control mb-3" name="motivo" maxlength="255" placeholder="Ej. Precio acordado con el cliente">
                 @if(auth()->user()->tienePermiso('productos'))
                     <fieldset>
                         <legend class="fs-6 fw-bold">¿Dónde quieres aplicar el precio?</legend>
@@ -26,6 +26,7 @@
                             <input class="form-check-input flex-shrink-0" type="radio" name="alcance_precio" value="catalogo" required>
                             <span><strong>Esta venta y el catálogo</strong><small class="d-block text-muted">Guarda también la tarifa seleccionada en Productos para futuras ventas.</small></span>
                         </label>
+                        <p class="small text-muted mb-0 d-none" data-aviso-precio-media-caja>La tarifa habitual de media caja se calcula con el precio del empaque en Productos.</p>
                     </fieldset>
                 @else
                     <input type="hidden" name="alcance_precio" value="venta">

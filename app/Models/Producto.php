@@ -27,6 +27,7 @@ class Producto extends Model
         'costo'                     => 'float',
         'stock'                     => 'integer',
         'id_unidad_secundaria'      => 'integer',
+        'vende_media_caja'          => 'boolean',
     ];
 
     /**
@@ -73,6 +74,30 @@ class Producto extends Model
         $tieneFactor = ($this->factor_conversion !== null && $this->factor_conversion > 1);
 
         return $tieneUnidad && ($tienePrecio || $tieneFactor);
+    }
+
+    public static function admiteMitadDeEmpaque(float $contenido): bool
+    {
+        return $contenido >= 2 && fmod($contenido, 2.0) === 0.0;
+    }
+
+    public function mediaCaja(): ?array
+    {
+        if (!$this->vende_media_caja || !$this->tieneUnidadSecundaria()
+            || !self::admiteMitadDeEmpaque((float) $this->factor_conversion)) {
+            return null;
+        }
+
+        $venta = $this->getPrecioSecundarioPara('Ocasional');
+        if ($venta <= 0) {
+            return null;
+        }
+
+        return [
+            'factor' => (int) ($this->factor_conversion / 2),
+            'venta' => round($venta / 2, 2),
+            'cliente' => round($this->getPrecioSecundarioPara('Regular') / 2, 2),
+        ];
     }
 
     // Puente hacia la tabla marcas

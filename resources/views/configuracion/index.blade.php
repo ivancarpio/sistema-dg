@@ -747,6 +747,28 @@
 
                     <!-- Formulario de Datos Comerciales -->
                     <div class="col-lg-8">
+                        @php
+                            $nombreSistemaEditado = old('nombre_sistema', $configuraciones['nombre_sistema'] ?? '');
+                        @endphp
+                        <form action="{{ route('configuracion.nombreSistema') }}" method="POST" class="card border-0 shadow-sm rounded-4 mb-3">
+                            @csrf
+                            <div class="card-body p-4">
+                                <label for="nombreSistema" class="form-label fw-bold">
+                                    <i class="bi bi-window text-primary me-1" aria-hidden="true"></i> Nombre del sistema
+                                </label>
+                                <div class="d-flex flex-column flex-sm-row gap-2">
+                                    <input type="text" id="nombreSistema" name="nombre_sistema"
+                                           class="form-control fw-semibold @error('nombre_sistema') is-invalid @enderror"
+                                           value="{{ is_string($nombreSistemaEditado) ? $nombreSistemaEditado : '' }}"
+                                           maxlength="80" placeholder="Sistema DG" aria-describedby="nombreSistemaAyuda">
+                                    <button type="submit" class="btn btn-outline-primary fw-bold flex-shrink-0">Guardar nombre</button>
+                                </div>
+                                <div id="nombreSistemaAyuda" class="form-text">Se muestra en el menú y al iniciar sesión. Si lo dejas vacío, se usa el nombre predeterminado.</div>
+                                @error('nombre_sistema')
+                                    <div class="invalid-feedback d-block" role="alert">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </form>
                         <div class="card border-0 shadow-sm rounded-4">
                             <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
                                 <h5 class="fw-bold text-dark m-0"><i class="bi bi-building-check text-primary me-2"></i> Información Comercial y Notas de Venta</h5>

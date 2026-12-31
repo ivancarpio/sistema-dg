@@ -295,6 +295,7 @@ Route::middleware(['auth', 'usuario_activo'])->group(function () {
         Route::post('/configuracion/logo', [ConfiguracionController::class, 'updateLogo']);
         Route::get('/configuracion/base-datos/exportar', [ConfiguracionController::class, 'exportarBaseDatos'])->name('configuracion.baseDatos.exportar');
         Route::post('/configuracion/ajustes', [ConfiguracionController::class, 'updateAjustes']);
+        Route::post('/configuracion/nombre-sistema', [ConfiguracionController::class, 'actualizarNombreSistema'])->name('configuracion.nombreSistema');
         Route::post('/configuracion/moneda', [ConfiguracionController::class, 'updateMoneda'])->name('configuracion.moneda');
         Route::post('/configuracion/modalidad-peru', [ConfiguracionController::class, 'updateModalidadPeru'])->name('configuracion.modalidadPeru');
         Route::post('/configuracion/fiscal', [ConfiguracionController::class, 'updateFiscal'])->name('configuracion.fiscal');

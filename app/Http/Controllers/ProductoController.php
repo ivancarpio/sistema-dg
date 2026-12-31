@@ -86,6 +86,7 @@ class ProductoController extends Controller
             'factor_conversion'         => 'nullable|numeric|min:0.01',
             'precio_venta_secundario'   => 'nullable|numeric|min:0',
             'precio_cliente_secundario' => 'nullable|numeric|min:0',
+            'vende_media_caja'          => 'nullable|boolean',
         ]);
 
         $productoTemp = new Producto();
@@ -110,6 +111,7 @@ class ProductoController extends Controller
             $producto->factor_conversion         = $productoTemp->factor_conversion;
             $producto->precio_venta_secundario   = $productoTemp->precio_venta_secundario;
             $producto->precio_cliente_secundario = $productoTemp->precio_cliente_secundario;
+            $producto->vende_media_caja          = $productoTemp->vende_media_caja;
 
             $stockIni = max(0, intval($request->stock_inicial ?? 0));
             $producto->stock = $stockIni;
@@ -159,6 +161,7 @@ class ProductoController extends Controller
             'factor_conversion'         => 'nullable|numeric|min:0.01',
             'precio_venta_secundario'   => 'nullable|numeric|min:0',
             'precio_cliente_secundario' => 'nullable|numeric|min:0',
+            'vende_media_caja'          => 'nullable|boolean',
         ]);
 
         $request->validate([
@@ -214,9 +217,9 @@ class ProductoController extends Controller
                 $cambios[$campo] = [$anterior, $nuevo];
             }
         }
-        $motivo = trim((string) $request->input('motivo_cambio_precio'));
-        if ($cambios && (!$request->boolean('confirmar_cambio_precio') || $motivo === '')) {
-            throw ValidationException::withMessages(['motivo_cambio_precio' => 'Indica el motivo y confirma los nuevos precios.']);
+        $motivo = $request->input('motivo_cambio_precio');
+        if ($cambios && !$request->boolean('confirmar_cambio_precio')) {
+            throw ValidationException::withMessages(['confirmar_cambio_precio' => 'Confirma los nuevos precios.']);
         }
         $producto->save();
         foreach ($cambios as $campo => [$anterior, $nuevo]) {
@@ -249,6 +252,8 @@ class ProductoController extends Controller
                     'factor_conversion'         => $producto->factor_conversion ? floatval($producto->factor_conversion) : 1,
                     'precio_venta_secundario'   => $producto->precio_venta_secundario !== null ? floatval($producto->precio_venta_secundario) : null,
                     'precio_cliente_secundario' => $producto->precio_cliente_secundario !== null ? floatval($producto->precio_cliente_secundario) : null,
+                    'vende_media_caja'          => $producto->vende_media_caja,
+                    'media_caja'                => $producto->mediaCaja(),
                 ]
             ]);
         }
@@ -268,6 +273,9 @@ class ProductoController extends Controller
             ? floatval($request->precio_cliente_secundario) : null;
         $tieneFactor = $request->filled('factor_conversion') && is_numeric($request->factor_conversion);
         $factor = $tieneFactor ? floatval($request->factor_conversion) : 0.0;
+        $vendeMediaCaja = $request->has('vende_media_caja')
+            ? $request->boolean('vende_media_caja')
+            : (bool) $producto->vende_media_caja;
 
         $intentoActivar = $habilitada
             || $request->filled('id_unidad_secundaria')
@@ -287,6 +295,10 @@ class ProductoController extends Controller
                 return 'Debes ingresar al menos un Precio por Empaque (Precio Venta o Precio Cliente) mayor a 0.';
             }
 
+            if ($vendeMediaCaja && !Producto::admiteMitadDeEmpaque($factor)) {
+                return 'Para ofrecer media caja, el empaque debe contener un número par de unidades (mínimo 2).';
+            }
+
             if (($pvs === null || $pvs <= 0) && ($pcs !== null && $pcs > 0)) {
                 $pvs = $pcs;
             } elseif (($pcs === null || $pcs <= 0) && ($pvs !== null && $pvs > 0)) {
@@ -297,13 +309,19 @@ class ProductoController extends Controller
             $producto->factor_conversion         = $factor;
             $producto->precio_venta_secundario   = $pvs;
             $producto->precio_cliente_secundario = $pcs;
+            $producto->vende_media_caja          = $vendeMediaCaja;
             return null;
+        }
+
+        if ($request->boolean('vende_media_caja')) {
+            return 'Configura el empaque completo antes de ofrecer media caja.';
         }
 
         $producto->id_unidad_secundaria      = null;
         $producto->factor_conversion         = 1.00;
         $producto->precio_venta_secundario   = null;
         $producto->precio_cliente_secundario = null;
+        $producto->vende_media_caja          = false;
         return null;
     }
 

@@ -41,6 +41,7 @@ class TipoCambio extends Model
         return $query->where('moneda_origen', $origen)
                      ->where('moneda_destino', $destino)
                      ->orderBy('consultado_en', 'desc')
+                     ->orderByDesc('id')
                      ->first();
     }
 }

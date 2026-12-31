@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Configuracion;
 use App\Services\TipoCambioService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
@@ -27,6 +28,10 @@ class ActualizarTipoCambio extends Command
      */
     public function handle(TipoCambioService $service)
     {
+        if (!Configuracion::modalidadPeruActiva()) {
+            return Command::SUCCESS;
+        }
+
         $this->info("Iniciando consulta de tipo de cambio en Ragnar Capital...");
 
         try {
@@ -41,7 +46,7 @@ class ActualizarTipoCambio extends Command
                 return Command::SUCCESS;
             } else {
                 $this->warn("⚠ No se pudo obtener respuesta de la API. Se conserva el último registro disponible.");
-                return Command::SUCCESS;
+                return Command::FAILURE;
             }
         } catch (\Throwable $e) {
             Log::error("Error en comando tipo-cambio:actualizar: " . $e->getMessage(), [

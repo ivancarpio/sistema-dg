@@ -63,6 +63,13 @@ class Configuracion extends Model
         static::$todosCargados = false;
     }
 
+    public static function nombreSistema(string $predeterminado = 'Sistema DG'): string
+    {
+        $nombre = trim((string) static::get('nombre_sistema'));
+
+        return $nombre === '' ? $predeterminado : $nombre;
+    }
+
     public static function modalidadPeruActiva(): bool
     {
         return static::get('modalidad_peru_activa', '1') === '1';

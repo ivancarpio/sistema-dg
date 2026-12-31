@@ -1,5 +1,5 @@
 services:
-  app:
+  app: &laravel
     build:
       context: .
       dockerfile: docker/Dockerfile
@@ -7,6 +7,13 @@ services:
     restart: unless-stopped
     volumes:
       - ./:/var/www
+  scheduler:
+    <<: *laravel
+    container_name: dg_scheduler_test
+    command: ["php", "artisan", "schedule:work", "--no-interaction", "--verbose"]
+    init: true
+    depends_on:
+      - db
   web:
     image: nginx:alpine
     container_name: dg_web_test

@@ -60,7 +60,10 @@ class PosController extends Controller
         return response()->json([
             'success'   => true,
             'total'     => $productos->count(),
-            'productos' => $productos
+            'productos' => $productos->map(fn (Producto $producto) => [
+                ...$producto->toArray(),
+                'media_caja' => $producto->mediaCaja(),
+            ]),
         ]);
     }
 
@@ -78,9 +81,9 @@ class PosController extends Controller
             'productos.*.cantidad' => 'required|numeric|gt:0',
             'productos.*.precio'   => 'required|numeric|gte:0|max:'.GestionPrecios::MAXIMO,
             'productos.*.precio_manual' => 'nullable|in:1',
-            'productos.*.motivo_precio' => 'nullable|required_if:productos.*.precio_manual,1|string|max:255',
+            'productos.*.motivo_precio' => 'nullable|string|max:255',
             'productos.*.tarifa_precio' => 'nullable|required_if:productos.*.precio_manual,1|in:ocasional,regular',
-            'productos.*.tipo_unidad' => 'nullable|required_if:productos.*.precio_manual,1|in:base,secundaria',
+            'productos.*.tipo_unidad' => 'nullable|required_if:productos.*.precio_manual,1|in:base,secundaria,media_caja',
         ], [
             'cliente.required'             => 'El nombre del cliente es obligatorio.',
             'metodo_pago.required'         => 'Debes seleccionar un método de pago.',
@@ -339,6 +342,28 @@ class PosController extends Controller
                 $unidad = !empty($item['unidad_medida']) ? trim($item['unidad_medida']) : null;
                 $precio = floatval($item['precio']);
 
+                // Bloquear antes de comprobar la presentación y descontar el stock.
+                $producto = Producto::lockForUpdate()->find($idProducto);
+                if (!$producto) {
+                    throw new \RuntimeException("El producto #{$idProducto} ya no está disponible en el catálogo.");
+                }
+
+                $tipoUnidad = $item['tipo_unidad'] ?? 'base';
+                $mediaCaja = null;
+                if ($tipoUnidad === 'media_caja') {
+                    $mediaCaja = $producto->mediaCaja();
+                    if (!$mediaCaja || $factor !== (float) $mediaCaja['factor']) {
+                        throw new \RuntimeException("La media caja de '{$producto->nombre}' cambió. Actualiza el catálogo y revisa el carrito.");
+                    }
+                    if (floor($cant) !== $cant) {
+                        throw new \RuntimeException("Ingresa una cantidad entera de medias cajas para '{$producto->nombre}'.");
+                    }
+                    if (empty($item['precio_manual']) && !in_array($precio, [$mediaCaja['venta'], $mediaCaja['cliente']], true)) {
+                        throw new \RuntimeException("El precio de media caja de '{$producto->nombre}' cambió. Actualiza el catálogo y revisa el carrito.");
+                    }
+                    $unidad = 'Media caja';
+                }
+
                 $detalle = new DetalleVenta();
                 $detalle->id_venta          = $venta->id;
                 $detalle->id_producto       = $idProducto;
@@ -349,18 +374,20 @@ class PosController extends Controller
                 $detalle->subtotal          = round($cant * $precio, 2);
                 $detalle->save();
 
-                // Rebajar stock con bloqueo concurrente y guardar auditoría Kardex
-                $producto = Producto::lockForUpdate()->find($idProducto);
-                if (!$producto) {
-                    throw new \RuntimeException("El producto #{$idProducto} ya no está disponible en el catálogo.");
-                }
                 if (!empty($item['precio_manual'])) {
-                    $esEmpaque = $item['tipo_unidad'] === 'secundaria';
                     $tarifa = $item['tarifa_precio'];
-                    $campo = ($tarifa === 'regular' ? 'precio_cliente' : 'precio_venta').($esEmpaque ? '_secundario' : '');
-                    $precioCatalogo = $esEmpaque ? $producto->getPrecioSecundarioPara($tarifa) : $producto->getPrecioPara($tarifa);
+                    $campo = ($tarifa === 'regular' ? 'precio_cliente' : 'precio_venta').match ($tipoUnidad) {
+                        'secundaria' => '_secundario',
+                        'media_caja' => '_media_caja',
+                        default => '',
+                    };
+                    $precioCatalogo = match ($tipoUnidad) {
+                        'secundaria' => $producto->getPrecioSecundarioPara($tarifa),
+                        'media_caja' => $mediaCaja[$tarifa === 'regular' ? 'cliente' : 'venta'],
+                        default => $producto->getPrecioPara($tarifa),
+                    };
                     app(GestionPrecios::class)->registrar(
-                        $producto, $request->user(), 'pos_venta', $campo, $precioCatalogo, $precio, $item['motivo_precio'], $venta->id,
+                        $producto, $request->user(), 'pos_venta', $campo, $precioCatalogo, $precio, $item['motivo_precio'] ?? null, $venta->id,
                     );
                 }
                 $stockAnterior = intval($producto->stock ?? 0);

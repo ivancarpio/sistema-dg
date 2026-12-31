@@ -543,22 +543,22 @@
     <div class="d-flex align-items-center gap-2 flex-nowrap">
         @if($modalidadPeruActiva)
         <!-- Widget Cotización en Tiempo Real Ragnar Capital (Perú / Bolivia) -->
-        <div class="widget-tc-toolbar" id="widgetTipoCambio" title="Tipo de cambio oficial Ragnar Capital">
-            <div class="tc-flag-tag" title="En vivo: Ragnar Capital">
-                <span class="ems-pulse-dot" style="width: 7px; height: 7px; background-color: #10b981;"></span>
+        <div class="widget-tc-toolbar" id="widgetTipoCambio" title="Tipo de cambio Ragnar Capital">
+            <div class="tc-flag-tag">
+                <span class="ems-pulse-dot bg-secondary" style="width: 7px; height: 7px;"></span>
             </div>
-            <div class="tc-rate-col" title="Tasa Venta: 1 Sol = {{ number_format($tipoCambio->tasa_venta ?? 3.6, 2) }} Bs.">
+            <div class="tc-rate-col" title="Venta en bolivianos por sol">
                 <span class="tc-label">Venta</span>
-                <span class="tc-val" id="tcTxtVenta"><span>Bs.</span> {{ number_format($tipoCambio->tasa_venta ?? 3.6, 2) }}</span>
+                <span class="tc-val"><span>Bs.</span> <strong data-tc-venta>{{ number_format($tipoCambio->tasa_venta, 2) }}</strong></span>
             </div>
             <div class="border-start h-50 mx-0.5" style="border-color: #e2e8f0 !important;"></div>
-            <div class="tc-rate-col" title="Tasa Compra: 1 Sol = {{ number_format($tipoCambio->tasa_compra ?? 3.37, 2) }} Bs.">
+            <div class="tc-rate-col" title="Compra en bolivianos por sol">
                 <span class="tc-label">Compra</span>
-                <span class="tc-val" id="tcTxtCompra"><span>Bs.</span> {{ number_format($tipoCambio->tasa_compra ?? 3.37, 2) }}</span>
+                <span class="tc-val"><span>Bs.</span> <strong data-tc-compra>{{ number_format((float) $tipoCambio->tasa_compra, 2) }}</strong></span>
             </div>
             <div class="d-flex align-items-center gap-1 ms-1">
                 @if(auth()->user()->tienePermiso('tipo_cambio'))
-                    <button type="button" class="btn-tc-action" id="btnSyncTc" onclick="sincronizarTipoCambio()" title="Sincronizar en vivo con Ragnar Capital">
+                    <button type="button" class="btn-tc-action" data-sincronizar-tc onclick="sincronizarTipoCambio()" title="Consultar a Ragnar Capital">
                         <i class="bi bi-arrow-repeat"></i>
                     </button>
                 @endif
@@ -1537,6 +1537,7 @@ function seleccionarMesDirecto(mesDosDigitos) {
 let tcVentaActual = {{ (float)($tipoCambio->tasa_venta ?? 3.6) }};
 let tcCompraActual = {{ (float)($tipoCambio->tasa_compra ?? 3.37) }};
 let modoCalculadora = 'venta'; // 'venta' o 'compra'
+let origenCalculadora = 'soles';
 
 function abrirModalCalculadoraTc() {
     const modalEl = document.getElementById('modalCalculadoraTc');
@@ -1569,10 +1570,12 @@ function cambiarModoCalculadora(modo) {
         btnV.classList.add('btn-outline-primary');
         if (txtTasaActiva) txtTasaActiva.textContent = `Tasa Compra: 1 Sol = Bs. ${tcCompraActual.toFixed(2)}`;
     }
-    calcularDesdeSoles();
+    if (origenCalculadora === 'bolivianos') calcularDesdeBs();
+    else calcularDesdeSoles();
 }
 
 function calcularDesdeSoles() {
+    origenCalculadora = 'soles';
     const inputSoles = document.getElementById('calcInputSoles');
     const inputBs = document.getElementById('calcInputBs');
     if (!inputSoles || !inputBs) return;
@@ -1584,6 +1587,7 @@ function calcularDesdeSoles() {
 }
 
 function calcularDesdeBs() {
+    origenCalculadora = 'bolivianos';
     const inputSoles = document.getElementById('calcInputSoles');
     const inputBs = document.getElementById('calcInputBs');
     if (!inputSoles || !inputBs) return;
@@ -1602,57 +1606,43 @@ function setPresetSoles(monto) {
     }
 }
 
-function sincronizarTipoCambio() {
-    const btn = document.getElementById('btnSyncTc');
-    if (btn) btn.classList.add('spinning');
-    
-    fetch('/tipo-cambio/actualizar', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-        }
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (btn) btn.classList.remove('spinning');
-        if (data.success) {
-            tcVentaActual = parseFloat(data.tasa_venta) || tcVentaActual;
-            tcCompraActual = parseFloat(data.tasa_compra) || tcCompraActual;
-            
-            const elVenta = document.getElementById('tcTxtVenta');
-            const elCompra = document.getElementById('tcTxtCompra');
-            if (elVenta) elVenta.innerHTML = `<span>Bs.</span> ${tcVentaActual.toFixed(2)}`;
-            if (elCompra) elCompra.innerHTML = `<span>Bs.</span> ${tcCompraActual.toFixed(2)}`;
-            
-            const txtTasaActiva = document.getElementById('calcTxtTasaActiva');
-            if (txtTasaActiva) {
-                const tasa = modoCalculadora === 'compra' ? tcCompraActual : tcVentaActual;
-                txtTasaActiva.textContent = `Tasa ${modoCalculadora === 'compra' ? 'Compra' : 'Venta'}: 1 Sol = Bs. ${tasa.toFixed(2)}`;
-            }
-            calcularDesdeSoles();
-            
-            const elHora = document.getElementById('calcTxtHoraSync');
-            if (elHora) elHora.textContent = data.consultado_en;
+document.addEventListener('tipo-cambio:actualizado', ({ detail: tasa }) => {
+    const cambio = tcVentaActual !== tasa.tasa_venta || tcCompraActual !== tasa.tasa_compra;
+    tcVentaActual = tasa.tasa_venta;
+    tcCompraActual = tasa.tasa_compra;
+    const widget = document.getElementById('widgetTipoCambio');
+    if (widget) {
+        widget.title = document.getElementById('calcTxtHoraSync').textContent;
+        const punto = widget.querySelector('.ems-pulse-dot');
+        punto.classList.toggle('bg-success', tasa.verificada);
+        punto.classList.toggle('bg-secondary', !tasa.verificada);
+    }
+    if (cambio) cambiarModoCalculadora(modoCalculadora);
+});
 
-            // Toast feedback
-            if (typeof window.mostrarAlertaFlotante === 'function') {
-                window.mostrarAlertaFlotante(`TC actualizado — Venta: Bs. ${tcVentaActual.toFixed(2)} | Compra: Bs. ${tcCompraActual.toFixed(2)}`, 'success', 3500);
-            }
-        } else {
-            if (typeof window.mostrarAlertaFlotante === 'function') {
-                window.mostrarAlertaFlotante(data.message || 'No se pudo obtener una nueva tasa desde Ragnar Capital.', 'warning', 4500);
-            }
+async function sincronizarTipoCambio() {
+    const botones = document.querySelectorAll('[data-sincronizar-tc]');
+    if ([...botones].some(boton => boton.disabled)) return;
+    botones.forEach(boton => { boton.disabled = true; });
+
+    try {
+        const respuesta = await fetch(@js(route('tipo-cambio.actualizar')), {
+            method: 'POST',
+            headers: { Accept: 'application/json', 'X-CSRF-TOKEN': @js(csrf_token()) },
+        });
+        const datos = await respuesta.json();
+        if (!respuesta.ok || !datos.success) {
+            throw new Error(datos.message || 'No se pudo consultar a Ragnar.');
         }
-    })
-    .catch(err => {
-        if (btn) btn.classList.remove('spinning');
-        console.error('Error al sincronizar tipo de cambio:', err);
-        if (typeof window.mostrarAlertaFlotante === 'function') {
-            window.mostrarAlertaFlotante('Error de conexión al actualizar el tipo de cambio.', 'danger', 4500);
-        }
-    });
+
+        document.dispatchEvent(new CustomEvent('tipo-cambio:sincronizado', { detail: datos }));
+        window.mostrarAlertaFlotante?.('Tipo de cambio verificado con Ragnar.', 'success', 3500);
+    } catch (error) {
+        document.dispatchEvent(new CustomEvent('tipo-cambio:sincronizado'));
+        window.mostrarAlertaFlotante?.('No se pudo verificar la tasa. Se conserva el último valor disponible.', 'warning', 4500);
+    } finally {
+        botones.forEach(boton => { boton.disabled = false; });
+    }
 }
 
 function alternarMonedaSistemaInicio(nuevoPais) {
@@ -1761,12 +1751,12 @@ function alternarMonedaSistemaInicio(nuevoPais) {
             <div class="modal-footer d-flex justify-content-between align-items-center">
                 <span class="text-muted" style="font-size: 0.8125rem;">
                     <i class="bi bi-clock-history me-1"></i>
-                    <span id="calcTxtHoraSync">{{ isset($tipoCambio) ? $tipoCambio->consultado_en->format('d/m/Y H:i') : '' }}</span>
+                    <span id="calcTxtHoraSync" data-tc-estado>{{ $tipoCambio->consultado_en?->format('d/m/Y H:i') ?? 'Pendiente de verificar con Ragnar' }}</span>
                 </span>
                 <div class="d-flex gap-2">
                     <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cerrar</button>
                     @if(auth()->user()->tienePermiso('tipo_cambio'))
-                        <button type="button" class="btn btn-primary fw-bold" onclick="sincronizarTipoCambio()">
+                        <button type="button" class="btn btn-primary fw-bold" data-sincronizar-tc onclick="sincronizarTipoCambio()">
                             <i class="bi bi-arrow-repeat me-1"></i> Actualizar tasa
                         </button>
                     @endif

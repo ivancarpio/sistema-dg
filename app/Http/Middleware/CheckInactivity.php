@@ -45,6 +45,11 @@ class CheckInactivity
                 return redirect()->route('login')->with('warning', 'Tu sesión se cerró automáticamente por inactividad (15 minutos sin uso). Por tu seguridad, vuelve a ingresar.');
             }
 
+            if ($request->routeIs('tipo-cambio.actual')
+                || ($request->routeIs('cotizaciones.index') && $request->boolean('refrescar_tc'))) {
+                return $next($request);
+            }
+
             // Actualizar la marca de tiempo de la última actividad y estado de conexión
             session(['last_activity_time' => time()]);
             $user = Auth::user();

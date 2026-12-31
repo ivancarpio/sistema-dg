@@ -88,9 +88,10 @@
         }
     }
     .cot-header-card {
-        background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);
-        border-radius: 14px;
-        color: #fff;
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
     }
     .catalog-scroll::-webkit-scrollbar {
         width: 6px;
@@ -103,7 +104,7 @@
         transition: background-color 0.15s ease;
     }
     .fila-catalogo-prod:hover {
-        background-color: #f0f9ff !important;
+        background-color: var(--surface-subtle) !important;
     }
     .prod-nombre-wrap {
         display: -webkit-box;
@@ -124,25 +125,24 @@
         border-radius: 8px !important;
     }
     .tipo-pill-btn {
-        cursor: pointer;
-        border: 2px solid #cbd5e1;
-        border-radius: 10px;
-        padding: 10px 12px;
-        transition: all 0.15s ease;
-        background: #fff;
+        border: 1px solid var(--border-input);
+        border-radius: var(--radius-control);
+        background: var(--surface-card);
+        color: var(--text-primary);
         height: 100%;
     }
-    .tipo-pill-btn.active-cliente {
-        border-color: #0284c7;
-        background: #f0f9ff;
-        color: #0369a1;
-        box-shadow: 0 2px 8px rgba(2, 132, 199, 0.15);
+    .tipo-pill-btn:hover {
+        border-color: var(--color-primary);
+        background: var(--surface-subtle);
     }
-    .tipo-pill-btn.active-tienda {
-        border-color: #7c3aed;
-        background: #f5f3ff;
-        color: #5b21b6;
-        box-shadow: 0 2px 8px rgba(124, 58, 237, 0.15);
+    .tipo-pill-btn:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+    }
+    .tipo-pill-btn[aria-pressed="true"] {
+        border-color: var(--color-primary);
+        background: var(--color-primary-subtle);
+        color: var(--color-primary-hover);
     }
     .cot-table-items th {
         font-size: 12.5px;
@@ -157,9 +157,9 @@
         vertical-align: middle;
     }
     .total-panel {
-        background: linear-gradient(135deg, #f8fafc 0%, #f0f9ff 100%);
-        border: 2px solid #bae6fd;
-        border-radius: 14px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-control);
     }
     .btn-cantidad-step {
         width: 28px;
@@ -175,42 +175,37 @@
 
 <div class="container-fluid px-0 py-0">
     <!-- ENCABEZADO -->
-    <div class="cot-header-card p-3 px-3 px-md-4 mb-3 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="cot-header-card p-3 px-md-4 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                <span class="badge bg-info text-dark fw-bold">{{ $esEdicion ? 'EDICIÓN' : ($origen ? 'RECOTIZACIÓN CON TC DE HOY' : 'NUEVA COTIZACIÓN') }}</span>
-                <span class="badge bg-white bg-opacity-25 text-white fw-semibold">{{ $numeroSugerido }}</span>
-                <span class="badge bg-white bg-opacity-25 text-white fw-semibold">
-                    <i class="bi bi-currency-exchange me-1"></i>TC Hoy: 1 S/ = Bs. {{ number_format($tasaDefault, 2) }}
-                </span>
-            </div>
-            <h4 class="fw-bold mb-0">
-                <i class="bi bi-file-earmark-text-fill me-2"></i>
-                {{ $esEdicion ? 'Editar Cotización ' . $cotizacion->numero_cotizacion : ($origen ? 'Recotizar Proforma (' . $origen->numero_cotizacion . ')' : 'Nueva Cotización y Proforma') }}
-            </h4>
-            <div class="small mt-1" style="color: #cbd5e1;">
-                Agrega productos de tu catálogo o conceptos libres, guarda el historial del tipo de cambio del día y genera PDF o WhatsApp al instante.
-            </div>
+            <h3 class="fw-bold mb-0">
+                {{ $esEdicion ? 'Editar cotización ' . $cotizacion->numero_cotizacion : ($origen ? 'Recotizar ' . $origen->numero_cotizacion : 'Nueva cotización') }}
+            </h3>
+            @if($modalidadPeruActiva)
+                <p class="small text-secondary mb-0 mt-1">Tipo de cambio de Ragnar <strong>1 S/ = Bs. <span data-tc-venta>{{ number_format($tasaDefault, 2) }}</span></strong></p>
+                <p class="small text-secondary mb-0" data-tc-estado>{{ $tipoCambio->consultado_en?->format('d/m/Y H:i') ?? 'Tasa de referencia' }}</p>
+            @endif
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('cotizaciones.index') }}" class="btn btn-outline-light btn-sm fw-semibold px-3">
-                <i class="bi bi-arrow-left me-1"></i> Volver al Historial
+            <a href="{{ route('cotizaciones.index') }}" class="btn btn-outline-secondary fw-semibold">
+                <i class="bi bi-arrow-left me-1"></i> Volver a cotizaciones
             </a>
             @if($esEdicion)
-                <a href="{{ route('cotizaciones.pdf', $cotizacion->id) }}" target="_blank" class="btn btn-light btn-sm fw-bold text-danger">
-                    <i class="bi bi-file-earmark-pdf-fill me-1"></i> Descargar PDF
+                <a href="{{ route('cotizaciones.pdf', $cotizacion->id) }}" target="_blank" class="btn btn-outline-secondary fw-semibold">
+                    <i class="bi bi-file-earmark-pdf me-1"></i> Descargar PDF
                 </a>
             @endif
         </div>
     </div>
 
     @if($origen && !$esEdicion)
-        <div class="alert alert-warning border border-warning-subtle shadow-sm rounded-3 py-2.5 px-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="alert alert-light border rounded-3 py-2 px-3 mb-3">
             <div class="small text-dark">
-                <i class="bi bi-arrow-repeat text-warning-emphasis fs-6 me-1"></i>
-                <strong>Recotización basada en {{ $origen->numero_cotizacion }}</strong>
-                (cotizada el {{ $origen->fecha?->format('d/m/Y H:i') }} con tasa <strong>1 S/ = Bs. {{ number_format(floatval($origen->tasa_cambio_aplicada ?? $tasaDefault), 2) }}</strong>).
-                Los precios han sido ajustados automáticamente a la tasa de hoy (<strong>1 S/ = Bs. {{ number_format($tasaDefault, 2) }}</strong>). Revisa y guarda para crear la nueva cotización conservando la anterior como respaldo.
+                <i class="bi bi-arrow-repeat text-secondary me-1"></i>
+                Cotización original del {{ $origen->fecha?->format('d/m/Y H:i') }}.
+                @if($modalidadPeruActiva)
+                    Tasa aplicada <strong>1 S/ = Bs. {{ number_format(floatval($origen->tasa_cambio_aplicada ?? $tasaDefault), 2) }}</strong>.
+                    Revisa los precios ajustados con la tasa de hoy antes de guardar.
+                @endif
             </div>
         </div>
     @endif
@@ -274,7 +269,7 @@
                             <label class="btn btn-outline-primary fw-semibold py-0 px-2" for="tarifaVenta">P. Venta</label>
 
                             <input type="radio" class="btn-check" name="tarifa_catalogo" id="tarifaCliente" value="cliente">
-                            <label class="btn btn-outline-success fw-semibold py-0 px-2" for="tarifaCliente">Ferretería / Cliente</label>
+                            <label class="btn btn-outline-primary fw-semibold py-0 px-2" for="tarifaCliente">Ferretería / Cliente</label>
                         </div>
                     </div>
 
@@ -319,6 +314,7 @@
                     @method('PUT')
                 @endif
                 <input type="hidden" name="accion_post" id="accionPostInput" value="guardar">
+                <input type="hidden" name="modo_tc" id="modoTcCotizacion" value="{{ old('modo_tc', $esEdicion ? 'conservar' : 'ragnar') }}">
                 <input type="hidden" name="id_cliente" id="idClienteInput" value="{{ old('id_cliente', $basePrefill->id_cliente ?? '') }}">
                 <input type="hidden" name="cotizacion_origen_id" value="{{ old('cotizacion_origen_id', $origen->id ?? ($cotizacion->cotizacion_origen_id ?? '')) }}">
 
@@ -339,26 +335,18 @@
 
                         <div class="row g-2 mb-3">
                             <div class="col-12 col-sm-6">
-                                <div class="tipo-pill-btn {{ $tipoInicial === 'cliente' ? 'active-cliente' : '' }}" id="pillTipoCliente" onclick="seleccionarTipoCotizacion('cliente')">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <i class="bi bi-person-fill fs-4 text-primary"></i>
-                                        <div>
-                                            <div class="fw-bold small">Para un Cliente</div>
-                                            <div class="text-muted" style="font-size: 12.5px;">Cliente final, obra o frecuente</div>
-                                        </div>
-                                    </div>
-                                </div>
+                                <button type="button" class="btn tipo-pill-btn w-100 text-start p-2 d-flex align-items-center gap-2"
+                                        id="pillTipoCliente" aria-pressed="{{ $tipoInicial === 'cliente' ? 'true' : 'false' }}"
+                                        onclick="seleccionarTipoCotizacion('cliente')">
+                                    <i class="bi bi-person fs-5" aria-hidden="true"></i><span class="fw-semibold">Cliente</span>
+                                </button>
                             </div>
                             <div class="col-12 col-sm-6">
-                                <div class="tipo-pill-btn {{ $tipoInicial === 'tienda_externa' ? 'active-tienda' : '' }}" id="pillTipoTienda" onclick="seleccionarTipoCotizacion('tienda_externa')">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <i class="bi bi-shop-window fs-4" style="color: #7c3aed;"></i>
-                                        <div>
-                                            <div class="fw-bold small">Tienda Externa / Ferretería</div>
-                                            <div class="text-muted" style="font-size: 12.5px;">Cotización comercial o proveedor</div>
-                                        </div>
-                                    </div>
-                                </div>
+                                <button type="button" class="btn tipo-pill-btn w-100 text-start p-2 d-flex align-items-center gap-2"
+                                        id="pillTipoTienda" aria-pressed="{{ $tipoInicial === 'tienda_externa' ? 'true' : 'false' }}"
+                                        onclick="seleccionarTipoCotizacion('tienda_externa')">
+                                    <i class="bi bi-shop fs-5" aria-hidden="true"></i><span class="fw-semibold">Tienda externa / Ferretería</span>
+                                </button>
                             </div>
                             <input type="hidden" name="tipo_cotizacion" id="tipoCotizacionInput" value="{{ $tipoInicial }}">
                         </div>
@@ -404,7 +392,7 @@
                             </div>
                             <div class="col-12 col-sm-4">
                                 <label class="form-label small fw-bold mb-1">
-                                    <i class="bi bi-whatsapp text-success me-1"></i>WhatsApp / Teléfono
+                                    <i class="bi bi-whatsapp me-1"></i>WhatsApp / Teléfono
                                 </label>
                                 <input type="text" name="destinatario_telefono" id="destinatarioTelefono" class="form-control form-control-sm"
                                        placeholder="Ej. 987654321 ó 78003571" value="{{ old('destinatario_telefono', $basePrefill->destinatario_telefono ?? '') }}">
@@ -440,14 +428,14 @@
                                     <label class="form-label small fw-bold mb-1 text-dark d-flex justify-content-between align-items-center">
                                         <span>Tasa Ref. (1 S/ = Bs.)</span>
                                         <button type="button" class="btn btn-link p-0 text-decoration-none fw-bold" style="font-size: 12.5px;"
-                                                onclick="usarTcHoyForm({{ number_format($tasaDefault, 4, '.', '') }})" title="Aplicar tipo de cambio vigente hoy">
-                                            TC Hoy: {{ number_format($tasaDefault, 2) }}
+                                                onclick="usarTcHoyForm(tasaRagnarCotizacion)" title="Aplicar la tasa de Ragnar">
+                                            Usar Ragnar
                                         </button>
                                     </label>
                                     <div class="input-group input-group-sm">
                                         <span class="input-group-text">Bs.</span>
                                         <input type="number" step="0.0001" min="0.01" name="tasa_cambio_aplicada" id="inputTasaCambio"
-                                               class="form-control fw-bold" value="{{ number_format(floatval($tasaInicial), 2, '.', '') }}">
+                                               class="form-control fw-bold" value="{{ number_format(floatval($tasaInicial), 4, '.', '') }}">
                                     </div>
                                 </div>
                                 <div class="col-12 col-sm-3">
@@ -463,7 +451,7 @@
                             </div>
                             <div class="small text-muted mt-1.5 d-flex align-items-center gap-1" style="font-size: 12.5px;">
                                 <i class="bi bi-clock-history text-primary"></i>
-                                <span>El tipo de cambio del día quedará guardado en el respaldo histórico para comparar subidas/bajadas a futuro.</span>
+                                <span id="estadoModoTc"></span>
                             </div>
                         </div>
                         @else
@@ -534,11 +522,11 @@
                                             <span class="fw-bold text-dark fs-6" id="lblSubtotalCot">{{ $simboloInicial }} 0.00</span>
                                         </div>
                                         <div class="d-flex justify-content-between align-items-center mb-2">
-                                            <label class="small fw-semibold text-danger mb-0" for="inputDescuentoCot">Descuento (-)</label>
+                                            <label class="small fw-semibold text-secondary mb-0" for="inputDescuentoCot">Descuento</label>
                                             <div class="input-group input-group-sm" style="width: 140px;">
                                                 <span class="input-group-text lbl-simbolo-moneda">{{ $simboloInicial }}</span>
                                                 <input type="number" step="0.01" min="0" name="descuento" id="inputDescuentoCot"
-                                                       class="form-control text-end fw-bold text-danger" value="{{ $descuentoInicial }}">
+                                                       class="form-control text-end fw-semibold" value="{{ $descuentoInicial }}">
                                             </div>
                                         </div>
                                         <hr class="my-2">
@@ -718,6 +706,7 @@
             const precioVentaSec = Number(producto.precio_venta_secundario || 0);
             const precioClienteSec = Number(producto.precio_cliente_secundario || 0);
             const tieneSec = Boolean(producto.tiene_secundaria && unidadSec);
+            const mediaCaja = producto.media_caja;
             const stock = Number(producto.stock || 0);
 
             return `<tr class="fila-catalogo-prod"
@@ -727,7 +716,8 @@
                 data-nombre-real="${nombre}" data-codigo-real="${codigo}" data-unidad-base="${unidadBase}"
                 data-pventa-base="${precioVenta}" data-pcliente-base="${precioCliente}"
                 data-tiene-sec="${tieneSec ? '1' : '0'}" data-unidad-sec="${unidadSec}"
-                data-pventa-sec="${precioVentaSec}" data-pcliente-sec="${precioClienteSec}">
+                data-pventa-sec="${precioVentaSec}" data-pcliente-sec="${precioClienteSec}"
+                data-pventa-media="${mediaCaja?.venta ?? ''}" data-pcliente-media="${mediaCaja?.cliente ?? ''}">
                 <td class="ps-3">
                     <div class="fw-bold text-dark prod-nombre-wrap" title="${nombre}">${nombre}</div>
                     <div class="d-flex flex-wrap align-items-center gap-1 mt-1" style="font-size:12.5px;">
@@ -735,7 +725,7 @@
                         <span class="text-muted">${marca} • <strong>${unidadBase}</strong></span>
                     </div>
                 </td>
-                <td class="text-center"><span class="badge ${stock > 0 ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle'}">${stock}</span></td>
+                    <td class="text-center ${stock > 0 ? 'text-secondary' : 'text-warning-emphasis'}">${stock}</td>
                 <td class="text-end text-nowrap">
                     <div class="fw-bold text-primary precio-visible-catalogo text-nowrap" style="font-size:14px;" data-pventa="${precioVenta}" data-pcliente="${precioCliente}">
                         <span class="lbl-simbolo-moneda">${escHtml(simboloActual())}</span> <span class="val-num-catalogo">${convertirDesdeSistemaACotizacion(precioVenta).toFixed(2)}</span>
@@ -743,8 +733,9 @@
                     <small class="text-muted tarifa-lbl-catalogo d-block" style="font-size:12.5px;">P. Venta</small>
                 </td>
                 <td class="text-center pe-3 text-nowrap">
-                    <button type="button" class="btn btn-sm btn-primary fw-bold btn-agregar-cot" onclick="agregarProductoDesdeFila(this, false)"><i class="bi bi-plus-lg"></i><span>Agregar</span></button>
-                    ${tieneSec ? `<button type="button" class="btn btn-sm btn-outline-secondary fw-semibold mt-1 py-0 px-1.5 d-block w-100 text-truncate" style="font-size:12.5px;" onclick="agregarProductoDesdeFila(this, true)" title="Agregar por ${unidadSec}">+ ${unidadSec}</button>` : ''}
+                    <button type="button" class="btn btn-sm btn-primary fw-bold btn-agregar-cot" onclick="agregarProductoDesdeFila(this, 'base')"><i class="bi bi-plus-lg"></i><span>Agregar</span></button>
+                    ${tieneSec ? `<button type="button" class="btn btn-sm btn-outline-secondary fw-semibold mt-1 py-0 px-1.5 d-block w-100 text-truncate" style="font-size:12.5px;" onclick="agregarProductoDesdeFila(this, 'sec')" title="Agregar por ${unidadSec}">+ ${unidadSec}</button>` : ''}
+                    ${mediaCaja ? `<button type="button" class="btn btn-sm btn-outline-primary fw-semibold mt-1 py-0 px-1.5 d-block w-100" style="font-size:12.5px;" onclick="agregarProductoDesdeFila(this, 'media')">+ Media caja (x${mediaCaja.factor})</button>` : ''}
                 </td>
             </tr>`;
         }).join('');
@@ -828,7 +819,7 @@
         });
     }
 
-    function agregarProductoDesdeFila(btn, usarSecundaria) {
+    function agregarProductoDesdeFila(btn, presentacion) {
         const fila = btn.closest('.fila-catalogo-prod');
         if (!fila) return;
 
@@ -837,17 +828,8 @@
         const codigo = fila.getAttribute('data-codigo-real') || '';
         const tarifa = tarifaCatalogoActiva();
 
-        let unidad = fila.getAttribute('data-unidad-base');
-        let precioBase = tarifa === 'cliente'
-            ? parseFloat(fila.getAttribute('data-pcliente-base'))
-            : parseFloat(fila.getAttribute('data-pventa-base'));
-
-        if (usarSecundaria) {
-            unidad = fila.getAttribute('data-unidad-sec') || unidad;
-            precioBase = tarifa === 'cliente'
-                ? parseFloat(fila.getAttribute('data-pcliente-sec'))
-                : parseFloat(fila.getAttribute('data-pventa-sec'));
-        }
+        const unidad = presentacion === 'media' ? 'Media caja' : fila.getAttribute('data-unidad-' + presentacion);
+        const precioBase = parseFloat(fila.getAttribute(`data-p${tarifa === 'cliente' ? 'cliente' : 'venta'}-${presentacion}`));
 
         const precioFinal = convertirDesdeSistemaACotizacion(precioBase);
 
@@ -996,7 +978,7 @@
                         <input type="hidden" name="items[${idx}][es_externo]" value="${it.es_externo ? 1 : 0}">
                         <div class="d-flex align-items-center gap-1 mb-1">
                             ${it.codigo ? `<span class="badge bg-light text-dark border" style="font-size:12.5px;">${escHtml(it.codigo)}</span>` : ''}
-                            ${it.es_externo ? `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" style="font-size:12.5px;">Externo</span>` : ''}
+                            ${it.es_externo ? '<span class="badge bg-light text-secondary border">Externo</span>' : ''}
                         </div>
                         <input type="text" name="items[${idx}][nombre]" class="form-control form-control-sm fw-semibold"
                                value="${escHtml(it.nombre)}" onchange="actualizarCampoItem(${idx}, 'nombre', this.value)" required>
@@ -1062,10 +1044,34 @@
         }
     }
 
+    let tasaRagnarCotizacion = @js($tasaDefault);
+    document.addEventListener('tipo-cambio:actualizado', ({ detail: tasa }) => {
+        const cambio = tasaRagnarCotizacion !== tasa.tasa_venta;
+        tasaRagnarCotizacion = tasa.tasa_venta;
+        if (cambio && tasa.verificada && itemsCotizacion.length === 0
+            && document.getElementById('modoTcCotizacion').value === 'ragnar') {
+            usarTcHoyForm(tasaRagnarCotizacion);
+        }
+    });
+
+    function mostrarModoTcCotizacion() {
+        const etiqueta = document.getElementById('estadoModoTc');
+        if (!etiqueta) return;
+
+        const modo = document.getElementById('modoTcCotizacion').value;
+        etiqueta.textContent = {
+            ragnar: 'La tasa de Ragnar se verificará al guardar.',
+            manual: 'Se aplicará la tasa ingresada manualmente.',
+            conservar: 'Se conservará la tasa original de la cotización.',
+        }[modo];
+    }
+
     function usarTcHoyForm(tasa) {
         const input = document.getElementById('inputTasaCambio');
         if (!input) return;
         input.value = Number(tasa).toFixed(4);
+        document.getElementById('modoTcCotizacion').value = 'ragnar';
+        mostrarModoTcCotizacion();
         actualizarPreciosCatalogo();
         recalcularTotales();
     }
@@ -1077,15 +1083,13 @@
         const lblNom = document.getElementById('lblDestinatarioNombre');
         const lblEmp = document.getElementById('lblDestinatarioEmpresa');
 
-        pillC.classList.remove('active-cliente');
-        pillT.classList.remove('active-tienda');
+        pillC.setAttribute('aria-pressed', tipo === 'cliente');
+        pillT.setAttribute('aria-pressed', tipo === 'tienda_externa');
 
         if (tipo === 'tienda_externa') {
-            pillT.classList.add('active-tienda');
             lblNom.textContent = 'Contacto / Encargado de Tienda *';
             lblEmp.textContent = 'Nombre de la Tienda Externa / Ferretería';
         } else {
-            pillC.classList.add('active-cliente');
             lblNom.textContent = 'Nombre del Cliente *';
             lblEmp.textContent = 'Empresa / Proyecto / Ferretería (Opcional)';
         }
@@ -1141,7 +1145,10 @@
         if (descInput) descInput.addEventListener('input', recalcularTotales);
 
         const tasaInput = document.getElementById('inputTasaCambio');
+        mostrarModoTcCotizacion();
         if (tasaInput) tasaInput.addEventListener('input', function () {
+            document.getElementById('modoTcCotizacion').value = 'manual';
+            mostrarModoTcCotizacion();
             actualizarPreciosCatalogo();
             recalcularTotales();
         });

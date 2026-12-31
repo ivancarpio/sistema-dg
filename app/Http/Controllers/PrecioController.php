@@ -76,8 +76,7 @@ class PrecioController extends Controller
 
     public function aplicar(Request $request, GestionPrecios $precios)
     {
-        $datos = $request->validate(['token' => 'required|string|size:48', 'motivo' => 'required|string|max:255'], [
-            'motivo.required' => 'Escribe el motivo antes de aplicar los cambios.',
+        $datos = $request->validate(['token' => 'required|string|size:48', 'motivo' => 'nullable|string|max:255'], [
             'motivo.max' => 'El motivo puede tener hasta 255 caracteres.',
         ]);
         $pendiente = $request->session()->get('precios_pendientes');
@@ -86,7 +85,7 @@ class PrecioController extends Controller
             throw ValidationException::withMessages(['precios' => 'La vista previa venció o fue reemplazada. Genera una nueva.']);
         }
 
-        $cantidad = $precios->aplicar($pendiente['cambios'], $request->user(), $pendiente['metodo'], $datos['motivo']);
+        $cantidad = $precios->aplicar($pendiente['cambios'], $request->user(), $pendiente['metodo'], $datos['motivo'] ?? null);
         $request->session()->forget('precios_pendientes');
 
         return response()->json(['actualizados' => $cantidad]);

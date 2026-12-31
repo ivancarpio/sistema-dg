@@ -51,7 +51,7 @@ class GestionPrecios
         ];
     }
 
-    public function aplicar(array $cambios, User $usuario, string $metodo, string $motivo): int
+    public function aplicar(array $cambios, User $usuario, string $metodo, ?string $motivo): int
     {
         return DB::transaction(function () use ($cambios, $usuario, $metodo, $motivo) {
             $grupos = collect($cambios)->groupBy('id')->sortKeys(SORT_NUMERIC);
@@ -88,7 +88,7 @@ class GestionPrecios
         string $campo,
         ?float $anterior,
         ?float $nuevo,
-        string $motivo,
+        ?string $motivo,
         ?int $ventaId = null,
     ): void {
         if ($anterior === $nuevo) {
@@ -106,7 +106,7 @@ class GestionPrecios
             'campo' => $campo,
             'precio_anterior' => $anterior,
             'precio_nuevo' => $nuevo,
-            'motivo' => $motivo,
+            'motivo' => trim($motivo ?? ''),
             'created_at' => now(),
         ]);
     }

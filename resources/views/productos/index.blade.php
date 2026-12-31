@@ -427,6 +427,9 @@
         <div>
             <h3 class="fw-bold m-0 text-dark">Gestión de Productos</h3>
             <small class="text-muted d-block">Catálogo maestro • Códigos estandarizados, precios y existencias</small>
+            @if($modalidadPeruActiva)
+                <small class="text-secondary d-block" data-tc-estado>{{ $tipoCambio->consultado_en?->format('d/m/Y H:i') ?? 'Tasa de referencia' }}</small>
+            @endif
         </div>
     </div>
     
@@ -669,6 +672,9 @@
                                             <i class="bi bi-boxes me-1"></i>{{ $producto->unidadSecundaria->nombre }} (x{{ number_format($producto->factor_conversion ?? 1, 0) }})
                                         </span>
                                     @endif
+                                    @if($mediaCaja = $producto->mediaCaja())
+                                        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Media caja (x{{ $mediaCaja['factor'] }})</span>
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -703,7 +709,7 @@
                                 $flagEquiv = ($paisOperacion ?? 'BO') === 'PE' ? '🇧🇴 Bs.' : '🇵🇪 S/';
                                 $paisEquivNom = ($paisOperacion ?? 'BO') === 'PE' ? 'Bolivia' : 'Perú';
                             @endphp
-                            <div class="badge bg-light text-secondary border px-1.5 py-0.5 mt-0.5" style="font-size: 0.78125rem; font-weight: 700;" title="Equivalente en {{ $paisEquivNom }} (Tasa: {{ $tipoCambio->tasa_venta }})">
+                            <div class="badge bg-light text-secondary border px-1.5 py-0.5 mt-0.5" style="font-size: 0.78125rem; font-weight: 700;" data-precio-equivalente="{{ $producto->precio_venta }}" title="Equivalente en {{ $paisEquivNom }}">
                                 {{ $flagEquiv }} {{ number_format($equivVenta, 2) }}
                             </div>
                         @endif
@@ -728,8 +734,8 @@
                                         ? ($producto->precio_cliente * $tipoCambio->tasa_venta) 
                                         : ($producto->precio_cliente / $tipoCambio->tasa_venta);
                                 @endphp
-                                <div class="badge bg-light text-secondary border px-1.5 py-0.5 mt-0.5" style="font-size: 0.78125rem; font-weight: 700;">
-                                    {{ $flagEquiv ?? '≈' }} {{ number_format($equivCliente, 2) }}
+                                <div class="badge bg-light text-secondary border px-1.5 py-0.5 mt-0.5" style="font-size: 0.78125rem; font-weight: 700;" data-precio-equivalente="{{ $producto->precio_cliente }}">
+                                    {{ $paisOperacion === 'PE' ? '🇧🇴 Bs.' : '🇵🇪 S/' }} {{ number_format($equivCliente, 2) }}
                                 </div>
                             @endif
                             <span class="badge-precio-cliente d-inline-flex align-items-center gap-1">
@@ -804,6 +810,7 @@
                                     data-id-unidad="{{ $producto->id_unidad }}"
                                     data-id-unidad-sec="{{ $producto->id_unidad_secundaria }}"
                                     data-factor-conversion="{{ $producto->factor_conversion ? rtrim(rtrim(number_format($producto->factor_conversion, 2, '.', ''), '0'), '.') : '' }}"
+                                    data-vende-media-caja="{{ $producto->vende_media_caja ? '1' : '0' }}"
                                     data-precio-venta-sec="{{ $producto->precio_venta_secundario }}"
                                     data-precio-cliente-sec="{{ $producto->precio_cliente_secundario }}"
                                     data-stock-minimo="{{ $producto->stock_minimo }}"
@@ -1027,6 +1034,7 @@
                                     <small class="text-muted" style="font-size: 0.78125rem;">Precio preferencial para ferreterías / clientes regulares.</small>
                                 </div>
                             </div>
+                            @include('productos.media-caja', ['idMediaCaja' => 'nuevaMediaCaja'])
                         </div>
                     </div>
                     
@@ -1196,6 +1204,7 @@
                                     <small class="text-muted" style="font-size: 0.78125rem;">Precio preferencial para ferreterías / clientes regulares.</small>
                                 </div>
                             </div>
+                            @include('productos.media-caja', ['idMediaCaja' => 'editarMediaCaja'])
                         </div>
                     </div>
                     
@@ -1204,8 +1213,8 @@
                         <input type="number" name="stock_minimo" id="editStockMinimo" class="form-control fw-bold fs-5">
                     </div>
                     <div class="mt-3">
-                        <label for="motivoCambioPrecioProducto" class="form-label fw-bold">Motivo del cambio de precio</label>
-                        <input id="motivoCambioPrecioProducto" name="motivo_cambio_precio" class="form-control" maxlength="255" placeholder="Obligatorio si cambias un precio">
+                        <label for="motivoCambioPrecioProducto" class="form-label fw-bold">Motivo del cambio de precio (opcional)</label>
+                        <input id="motivoCambioPrecioProducto" name="motivo_cambio_precio" class="form-control" maxlength="255" placeholder="Ej. Nuevo costo del proveedor">
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -1524,12 +1533,36 @@ window.toggleSeccionUnidadSecundaria = function(checkbox, targetId, hiddenInputI
         if (selectSec) selectSec.required = false;
         if (inputFactor) inputFactor.required = false;
         // Limpiar campos y estados de error si se apaga el switch
-        contenedor.querySelectorAll('input, select').forEach(el => {
+        contenedor.querySelectorAll('input[type="number"], select').forEach(el => {
             el.value = '';
             el.classList.remove('is-invalid');
         });
+        contenedor.querySelector('[name="vende_media_caja"][type="checkbox"]').checked = false;
     }
+    previsualizarMediaCaja(contenedor);
 };
+
+function previsualizarMediaCaja(caja) {
+    const config = caja.querySelector('[data-config-media-caja]');
+    const checkbox = config.querySelector('[type="checkbox"]');
+    const vista = config.querySelector('[data-vista-media-caja]');
+    vista.hidden = !checkbox.checked;
+    if (vista.hidden) return;
+
+    const contenido = Number(caja.querySelector('[name="factor_conversion"]').value);
+    const venta = Number(caja.querySelector('[name="precio_venta_secundario"]').value);
+    const cliente = Number(caja.querySelector('[name="precio_cliente_secundario"]').value);
+    if (contenido < 2 || contenido % 2 !== 0) {
+        vista.textContent = 'Ingresa un contenido par de al menos 2 unidades.';
+        return;
+    }
+
+    const importeMitad = precio => config.dataset.moneda + ' ' + (Math.round(Math.round(precio * 100) / 2) / 100).toFixed(2);
+    const precios = venta > 0 || cliente > 0
+        ? ' · Venta ' + importeMitad(venta || cliente) + ' · Cliente ' + importeMitad(cliente || venta)
+        : ' · Ingresa el precio del empaque';
+    vista.textContent = 'Media caja · ' + contenido / 2 + ' unidades' + precios;
+}
 
 window.validarSegundaUnidadFormulario = function(form, checkboxId, cajaId) {
     if (!form) return true;
@@ -1575,10 +1608,18 @@ window.validarSegundaUnidadFormulario = function(form, checkboxId, cajaId) {
     if ((isNaN(pvsVal) || pvsVal <= 0) && (isNaN(pcsVal) || pcsVal <= 0)) {
         return notificarError(inputPVSec, 'Debes ingresar al menos un Precio por Empaque (Precio Venta o Precio Cliente) mayor a 0.');
     }
+    if (caja.querySelector('[name="vende_media_caja"][type="checkbox"]').checked && (factorVal < 2 || factorVal % 2 !== 0)) {
+        return notificarError(inputFactor, 'Para ofrecer media caja, el contenido del empaque debe ser un número par de al menos 2 unidades.');
+    }
     return true;
 };
 
 document.addEventListener('DOMContentLoaded', function() {
+    ['cajaUnidadSecundariaNuevo', 'cajaUnidadSecundariaEdit'].forEach(id => {
+        const caja = document.getElementById(id);
+        caja?.addEventListener('input', () => previsualizarMediaCaja(caja));
+    });
+
     // Delegación de eventos para Abrir Modal Editar y Eliminar Dinámico
     const modalEditarEl = document.getElementById('modalEditarProducto');
     const modalEditar = modalEditarEl ? new bootstrap.Modal(modalEditarEl) : null;
@@ -1640,6 +1681,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
                 document.getElementById('editPrecioVentaSec').value = (tieneSec && pVentaSec && parseFloat(pVentaSec) > 0) ? pVentaSec : '';
                 document.getElementById('editPrecioClienteSec').value = (tieneSec && pClienteSec && parseFloat(pClienteSec) > 0) ? pClienteSec : '';
+                document.getElementById('editarMediaCaja').checked = tieneSec && btnEdit.dataset.vendeMediaCaja === '1';
+                previsualizarMediaCaja(cajaSec);
             }
 
             formEditar.dataset.preciosAnteriores = JSON.stringify({
@@ -1702,7 +1745,15 @@ document.addEventListener('DOMContentLoaded', function() {
     const monedaSimbolo = '{{ $monedaSimbolo ?? "Bs." }}';
     const paisOperacion = '{{ $paisOperacion ?? "BO" }}';
     const modalidadPeruActiva = {{ $modalidadPeruActiva ? 'true' : 'false' }};
-    const tasaVentaActual = {{ (float)($tipoCambio->tasa_venta ?? 3.6) }};
+    let tasaVentaActual = {{ (float)($tipoCambio->tasa_venta ?? 3.6) }};
+
+    document.addEventListener('tipo-cambio:actualizado', ({ detail: tasa }) => {
+        if (tasaVentaActual === tasa.tasa_venta) return;
+        tasaVentaActual = tasa.tasa_venta;
+        document.querySelectorAll('[data-precio-equivalente]').forEach(elemento => {
+            elemento.textContent = formatMonedaSecundaria(elemento.dataset.precioEquivalente);
+        });
+    });
 
     function formatMoneda(val) {
         const num = parseFloat(val) || 0;
@@ -1758,6 +1809,9 @@ document.addEventListener('DOMContentLoaded', function() {
                             <i class="bi bi-boxes me-1"></i>${escapeHtml(p.unidad_secundaria_nombre)} (x${factor})
                         </span>`;
                 }
+                if (p.media_caja) {
+                    htmlBadges += `<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Media caja (x${Number(p.media_caja.factor)})</span>`;
+                }
                 subInfo.innerHTML = htmlBadges;
             }
         }
@@ -1788,7 +1842,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const secBadgePV = formatMonedaSecundaria(p.precio_venta);
             let htmlPV = `
                 <div class="prod-precio">${formatMoneda(p.precio_venta)}</div>
-                ${secBadgePV ? `<div class="badge bg-light text-secondary border px-1.5 py-0.5 mt-0.5" style="font-size: 0.78125rem; font-weight: 700;">${secBadgePV}</div>` : ''}
+                ${secBadgePV ? `<div class="badge bg-light text-secondary border px-1.5 py-0.5 mt-0.5" style="font-size: 0.78125rem; font-weight: 700;" data-precio-equivalente="${Number(p.precio_venta)}">${secBadgePV}</div>` : ''}
                 <small class="text-muted d-block" style="font-size: 0.78125rem;">Ocasional (${escapeHtml(p.unidad_nombre || 'Base')})</small>
             `;
             if (p.precio_venta_secundario && p.precio_venta_secundario > 0) {
@@ -1812,7 +1866,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (p.precio_cliente !== null && p.precio_cliente > 0) {
                 htmlPC += `
                     <div class="prod-precio-cliente">${formatMoneda(p.precio_cliente)}</div>
-                    ${secBadgePC ? `<div class="badge bg-light text-secondary border px-1.5 py-0.5 mt-0.5" style="font-size: 0.78125rem; font-weight: 700;">${secBadgePC}</div>` : ''}
+                    ${secBadgePC ? `<div class="badge bg-light text-secondary border px-1.5 py-0.5 mt-0.5" style="font-size: 0.78125rem; font-weight: 700;" data-precio-equivalente="${Number(p.precio_cliente)}">${secBadgePC}</div>` : ''}
                     <span class="badge-precio-cliente d-inline-flex align-items-center gap-1">
                         <i class="bi bi-tag-fill" style="font-size: 0.78125rem;"></i> Regular
                     </span>
@@ -1876,7 +1930,7 @@ document.addEventListener('DOMContentLoaded', function() {
             btnEdit.dataset.nombre = p.nombre || '';
             btnEdit.dataset.codigo = p.codigo || '';
             btnEdit.dataset.descripcion = p.descripcion || '';
-            btnEdit.dataset.precioVenta = p.precio_venta || '';
+            btnEdit.dataset.precioVenta = p.precio_venta ?? '';
             btnEdit.dataset.precioCliente = (p.precio_cliente !== null) ? p.precio_cliente : '';
             btnEdit.dataset.costo = p.costo || '0.00';
             btnEdit.dataset.idCategoria = p.id_categoria || '';
@@ -1884,6 +1938,7 @@ document.addEventListener('DOMContentLoaded', function() {
             btnEdit.dataset.idUnidad = p.id_unidad || '';
             btnEdit.dataset.idUnidadSec = p.id_unidad_secundaria || '';
             btnEdit.dataset.factorConversion = p.factor_conversion ? String(parseFloat(p.factor_conversion)) : '1';
+            btnEdit.dataset.vendeMediaCaja = p.vende_media_caja ? '1' : '0';
             btnEdit.dataset.precioVentaSec = (p.precio_venta_secundario !== null && p.precio_venta_secundario !== undefined) ? p.precio_venta_secundario : '';
             btnEdit.dataset.precioClienteSec = (p.precio_cliente_secundario !== null && p.precio_cliente_secundario !== undefined) ? p.precio_cliente_secundario : '';
             btnEdit.dataset.stockMinimo = p.stock_minimo || '5';
@@ -1978,12 +2033,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 .filter(campo => importe(datosPrecios[campo]) !== importe(valores[campo]))
                 .map(campo => camposPrecio[campo] + ': ' + importe(datosPrecios[campo]) + ' → ' + importe(valores[campo]));
             if (cambios.length) {
-                const motivo = formEditar.elements.motivo_cambio_precio;
-                if (!motivo.value.trim()) {
-                    alert('Indica el motivo del cambio de precio.');
-                    motivo.focus();
-                    return;
-                }
                 if (!confirm('¿Confirmas estos cambios de precio?\n\n' + cambios.join('\n'))) return;
                 formData.set('confirmar_cambio_precio', '1');
             }

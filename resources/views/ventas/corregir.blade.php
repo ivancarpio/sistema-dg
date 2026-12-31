@@ -551,11 +551,12 @@ document.addEventListener('DOMContentLoaded', function() {
             else if (diffU < 0) badgeKardex = `<span class="badge badge-diff-down">+${Math.abs(diffU)} u. devueltas</span>`;
 
             let unitHtml = `<span class="badge bg-light text-dark border">${esc(it.unidadMedida)}</span>`;
-            if (it.tieneSecundaria) {
+            if (it.tieneSecundaria || it.mediaCaja) {
                 unitHtml = `
                     <select class="form-select form-select-sm fw-semibold sel-unidad-corr" data-idx="${idx}">
                         <option value="base" ${it.tipoUnidad === 'base' ? 'selected' : ''}>${esc(it.unidadBase)} (x1)</option>
-                        <option value="secundaria" ${it.tipoUnidad === 'secundaria' ? 'selected' : ''}>${esc(it.unidadSecundaria)} (x${it.factorSecundaria})</option>
+                        ${it.tieneSecundaria ? `<option value="secundaria" ${it.tipoUnidad === 'secundaria' ? 'selected' : ''}>${esc(it.unidadSecundaria)} (x${it.factorSecundaria})</option>` : ''}
+                        ${it.mediaCaja ? `<option value="media_caja" ${it.tipoUnidad === 'media_caja' ? 'selected' : ''}>Media caja (x${it.mediaCaja.factor})</option>` : ''}
                     </select>`;
             }
 
@@ -601,7 +602,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 const idx = Number(this.dataset.idx);
                 const it = items[idx];
                 const tarifa = document.getElementById('selectTarifaCorr')?.value || 'Ocasional';
-                if (this.value === 'secundaria') {
+                const previo = { ...it };
+                if (this.value === 'media_caja') {
+                    it.tipoUnidad = 'media_caja';
+                    it.unidadMedida = 'Media caja';
+                    it.factorConversion = Number(it.mediaCaja.factor);
+                    it.precio = tarifa === 'Regular' ? Number(it.mediaCaja.cliente) : Number(it.mediaCaja.venta);
+                } else if (this.value === 'secundaria') {
                     it.tipoUnidad = 'secundaria';
                     it.unidadMedida = it.unidadSecundaria;
                     it.factorConversion = Number(it.factorSecundaria || 1);
@@ -613,8 +620,12 @@ document.addEventListener('DOMContentLoaded', function() {
                     it.precio = tarifa === 'Regular' ? Number(it.precioClienteBase) : Number(it.precioVentaBase);
                 }
                 const maxTotal = getStockMaxTotal(it.id);
-                if (calcularUnidadesActualesProducto(it.id) > maxTotal) {
-                    const maxItems = Math.max(1, Math.floor(maxTotal / it.factorConversion));
+                const resto = calcularUnidadesActualesProducto(it.id) - Math.ceil(it.cantidad * it.factorConversion);
+                const maxItems = Math.floor((maxTotal - resto) / it.factorConversion);
+                if (maxItems < 1) {
+                    Object.assign(it, previo);
+                    alert('El stock disponible no alcanza para esa presentación.');
+                } else if (it.cantidad > maxItems) {
                     it.cantidad = maxItems;
                 }
                 renderItems();
@@ -791,6 +802,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     data-u-sec="${esc(producto.unidad_secundaria || 'Paquete')}" data-f-sec="${Number(producto.factor_secundaria || 1)}"
                     data-pv-base="${Number(producto.precio_venta_base || 0)}" data-pc-base="${Number(producto.precio_cliente_base || 0)}"
                     data-pv-sec="${Number(producto.precio_venta_secundario || 0)}" data-pc-sec="${Number(producto.precio_cliente_secundario || 0)}"
+                    data-media-caja='${JSON.stringify(producto.media_caja ?? null)}'
                     ${agotado ? 'disabled' : ''}><i class="bi bi-plus-lg me-1"></i>Agregar</button></td>
             </tr>`;
         }).join('');
@@ -898,6 +910,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     unidadBase: btn.dataset.uBase || 'Pieza',
                     unidadSecundaria: btn.dataset.uSec || 'Paquete',
                     factorSecundaria: Number(btn.dataset.fSec || 1),
+                    mediaCaja: JSON.parse(btn.dataset.mediaCaja || 'null'),
                     precioVentaBase: Number(btn.dataset.pvBase || 0),
                     precioClienteBase: Number(btn.dataset.pcBase || 0),
                     precioVentaSecundario: Number(btn.dataset.pvSec || 0),
@@ -928,6 +941,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 html += `<input type="hidden" name="productos[${idx}][precio]" value="${it.precio}">`;
                 html += `<input type="hidden" name="productos[${idx}][unidad_medida]" value="${esc(it.unidadMedida)}">`;
                 html += `<input type="hidden" name="productos[${idx}][factor_conversion]" value="${it.factorConversion || 1}">`;
+                html += `<input type="hidden" name="productos[${idx}][tipo_unidad]" value="${it.tipoUnidad}">`;
             });
             // Si estamos en turno abierto y hay radio seleccionado en metodo_diferencia_abierto, enviarlo como metodo_diferencia
             if (ES_TURNO_ABIERTO) {

@@ -1,9 +1,16 @@
 <!DOCTYPE html>
+@php
+    $nombreSistema = \App\Models\Configuracion::nombreSistema();
+    $nombreEmpresaMenu = \App\Models\Configuracion::get('nombre_empresa', 'Distribuidora Guadalupe');
+@endphp
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    @if($modalidadPeruActiva)
+        <meta name="tipo-cambio-url" content="{{ route('tipo-cambio.actual') }}">
+    @endif
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>{{ \App\Models\Configuracion::get('nombre_empresa', 'Distribuidora Guadalupe') }} - Sistema DG</title>
+    <title>{{ $nombreEmpresaMenu }} - {{ $nombreSistema }}</title>
     <!-- Favicon Oficial con Cache Buster -->
     <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}?v={{ \App\Models\Configuracion::get('logo_version', 1) }}">
     <link rel="shortcut icon" type="image/png" href="{{ asset('img/logo.png') }}?v={{ \App\Models\Configuracion::get('logo_version', 1) }}">
@@ -769,11 +776,11 @@
             <i class="bi bi-list fs-3"></i>
         </button>
 
-        <div class="d-flex align-items-center gap-2">
-            <div class="bg-white rounded-2 p-1 d-flex align-items-center justify-content-center shadow-sm" style="width: 34px; height: 34px;">
+        <div class="d-flex align-items-center gap-2 overflow-hidden mx-2">
+            <div class="bg-white rounded-2 p-1 d-flex align-items-center justify-content-center shadow-sm flex-shrink-0" style="width: 34px; height: 34px;">
                 <img src="{{ asset('img/logo.png') }}?v={{ \App\Models\Configuracion::get('logo_version', 1) }}" alt="Logo" style="max-width: 100%; max-height: 100%; object-fit: contain;">
             </div>
-            <span class="fw-bold text-white small" style="letter-spacing: 0.5px;">Sistema DG</span>
+            <span class="fw-bold text-white small text-truncate" title="{{ $nombreSistema }}" style="letter-spacing: 0.5px;">{{ $nombreSistema }}</span>
         </div>
 
         <div class="d-flex align-items-center gap-2">
@@ -795,16 +802,16 @@
         <div class="sidebar-header p-3 px-3.5 d-flex align-items-center justify-content-between border-bottom border-light border-opacity-10">
             <div class="d-flex align-items-center overflow-hidden">
                 <div class="bg-white rounded-3 me-3 d-flex align-items-center justify-content-center p-1.5 shadow-sm flex-shrink-0" style="width: 42px; height: 42px; overflow: hidden; border: 2px solid rgba(56, 189, 248, 0.35);">
-                    <img src="{{ asset('img/logo.png') }}?v={{ \App\Models\Configuracion::get('logo_version', 1) }}" alt="Distribuidora Guadalupe" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                    <img src="{{ asset('img/logo.png') }}?v={{ \App\Models\Configuracion::get('logo_version', 1) }}" alt="{{ $nombreEmpresaMenu }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
                 </div>
                 <div class="sidebar-brand-text text-truncate">
-                    <h5 class="m-0 fw-extrabold text-white tracking-wide" style="letter-spacing: 0.4px; font-size: 1rem; font-weight: 700;">Sistema DG</h5>
-                    <small style="font-size: 0.78125rem; font-weight: 500; color: #cbd5e1;">Distribuidora Guadalupe</small>
+                    <h5 class="m-0 fw-extrabold text-white tracking-wide text-truncate" title="{{ $nombreSistema }}" style="letter-spacing: 0.4px; font-size: 1rem; font-weight: 700;">{{ $nombreSistema }}</h5>
+                    <small class="d-block text-truncate" style="font-size: 0.78125rem; font-weight: 500; color: #cbd5e1;">{{ $nombreEmpresaMenu }}</small>
                 </div>
             </div>
 
             <!-- Botón Minimizar en Desktop -->
-            <button type="button" class="btn-sidebar-toggle-desktop d-none d-lg-flex" id="btnSidebarCollapse" title="Alternar menú compacto">
+            <button type="button" class="btn-sidebar-toggle-desktop d-none d-lg-flex flex-shrink-0" id="btnSidebarCollapse" title="Alternar menú compacto">
                 <i class="bi bi-chevron-left" id="iconSidebarCollapse"></i>
             </button>
 

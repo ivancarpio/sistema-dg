@@ -16,6 +16,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CotizacionController extends Controller
 {
@@ -236,6 +237,7 @@ class CotizacionController extends Controller
                 'unidad_secundaria' => $tieneSecundaria ? (optional($producto->unidadSecundaria)->nombre ?? 'Paquete') : '',
                 'precio_venta_secundario' => $tieneSecundaria ? floatval($producto->getPrecioSecundarioPara('Ocasional')) : 0,
                 'precio_cliente_secundario' => $tieneSecundaria ? floatval($producto->getPrecioSecundarioPara('Regular')) : 0,
+                'media_caja' => $producto->mediaCaja(),
             ];
         });
 
@@ -296,23 +298,26 @@ class CotizacionController extends Controller
     public function store(Request $request)
     {
         $validated = $this->validarSolicitud($request);
+        $peruActivo = Configuracion::modalidadPeruActiva();
+        $tcActual = app(TipoCambioService::class)->actual();
+        $tasaAplicada = (float) ($validated['tasa_cambio_aplicada'] ?? $tcActual->tasa_venta);
+        $esManual = $peruActivo && ($validated['modo_tc'] ?? null) === 'manual'
+            && isset($validated['tasa_cambio_aplicada']);
+
+        if ($peruActivo && !$esManual) {
+            $tcActual = $this->verificarTasaCotizacion($request, $tasaAplicada);
+            $tasaAplicada = (float) $tcActual->tasa_venta;
+        }
 
         try {
-            $cotizacion = DB::transaction(function () use ($request, $validated) {
+            $cotizacion = DB::transaction(function () use ($request, $validated, $peruActivo, $tcActual, $tasaAplicada, $esManual) {
                 $numero = trim($request->input('numero_cotizacion') ?: '');
                 if ($numero === '' || Cotizacion::where('numero_cotizacion', $numero)->exists()) {
                     $numero = $this->generarNumeroCotizacion();
                 }
 
-                $peruActivo = \App\Models\Configuracion::modalidadPeruActiva();
                 $moneda = $peruActivo ? $validated['moneda'] : 'BOB';
                 $simbolo = $moneda === 'PEN' ? 'S/' : 'Bs.';
-                $tcActual = app(TipoCambioService::class)->actual();
-                $tasaAplicada = floatval($request->input('tasa_cambio_aplicada', 0));
-                if ($tasaAplicada <= 0) {
-                    $tasaAplicada = floatval($tcActual->tasa_venta ?? 3.6);
-                }
-                $esManual = abs($tasaAplicada - floatval($tcActual->tasa_venta ?? 3.6)) >= 0.0005;
                 $tcFuente = $esManual
                     ? 'Manual en Cotización'
                     : ($tcActual->fuente === 'ragnar_api' ? 'Ragnar Capital' : ucfirst($tcActual->fuente ?? 'Sistema'));
@@ -420,9 +425,15 @@ class CotizacionController extends Controller
     {
         $cotizacion = Cotizacion::findOrFail($id);
         $validated = $this->validarSolicitud($request);
+        $tasaAplicada = (float) ($validated['tasa_cambio_aplicada'] ?? $cotizacion->tasa_cambio_aplicada ?? 3.6);
+        $tcVerificado = null;
+        if (Configuracion::modalidadPeruActiva() && ($validated['modo_tc'] ?? null) === 'ragnar') {
+            $tcVerificado = $this->verificarTasaCotizacion($request, $tasaAplicada);
+            $tasaAplicada = (float) $tcVerificado->tasa_venta;
+        }
 
         try {
-            DB::transaction(function () use ($request, $validated, $cotizacion) {
+            DB::transaction(function () use ($request, $validated, $cotizacion, $tasaAplicada, $tcVerificado) {
                 $tasaAnterior = floatval($cotizacion->tasa_cambio_aplicada ?? 0);
                 $totalAnterior = floatval($cotizacion->total ?? 0);
                 $monedaAnterior = $cotizacion->moneda;
@@ -430,16 +441,13 @@ class CotizacionController extends Controller
                 $peruActivo = \App\Models\Configuracion::modalidadPeruActiva();
                 $moneda = $peruActivo ? $validated['moneda'] : 'BOB';
                 $simbolo = $moneda === 'PEN' ? 'S/' : 'Bs.';
-                $tcActual = app(TipoCambioService::class)->actual();
-                $tasaAplicada = floatval($request->input('tasa_cambio_aplicada', $cotizacion->tasa_cambio_aplicada ?? 3.6));
-                $esManual = abs($tasaAplicada - floatval($tcActual->tasa_venta ?? 3.6)) >= 0.0005;
                 $tasaCambioCambio = abs($tasaAplicada - $tasaAnterior) >= 0.0001;
 
                 $tcFuente = $tasaCambioCambio
-                    ? ($esManual ? 'Manual en Edición' : ($tcActual->fuente === 'ragnar_api' ? 'Ragnar Capital' : ucfirst($tcActual->fuente ?? 'Sistema')))
+                    ? ($tcVerificado ? 'Ragnar Capital' : 'Manual en Edición')
                     : ($cotizacion->tc_fuente ?: 'Ragnar Capital');
                 $tcFechaRef = $tasaCambioCambio
-                    ? ($esManual ? now() : ($tcActual->consultado_en ?? now()))
+                    ? ($tcVerificado?->consultado_en ?? now())
                     : ($cotizacion->tc_fecha_referencia ?? now());
 
                 $descuento = max(0, floatval($request->input('descuento', 0)));
@@ -466,7 +474,7 @@ class CotizacionController extends Controller
                     'moneda'                => $moneda,
                     'simbolo_moneda'        => $simbolo,
                     'tasa_cambio_aplicada'  => $tasaAplicada,
-                    'tasa_compra_referencia'=> floatval($tcActual->tasa_compra ?? 0) ?: $cotizacion->tasa_compra_referencia,
+                    'tasa_compra_referencia'=> $tcVerificado?->tasa_compra ?? $cotizacion->tasa_compra_referencia,
                     'tc_fuente'             => $tcFuente,
                     'tc_fecha_referencia'   => $tcFechaRef,
                     'mostrar_equivalente'   => $request->has('mostrar_equivalente') ? ($request->boolean('mostrar_equivalente')) : false,
@@ -492,6 +500,30 @@ class CotizacionController extends Controller
         } catch (\Throwable $e) {
             return back()->with('error', 'No se pudo actualizar la cotización: ' . $e->getMessage())->withInput();
         }
+    }
+
+    private function verificarTasaCotizacion(Request $request, float $tasaMostrada): TipoCambio
+    {
+        $registro = app(TipoCambioService::class)->actualizarDesdeApi();
+        if (!$registro) {
+            throw ValidationException::withMessages([
+                'tasa_cambio_aplicada' => 'No se pudo verificar el tipo de cambio con Ragnar. Tus datos se conservaron. Vuelve a intentar.',
+            ]);
+        }
+
+        if (round($tasaMostrada, 4) !== (float) $registro->tasa_venta) {
+            $request->merge(['tasa_cambio_aplicada' => $registro->tasa_venta]);
+
+            throw ValidationException::withMessages([
+                'tasa_cambio_aplicada' => sprintf(
+                    'Ragnar cambió la tasa de Bs. %.4f a Bs. %s por sol. Revisa los importes y confirma el guardado.',
+                    $tasaMostrada,
+                    $registro->tasa_venta,
+                ),
+            ]);
+        }
+
+        return $registro;
     }
 
     /**
@@ -527,6 +559,7 @@ class CotizacionController extends Controller
             'tc_fuente'             => $cotizacion->tc_fuente ?: 'Ragnar Capital',
             'tc_fecha_referencia'   => $cotizacion->tc_fecha_referencia ? $cotizacion->tc_fecha_referencia->format('d/m/Y H:i') : ($cotizacion->fecha ? $cotizacion->fecha->format('d/m/Y H:i') : ''),
             'analisis_tc'           => $analisisTc,
+            'editar_url'            => route('cotizaciones.edit', $cotizacion->id),
             'recotizar_url'         => route('cotizaciones.recotizar', $cotizacion->id),
             'cotizacion_origen'     => $cotizacion->cotizacionOrigen ? [
                 'id'     => $cotizacion->cotizacionOrigen->id,
@@ -578,12 +611,15 @@ class CotizacionController extends Controller
      */
     public function cambiarEstado(Request $request, $id)
     {
-        $request->validate([
+        $validated = $request->validate([
             'estado' => 'required|in:pendiente,enviada,aprobada,rechazada,vencida',
+        ], [
+            'estado.required' => 'Selecciona un estado para la cotización.',
+            'estado.in' => 'Selecciona un estado válido para la cotización.',
         ]);
 
         $cotizacion = Cotizacion::findOrFail($id);
-        $cotizacion->estado = $request->estado;
+        $cotizacion->estado = $validated['estado'];
         $cotizacion->save();
 
         if ($request->ajax() || $request->wantsJson()) {
@@ -651,6 +687,7 @@ class CotizacionController extends Controller
             'destinatario_direccion'  => 'nullable|string|max:255',
             'moneda'                  => 'required|in:BOB,PEN',
             'tasa_cambio_aplicada'    => 'nullable|numeric|min:0.01|max:9999',
+            'modo_tc'                => 'nullable|in:ragnar,manual,conservar',
             'descuento'               => 'nullable|numeric|min:0',
             'condiciones'             => 'nullable|string|max:255',
             'observaciones'           => 'nullable|string|max:1000',

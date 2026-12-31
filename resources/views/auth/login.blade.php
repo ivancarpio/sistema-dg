@@ -1,9 +1,10 @@
 <!DOCTYPE html>
+@php($nombreSistema = \App\Models\Configuracion::nombreSistema('Sistema Comercial DG'))
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesión | {{ \App\Models\Configuracion::get('nombre_empresa', 'Distribuidora Guadalupe') }} - Sistema DG</title>
+    <title>Iniciar Sesión | {{ \App\Models\Configuracion::get('nombre_empresa', 'Distribuidora Guadalupe') }} - {{ $nombreSistema }}</title>
     
     <!-- Favicon Oficial con Cache Buster -->
     <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}?v={{ \App\Models\Configuracion::get('logo_version', 1) }}">
@@ -267,6 +268,7 @@
                 {{-- Logo visible en pantallas móviles pequeñas --}}
                 <div class="d-md-none text-center mb-3">
                     <img src="{{ asset('img/logo.png') }}?v={{ \App\Models\Configuracion::get('logo_version', 1) }}" alt="{{ \App\Models\Configuracion::get('nombre_empresa', 'Distribuidora Guadalupe') }}" style="max-height: 60px; object-fit: contain;">
+                    <p class="fw-bold text-dark text-break mt-2 mb-0">{{ $nombreSistema }}</p>
                 </div>
 
                 <div class="mb-4">
@@ -359,7 +361,7 @@
                     <img src="{{ asset('img/logo.png') }}?v={{ \App\Models\Configuracion::get('logo_version', 1) }}" alt="{{ \App\Models\Configuracion::get('nombre_empresa', 'Distribuidora Guadalupe') }}" class="logo-hero-img">
                 </div>
 
-                <h4 class="fw-bold text-white mb-1" style="letter-spacing: 0.5px;">Sistema Comercial DG</h4>
+                <h4 class="w-100 fw-bold text-white text-break mb-1" style="letter-spacing: 0.5px;">{{ $nombreSistema }}</h4>
                 <p class="mb-4" style="max-width: 320px; font-size: 0.875rem; color: #cbd5e1;">
                     Control integral de inventario, punto de venta rápido y auditoría de stock mensual.
                 </p>

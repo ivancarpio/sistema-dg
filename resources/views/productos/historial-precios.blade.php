@@ -7,6 +7,7 @@
 </div>
 @php
     $metodos = ['porcentaje' => 'Porcentaje', 'excel' => 'Excel', 'lista' => 'Lista', 'pos' => 'POS · Catálogo', 'pos_venta' => 'POS · Solo esta venta', 'producto' => 'Ficha de producto'];
+    $campos += ['precio_venta_media_caja' => 'Ocasional por media caja', 'precio_cliente_media_caja' => 'Regular por media caja'];
 @endphp
 <div class="card border-0 shadow-sm p-3">
     <div class="table-responsive">
@@ -24,7 +25,7 @@
                         <td>{{ $cambio->precio_nuevo === null ? 'Sin tarifa' : number_format($cambio->precio_nuevo, 2) }}</td>
                         <td>{{ $cambio->usuario_nombre }}</td>
                         <td>{{ $metodos[$cambio->metodo] ?? $cambio->metodo }}@if($cambio->venta_id)<small class="d-block text-muted">Venta #{{ $cambio->venta_id }}</small>@endif</td>
-                        <td>{{ $cambio->motivo }}</td>
+                        <td>{{ filled($cambio->motivo) ? $cambio->motivo : 'Sin motivo' }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="8" class="text-center text-muted">Todavía no hay cambios registrados.</td></tr>

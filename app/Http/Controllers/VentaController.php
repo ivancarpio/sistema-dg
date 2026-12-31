@@ -548,19 +548,29 @@ class VentaController extends Controller
             $unidadBase = optional($p->unidad)->nombre ?? 'Pieza';
             $unidadSec = $nombreSec ?? 'Paquete';
             $factorSec = max(1, floatval($p->factor_conversion ?? 1));
+            $esMediaCaja = strcasecmp($unidadMedidaDet, 'Media caja') === 0;
+            $mediaCaja = $p->mediaCaja();
+            if ($esMediaCaja) {
+                $mediaCaja = [
+                    'factor' => $factorDet,
+                    'venta' => $mediaCaja['venta'] ?? (float) $det->precio_unitario,
+                    'cliente' => $mediaCaja['cliente'] ?? (float) $det->precio_unitario,
+                ];
+            }
 
             $itemsIniciales[] = [
                 'id'                        => $p->id,
                 'codigo'                    => $p->codigo ?? '',
                 'nombre'                    => $p->nombre,
                 'marca'                     => optional($p->marca)->nombre ?? '',
-                'tipoUnidad'                => $esSec ? 'secundaria' : 'base',
+                'tipoUnidad'                => $esMediaCaja ? 'media_caja' : ($esSec ? 'secundaria' : 'base'),
                 'unidadMedida'              => $unidadMedidaDet ?: ($esSec ? $unidadSec : $unidadBase),
-                'factorConversion'          => $esSec ? (($factorDet > 1) ? $factorDet : $factorSec) : 1,
+                'factorConversion'          => $esMediaCaja ? $factorDet : ($esSec ? (($factorDet > 1) ? $factorDet : $factorSec) : 1),
                 'tieneSecundaria'           => !empty($p->id_unidad_secundaria),
                 'unidadBase'                => $unidadBase,
                 'unidadSecundaria'          => $unidadSec,
                 'factorSecundaria'          => $factorSec,
+                'mediaCaja'                 => $mediaCaja,
                 'precioVentaBase'           => floatval($p->precio_venta ?? 0),
                 'precioClienteBase'         => ($p->precio_cliente !== null && floatval($p->precio_cliente) > 0) ? floatval($p->precio_cliente) : floatval($p->precio_venta ?? 0),
                 'precioVentaSecundario'     => floatval($p->precio_venta_secundario ?? 0),
@@ -672,6 +682,7 @@ class VentaController extends Controller
                 'precio_cliente_base' => $precioClienteBase,
                 'precio_venta_secundario' => $precioVentaSecundario,
                 'precio_cliente_secundario' => $precioClienteSecundario,
+                'media_caja' => $producto->mediaCaja(),
             ];
         });
 
@@ -697,6 +708,7 @@ class VentaController extends Controller
             'productos.*.id'       => 'required|integer',
             'productos.*.cantidad' => 'required|numeric|gt:0',
             'productos.*.precio'   => 'required|numeric|gte:0',
+            'productos.*.tipo_unidad' => 'nullable|in:base,secundaria,media_caja',
         ], [
             'motivo_correccion.required' => 'Debes ingresar el motivo de la corrección.',
             'motivo_correccion.min'      => 'El motivo debe tener al menos 3 caracteres.',
@@ -729,6 +741,7 @@ class VentaController extends Controller
                     : 1.0;
                 $precio = round(floatval($itemRaw['precio']), 2);
                 $unidad = !empty($itemRaw['unidad_medida']) ? trim($itemRaw['unidad_medida']) : null;
+                $esMediaCaja = ($itemRaw['tipo_unidad'] ?? null) === 'media_caja';
                 $uFis   = intval(ceil($cant * $factor));
 
                 if ($uFis <= 0 || $precio < 0) {
@@ -740,7 +753,8 @@ class VentaController extends Controller
 
                 $itemsNuevos[] = [
                     'id_producto'       => $pid,
-                    'unidad_medida'     => $unidad,
+                    'unidad_medida'     => $esMediaCaja ? 'Media caja' : $unidad,
+                    'es_media_caja'     => $esMediaCaja,
                     'factor_conversion' => $factor,
                     'cantidad'          => $cant,
                     'precio_unitario'   => $precio,
@@ -779,6 +793,24 @@ class VentaController extends Controller
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id');
+
+            foreach ($itemsNuevos as $item) {
+                if (!$item['es_media_caja']) {
+                    continue;
+                }
+                $producto = $productosLock->get($item['id_producto']);
+                $mediaCaja = $producto?->mediaCaja();
+                $factor = $item['factor_conversion'];
+                $conservaPresentacion = $venta->detalles->contains(fn ($detalle) =>
+                    (int) $detalle->id_producto === $item['id_producto']
+                    && strcasecmp(trim($detalle->unidad_medida ?? ''), 'Media caja') === 0
+                    && (float) $detalle->factor_conversion === $factor
+                );
+                if (floor($item['cantidad']) !== $item['cantidad']
+                    || (!$conservaPresentacion && (!$mediaCaja || (float) $mediaCaja['factor'] !== $factor))) {
+                    throw new \RuntimeException('Revisa la cantidad y el contenido de media caja en la corrección.');
+                }
+            }
 
             $numeroIdentPrev = $venta->numero_identificador;
             $itemsAudit = [];

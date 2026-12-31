@@ -1,151 +1,148 @@
 @extends('layouts.app')
 
-@section('title', 'Cotizaciones')
+@section('title', 'Cotizaciones y Proformas')
 
 @section('content')
 <style>
-    .cot-kpi-card {
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        background: #ffffff;
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    .cot-panel {
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
     }
-    .cot-kpi-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    .cot-kpi-value {
+        color: var(--text-primary);
+        font-size: 1.5rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
     }
     .cot-kpi-icon {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.25rem;
+        display: grid;
+        place-items: center;
+        flex: 0 0 2.5rem;
+        height: 2.5rem;
+        background: var(--color-primary-subtle);
+        color: var(--color-primary-hover);
+        border-radius: var(--radius-control);
+        font-size: 1.125rem;
     }
-    .estado-select-badge {
+    .cot-table-scroll {
+        border-radius: var(--radius-card);
+    }
+    .cot-table {
+        min-width: 790px;
+        --bs-table-bg: var(--surface-card);
+        --bs-table-hover-bg: var(--surface-subtle);
+        --bs-table-border-color: var(--border-divider);
+    }
+    .cot-table thead th {
+        padding: .875rem .75rem;
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        border-bottom-color: var(--border-subtle);
+        font-size: 13px;
         font-weight: 700;
-        font-size: 12.5px;
-        border-radius: 20px;
-        padding: 3px 10px;
+        white-space: nowrap;
+    }
+    .cot-table tbody td {
+        padding: .875rem .75rem;
+    }
+    .cot-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+    .cot-estado {
+        min-width: 7.75rem;
+        min-height: 34px;
+        border-radius: var(--radius-control);
+        font-weight: 600;
         cursor: pointer;
     }
     .wa-preview-box {
-        font-family: 'Inter', system-ui, sans-serif;
-        font-size: 13px;
-        line-height: 1.45;
-        background-color: #ecfdf5;
-        border: 1px solid #a7f3d0;
-        border-radius: 10px;
+        background-color: var(--surface-subtle);
     }
-    /* Botones de acción amplios, claros y legibles */
-    .cot-actions-wrap {
+    .cot-actions {
         display: flex;
-        flex-wrap: wrap;
+        align-items: center;
         justify-content: flex-end;
-        gap: 5px;
-        min-width: 248px;
-        margin-left: auto;
+        gap: .375rem;
+        white-space: nowrap;
     }
-    .btn-cot-act {
+    .cot-actions > .btn,
+    .cot-actions .dropdown > .btn {
         display: inline-flex;
         align-items: center;
-        justify-content: center;
-        gap: 5px;
-        padding: 5px 10px;
-        border-radius: 8px;
-        font-size: 12.5px;
-        font-weight: 700;
-        line-height: 1.1;
-        text-decoration: none;
-        border: 1px solid transparent;
-        transition: all 0.15s ease;
-        white-space: nowrap;
-        cursor: pointer;
+        min-height: 34px;
     }
-    .btn-cot-act i { font-size: 13.5px; }
-    .btn-cot-ver   { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
-    .btn-cot-ver:hover { background: #0284c7; color: #fff; border-color: #0284c7; }
-    .btn-cot-wa    { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
-    .btn-cot-wa:hover  { background: #16a34a; color: #fff; border-color: #16a34a; }
-    .btn-cot-pdf   { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
-    .btn-cot-pdf:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
-    .btn-cot-print { background: #f8fafc; color: #1e293b; border-color: #cbd5e1; }
-    .btn-cot-print:hover { background: #1e293b; color: #fff; border-color: #1e293b; }
-    .btn-cot-edit  { background: #f8fafc; color: #475569; border-color: #cbd5e1; }
-    .btn-cot-edit:hover { background: #475569; color: #fff; border-color: #475569; }
-    .btn-cot-del   { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
-    .btn-cot-del:hover { background: #e11d48; color: #fff; border-color: #e11d48; }
-    .btn-cot-recot { background: #fffbeb; color: #b45309; border-color: #fde68a; }
-    .btn-cot-recot:hover { background: #d97706; color: #fff; border-color: #d97706; }
-
-    @media (max-width: 767.98px) {
-        .cot-actions-wrap {
-            min-width: 195px;
-            justify-content: flex-start;
-        }
-        .btn-cot-act {
-            padding: 5px 8px;
-            font-size: 12.5px;
-        }
+    .cot-actions .dropdown > .btn {
+        justify-content: center;
+        min-width: 36px;
+    }
+    .cot-actions .dropdown-menu {
+        --bs-dropdown-min-width: 11rem;
+        --bs-dropdown-border-color: var(--border-subtle);
+        --bs-dropdown-border-radius: var(--radius-control);
+        box-shadow: var(--shadow-card-hover);
     }
 </style>
+
+@php
+    $estados = [
+        'pendiente' => 'Pendiente',
+        'enviada' => 'Enviada',
+        'aprobada' => 'Aprobada',
+        'rechazada' => 'Rechazada',
+        'vencida' => 'Vencida',
+    ];
+    $indicadores = [
+        ['Emitidas en el mes', number_format($totalMes), now()->translatedFormat('F Y'), 'file-earmark-text'],
+        ['Pendientes', number_format($pendientesCount), 'Por enviar o confirmar', 'hourglass-split'],
+        ['Enviadas / aprobadas', number_format($enviadasAprobadasCount), 'Este mes', 'check2-all'],
+        ['Monto cotizado', $monedaSimbolo . ' ' . number_format($montoCotizadoMes, 2), 'Este mes, excluye rechazadas', 'cash-stack'],
+    ];
+@endphp
 
 <div class="container-fluid px-0 py-0">
     <!-- HEADER -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
         <div class="d-flex align-items-center">
-            <div class="bg-primary bg-opacity-10 p-3 rounded-3 me-3 text-primary flex-shrink-0">
+            <div class="bg-primary bg-opacity-10 p-2 p-md-3 rounded-3 me-3 text-primary flex-shrink-0" aria-hidden="true">
                 <i class="bi bi-file-earmark-text-fill fs-2"></i>
             </div>
             <div>
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold px-2 py-1">
-                        <i class="bi bi-briefcase-fill me-1"></i> Gestión Comercial
-                    </span>
-                    @if($modalidadPeruActiva)
-                    <span class="badge bg-light text-dark border fw-semibold px-2 py-1">
-                        <i class="bi bi-currency-exchange text-primary me-1"></i> TC Hoy: 1 S/ = Bs. {{ number_format($tasaHoy ?? floatval($tipoCambio->tasa_venta ?? 3.60), 2) }}
-                    </span>
-                    @endif
-                </div>
                 <h3 class="fw-bold text-dark mb-0">Cotizaciones y Proformas</h3>
-                <p class="text-muted small mb-0">
-                    @if($modalidadPeruActiva)
-                        Crea cotizaciones, controla el historial del tipo de cambio diario para cotizaciones Perú ↔ Bolivia, genera PDFs o envíalas por WhatsApp.
-                    @else
-                        Crea cotizaciones y proformas para tus clientes o tiendas externas, genera PDFs, imprime o envíalas por WhatsApp.
-                    @endif
-                </p>
+                @if($modalidadPeruActiva)
+                    <p class="small text-secondary mb-0 mt-1">Tipo de cambio de Ragnar <strong>1 S/ = Bs. <span data-tc-venta>{{ number_format($tasaHoy, 2) }}</span></strong></p>
+                    <p class="small text-secondary mb-0" data-tc-estado>{{ $tipoCambio->consultado_en?->format('d/m/Y H:i') ?? 'Tasa de referencia' }}</p>
+                @endif
             </div>
         </div>
         <div class="d-flex flex-wrap gap-2">
             @if($modalidadPeruActiva)
-            <button type="button" class="btn btn-outline-primary fw-bold shadow-sm px-3 py-2 rounded-3 d-inline-flex align-items-center gap-2"
+            <button type="button" class="btn btn-outline-secondary fw-semibold px-3 py-2 d-inline-flex align-items-center gap-2"
                     onclick="abrirModalHistorialTc('comparativa')">
                 <i class="bi bi-graph-up-arrow"></i>
-                <span>Historial TC del Día</span>
-                @if(($convieneRecotizarCount ?? 0) > 0)
-                    <span class="badge bg-danger text-white rounded-pill">{{ $convieneRecotizarCount }}</span>
-                @endif
+                <span>Historial de tipo de cambio</span>
             </button>
             @endif
-            <a href="{{ route('cotizaciones.create') }}" class="btn btn-primary fw-bold shadow-sm px-4 py-2 rounded-3 d-inline-flex align-items-center gap-2">
-                <i class="bi bi-plus-circle-fill"></i> <span>Nueva Cotización</span>
+            <a href="{{ route('cotizaciones.create') }}" class="btn btn-primary fw-semibold px-3 py-2 d-inline-flex align-items-center gap-2">
+                <i class="bi bi-plus-lg"></i> <span>Nueva cotización</span>
             </a>
         </div>
     </div>
 
-    @if($modalidadPeruActiva && ($convieneRecotizarCount ?? 0) > 0)
-        <div class="alert alert-warning border border-warning-subtle shadow-sm rounded-3 py-2 px-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div class="small text-dark">
-                <i class="bi bi-exclamation-triangle-fill text-warning-emphasis me-1"></i>
-                <strong>Variación del Tipo de Cambio:</strong>
-                Tienes <strong>{{ $convieneRecotizarCount }}</strong> cotización(es) vigente(s) donde el Sol subió respecto al día en que cotizaste (TC hoy: <strong>1 S/ = Bs. {{ number_format($tasaHoy, 2) }}</strong>).
-            </div>
-            <button type="button" class="btn btn-sm btn-warning fw-bold" onclick="abrirModalHistorialTc('comparativa')">
-                <i class="bi bi-calculator me-1"></i> Revisar si conviene recotizar
-            </button>
+    @if($modalidadPeruActiva)
+        <div id="avisoVariacionTc" data-tc-fragmento data-tasa="{{ $tasaHoy }}" data-compra="{{ $tipoCambio->tasa_compra }}">
+            @if(($convieneRecotizarCount ?? 0) > 0)
+                <div class="cot-panel px-3 py-2 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <p class="mb-0">
+                        <i class="bi bi-arrow-up-right-circle text-warning-emphasis me-1" aria-hidden="true"></i>
+                        {{ trans_choice('Conviene revisar :count cotización por la subida del tipo de cambio.|Conviene revisar :count cotizaciones por la subida del tipo de cambio.', $convieneRecotizarCount) }}
+                    </p>
+                    <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold" onclick="abrirModalHistorialTc('comparativa')">
+                        Revisar cotizaciones
+                    </button>
+                </div>
+            @endif
         </div>
     @endif
 
@@ -157,12 +154,12 @@
             </div>
             <div class="d-flex align-items-center gap-2">
                 @if(session('abrir_pdf_id'))
-                    <a href="{{ route('cotizaciones.pdf', session('abrir_pdf_id')) }}" target="_blank" class="btn btn-sm btn-danger fw-bold">
+                    <a href="{{ route('cotizaciones.pdf', session('abrir_pdf_id')) }}" target="_blank" class="btn btn-sm btn-outline-secondary fw-semibold">
                         <i class="bi bi-file-earmark-pdf-fill me-1"></i> Abrir PDF Generado
                     </a>
                 @endif
                 @if(session('abrir_print_id'))
-                    <a href="{{ route('cotizaciones.imprimir', session('abrir_print_id')) }}?autoprint=1" target="_blank" class="btn btn-sm btn-dark fw-bold">
+                    <a href="{{ route('cotizaciones.imprimir', session('abrir_print_id')) }}?autoprint=1" target="_blank" class="btn btn-sm btn-outline-secondary fw-semibold">
                         <i class="bi bi-printer-fill me-1"></i> Abrir Vista de Impresión
                     </a>
                 @endif
@@ -178,261 +175,186 @@
         </div>
     @endif
 
-    <!-- KPIS -->
-    <div class="row g-3 mb-4">
-        <div class="col-xl-3 col-sm-6">
-            <div class="cot-kpi-card p-3 shadow-sm h-100">
-                <div class="d-flex align-items-center justify-content-between">
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-3">
+        @foreach($indicadores as [$label, $valor, $nota, $icono])
+            <div class="col">
+                <div class="cot-panel h-100 p-3 d-flex align-items-center justify-content-between gap-2">
                     <div>
-                        <div class="text-muted small fw-bold text-uppercase">Emitidas en el Mes</div>
-                        <div class="fs-3 fw-extrabold text-dark mt-1">{{ number_format($totalMes) }}</div>
-                        <div class="small text-secondary">{{ \Carbon\Carbon::now()->translatedFormat('F Y') }}</div>
+                        <div class="small fw-semibold text-secondary">{{ $label }}</div>
+                        <div class="cot-kpi-value">{{ $valor }}</div>
+                        <div class="small text-secondary">{{ $nota }}</div>
                     </div>
-                    <div class="cot-kpi-icon bg-primary-subtle text-primary">
-                        <i class="bi bi-file-earmark-text"></i>
-                    </div>
+                    <div class="cot-kpi-icon" aria-hidden="true"><i class="bi bi-{{ $icono }}"></i></div>
                 </div>
             </div>
-        </div>
-        <div class="col-xl-3 col-sm-6">
-            <div class="cot-kpi-card p-3 shadow-sm h-100">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div>
-                        <div class="text-muted small fw-bold text-uppercase">Pendientes</div>
-                        <div class="fs-3 fw-extrabold text-warning mt-1">{{ number_format($pendientesCount) }}</div>
-                        <div class="small text-secondary">Por enviar o confirmar</div>
-                    </div>
-                    <div class="cot-kpi-icon bg-warning-subtle text-warning">
-                        <i class="bi bi-hourglass-split"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-xl-3 col-sm-6">
-            <div class="cot-kpi-card p-3 shadow-sm h-100">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div>
-                        <div class="text-muted small fw-bold text-uppercase">Enviadas / Aprobadas</div>
-                        <div class="fs-3 fw-extrabold text-success mt-1">{{ number_format($enviadasAprobadasCount) }}</div>
-                        <div class="small text-secondary">En el mes actual</div>
-                    </div>
-                    <div class="cot-kpi-icon bg-success-subtle text-success">
-                        <i class="bi bi-check2-all"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-xl-3 col-sm-6">
-            <div class="cot-kpi-card p-3 shadow-sm h-100">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div>
-                        <div class="text-muted small fw-bold text-uppercase">Monto Cotizado (Mes)</div>
-                        <div class="fs-3 fw-extrabold text-info-emphasis mt-1">{{ $monedaSimbolo }} {{ number_format($montoCotizadoMes, 2) }}</div>
-                        <div class="small text-secondary">Excluye rechazadas</div>
-                    </div>
-                    <div class="cot-kpi-icon bg-info-subtle text-info-emphasis">
-                        <i class="bi bi-cash-stack"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
+        @endforeach
     </div>
 
-    <!-- FILTROS -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
-        <div class="card-body p-3">
-            <form method="GET" action="{{ route('cotizaciones.index') }}" class="row g-2 align-items-end">
-                <div class="col-lg-4 col-md-6">
-                    <label class="form-label small fw-bold text-muted mb-1">Buscar</label>
-                    <div class="input-group input-group-sm">
-                        <span class="input-group-text bg-light"><i class="bi bi-search text-muted"></i></span>
-                        <input type="text" name="buscar" class="form-control" value="{{ request('buscar') }}"
-                               placeholder="N° cotización, cliente, tienda, NIT o teléfono...">
-                    </div>
+    <div class="cot-panel p-3 mb-3">
+        <form method="GET" action="{{ route('cotizaciones.index') }}" class="row g-3 align-items-end">
+            <div class="col-md-6 col-xl">
+                <label class="form-label mb-1" for="filtroCotBuscar">Buscar</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light"><i class="bi bi-search text-secondary" aria-hidden="true"></i></span>
+                    <input type="search" id="filtroCotBuscar" name="buscar" class="form-control" value="{{ request('buscar') }}"
+                           placeholder="Número, cliente, tienda, NIT o teléfono">
                 </div>
-                <div class="col-lg-2 col-md-3 col-6">
-                    <label class="form-label small fw-bold text-muted mb-1">Tipo</label>
-                    <select name="tipo" class="form-select form-select-sm">
-                        <option value="">Todos</option>
-                        <option value="cliente" {{ request('tipo') === 'cliente' ? 'selected' : '' }}>Clientes</option>
-                        <option value="tienda_externa" {{ request('tipo') === 'tienda_externa' ? 'selected' : '' }}>Tiendas Externas</option>
-                    </select>
-                </div>
-                <div class="col-lg-2 col-md-3 col-6">
-                    <label class="form-label small fw-bold text-muted mb-1">Estado</label>
-                    <select name="estado" class="form-select form-select-sm">
-                        <option value="">Todos</option>
-                        <option value="pendiente" {{ request('estado') === 'pendiente' ? 'selected' : '' }}>Pendiente</option>
-                        <option value="enviada" {{ request('estado') === 'enviada' ? 'selected' : '' }}>Enviada</option>
-                        <option value="aprobada" {{ request('estado') === 'aprobada' ? 'selected' : '' }}>Aprobada</option>
-                        <option value="rechazada" {{ request('estado') === 'rechazada' ? 'selected' : '' }}>Rechazada</option>
-                        <option value="vencida" {{ request('estado') === 'vencida' ? 'selected' : '' }}>Vencida</option>
-                    </select>
-                </div>
-                <div class="col-lg-2 col-md-4 col-6">
-                    <label class="form-label small fw-bold text-muted mb-1">Desde / Hasta</label>
-                    <div class="input-group input-group-sm">
-                        <input type="date" name="fecha_desde" class="form-control" value="{{ request('fecha_desde') }}" title="Desde">
-                        <input type="date" name="fecha_hasta" class="form-control" value="{{ request('fecha_hasta') }}" title="Hasta">
-                    </div>
-                </div>
-                <div class="col-lg-2 col-md-8 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary btn-sm fw-bold flex-grow-1">
-                        <i class="bi bi-funnel-fill me-1"></i> Filtrar
-                    </button>
-                    <a href="{{ route('cotizaciones.index') }}" class="btn btn-outline-secondary btn-sm" title="Limpiar filtros">
-                        <i class="bi bi-arrow-counterclockwise"></i>
-                    </a>
-                </div>
-            </form>
-        </div>
+            </div>
+            <div class="col-md-3 col-xl-2 col-6">
+                <label class="form-label mb-1" for="filtroCotTipo">Tipo</label>
+                <select id="filtroCotTipo" name="tipo" class="form-select form-select-sm">
+                    <option value="">Todos</option>
+                    <option value="cliente" @selected(request('tipo') === 'cliente')>Clientes</option>
+                    <option value="tienda_externa" @selected(request('tipo') === 'tienda_externa')>Tiendas externas</option>
+                </select>
+            </div>
+            <div class="col-md-3 col-xl-2 col-6">
+                <label class="form-label mb-1" for="filtroCotEstado">Estado</label>
+                <select id="filtroCotEstado" name="estado" class="form-select form-select-sm">
+                    <option value="">Todos</option>
+                    @foreach($estados as $estado => $nombre)
+                        <option value="{{ $estado }}" @selected(request('estado') === $estado)>{{ $nombre }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-6 col-md-4 col-xl-auto">
+                <label class="form-label mb-1" for="filtroCotDesde">Desde</label>
+                <input type="date" id="filtroCotDesde" name="fecha_desde" class="form-control form-control-sm" value="{{ request('fecha_desde') }}">
+            </div>
+            <div class="col-6 col-md-4 col-xl-auto">
+                <label class="form-label mb-1" for="filtroCotHasta">Hasta</label>
+                <input type="date" id="filtroCotHasta" name="fecha_hasta" class="form-control form-control-sm" value="{{ request('fecha_hasta') }}">
+            </div>
+            <div class="col-md-4 col-xl-auto d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary btn-sm fw-semibold">
+                    <i class="bi bi-funnel me-1"></i> Filtrar
+                </button>
+                <a href="{{ route('cotizaciones.index') }}" class="btn btn-outline-secondary btn-sm" aria-label="Limpiar filtros" title="Limpiar filtros">
+                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                </a>
+            </div>
+        </form>
     </div>
 
-    <!-- LISTADO DE COTIZACIONES -->
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="bg-light text-secondary small text-uppercase">
+    <div class="cot-panel">
+        <div class="table-responsive cot-table-scroll" tabindex="0" role="region" aria-label="Listado de cotizaciones">
+            <table class="table table-hover cot-table align-middle mb-0">
+                <thead>
                     <tr>
-                        <th class="ps-3">N° / Fecha</th>
-                        <th>Tipo</th>
-                        <th>Destinatario / Tienda</th>
-                        <th class="text-center">Ítems</th>
-                        <th class="text-end">{{ $modalidadPeruActiva ? 'Total / TC Historial' : 'Total' }}</th>
-                        <th class="text-center">Estado</th>
-                        <th class="text-end pe-3" style="min-width: 260px;">Acciones</th>
+                        <th scope="col" class="ps-3">N.º / Fecha</th>
+                        <th scope="col">Tipo</th>
+                        <th scope="col">Destinatario</th>
+                        <th scope="col" class="text-center">Ítems</th>
+                        <th scope="col" class="text-end">{{ $modalidadPeruActiva ? 'Total / Tipo de cambio' : 'Total' }}</th>
+                        <th scope="col" class="text-center">Estado</th>
+                        <th scope="col" class="text-end pe-3">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($cotizaciones as $c)
                         @php
                             $sim = $c->simbolo_moneda ?: ($c->moneda === 'PEN' ? 'S/' : 'Bs.');
-                            $equiv = $c->mostrar_equivalente ? $c->convertirAOtraMoneda() : null;
-                            $analisisTc = $c->analizarConvenienciaTcActual($tasaHoy ?? floatval($tipoCambio->tasa_venta ?? 3.60));
-                            $vencidaPorFecha = $c->valida_hasta && $c->valida_hasta->isPast() && in_array($c->estado, ['pendiente', 'enviada']);
-                            $estadoColors = [
-                                'pendiente' => 'bg-warning-subtle text-warning-emphasis border-warning-subtle',
-                                'enviada'   => 'bg-info-subtle text-info-emphasis border-info-subtle',
-                                'aprobada'  => 'bg-success-subtle text-success border-success-subtle',
-                                'rechazada' => 'bg-danger-subtle text-danger border-danger-subtle',
-                                'vencida'   => 'bg-secondary-subtle text-secondary border-secondary-subtle',
-                            ];
+                            $equiv = $modalidadPeruActiva && $c->mostrar_equivalente ? $c->convertirAOtraMoneda() : null;
+                            $analisisTc = $modalidadPeruActiva ? $c->analizarConvenienciaTcActual($tasaHoy) : null;
+                            $vencidaPorFecha = $c->valida_hasta && $c->valida_hasta->lt(today()) && in_array($c->estado, ['pendiente', 'enviada'], true);
+                            $esTienda = $c->tipo_cotizacion === 'tienda_externa';
                         @endphp
                         <tr>
                             <td class="ps-3">
-                                <div class="fw-bold text-primary">{{ $c->numero_cotizacion }}</div>
-                                <div class="small text-muted">
-                                    {{ $c->fecha ? $c->fecha->format('d/m/Y H:i') : '' }}
-                                </div>
+                                <div class="fw-semibold text-dark text-nowrap">{{ $c->numero_cotizacion }}</div>
+                                <div class="small text-secondary">{{ $c->fecha?->format('d/m/Y H:i') }}</div>
                                 @if($c->valida_hasta)
-                                    <div style="font-size: 12.5px;" class="{{ $vencidaPorFecha ? 'text-danger fw-bold' : 'text-secondary' }}">
-                                        Válida: {{ $c->valida_hasta->format('d/m/Y') }}
-                                        @if($vencidaPorFecha) • Vencida @endif
+                                    <div class="small {{ $vencidaPorFecha ? 'text-warning-emphasis' : 'text-secondary' }}">
+                                        {{ $vencidaPorFecha ? 'Venció el' : 'Válida hasta el' }} {{ $c->valida_hasta->format('d/m/Y') }}
                                     </div>
                                 @endif
                                 @if($c->cotizacionOrigen)
-                                    <div style="font-size: 12.5px;" class="text-primary fw-semibold mt-0.5">
-                                        <i class="bi bi-arrow-repeat"></i> Recotizada de {{ $c->cotizacionOrigen->numero_cotizacion }}
-                                    </div>
+                                    <div class="small text-secondary">Origen {{ $c->cotizacionOrigen->numero_cotizacion }}</div>
                                 @endif
                             </td>
-                            <td>
-                                @if($c->tipo_cotizacion === 'tienda_externa')
-                                    <span class="badge rounded-pill px-2 py-1" style="background-color:#f5f3ff; color:#6d28d9; border:1px solid #ddd6fe;">
-                                        <i class="bi bi-shop-window me-1"></i>Tienda Externa
-                                    </span>
-                                @else
-                                    <span class="badge rounded-pill bg-info-subtle text-info-emphasis border border-info-subtle px-2 py-1">
-                                        <i class="bi bi-person-fill me-1"></i>Cliente
-                                    </span>
-                                @endif
+                            <td class="text-secondary">
+                                <i class="bi {{ $esTienda ? 'bi-shop' : 'bi-person' }} me-1" aria-hidden="true"></i>
+                                {{ $esTienda ? 'Tienda externa' : 'Cliente' }}
                             </td>
                             <td>
-                                <div class="fw-bold text-dark">{{ $c->destinatario_nombre }}</div>
+                                <div class="fw-semibold text-dark">{{ $c->destinatario_nombre }}</div>
                                 @if($c->destinatario_empresa)
-                                    <div class="small text-secondary fw-semibold">
-                                        <i class="bi bi-building me-1"></i>{{ $c->destinatario_empresa }}
-                                    </div>
+                                    <div class="small text-secondary">{{ $c->destinatario_empresa }}</div>
                                 @endif
-                                <div class="small text-muted d-flex flex-wrap gap-2 mt-1" style="font-size: 12.5px;">
-                                    @if($c->destinatario_telefono)
-                                        <a href="javascript:void(0)" onclick="abrirModalWhatsApp({{ $c->id }})" class="text-success text-decoration-none fw-semibold">
-                                            <i class="bi bi-whatsapp"></i> {{ $c->destinatario_telefono }}
-                                        </a>
-                                    @endif
-                                    @if($c->destinatario_nit)
-                                        <span>NIT/RUC: {{ $c->destinatario_nit }}</span>
-                                    @endif
-                                </div>
+                                @if($c->destinatario_telefono)
+                                    <button type="button" class="btn btn-link small fw-semibold p-0 text-decoration-none"
+                                            onclick="abrirModalWhatsApp({{ $c->id }})" aria-label="WhatsApp {{ $c->destinatario_telefono }}">
+                                        <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>{{ $c->destinatario_telefono }}
+                                    </button>
+                                @endif
+                                @if($c->destinatario_nit)
+                                    <div class="small text-secondary">NIT/RUC {{ $c->destinatario_nit }}</div>
+                                @endif
                             </td>
-                            <td class="text-center">
-                                <span class="badge bg-light text-dark border rounded-pill px-2 py-1 fw-bold">
-                                    {{ $c->detalles->count() }}
-                                </span>
-                            </td>
+                            <td class="text-center">{{ $c->detalles->count() }}</td>
                             <td class="text-end">
-                                <div class="fw-extrabold text-dark fs-6">{{ $sim }} {{ number_format($c->total, 2) }}</div>
-                                @if($modalidadPeruActiva)
-                                    @if($equiv !== null)
-                                        <div class="small text-muted" style="font-size: 12.5px;">
-                                            ≈ {{ $c->simboloOtraMoneda() }} {{ number_format($equiv, 2) }}
-                                        </div>
-                                    @endif
-                                    @if($c->tasa_cambio_aplicada)
-                                        <div class="mt-1 d-flex flex-column align-items-end gap-0.5">
-                                            <span class="badge bg-light text-secondary border" style="font-size: 12.5px;">
-                                                <i class="bi bi-clock-history me-1"></i>TC: 1 S/ = Bs. {{ number_format($c->tasa_cambio_aplicada, 2) }}
-                                            </span>
-                                            @if($analisisTc['disponible'])
-                                                <span class="badge bg-{{ $analisisTc['clase'] }}-subtle text-{{ $analisisTc['clase'] === 'danger' ? 'danger' : ($analisisTc['clase'] === 'success' ? 'success' : 'info-emphasis') }} border border-{{ $analisisTc['clase'] }}-subtle"
-                                                      style="font-size: 12.5px; max-width: 215px; white-space: normal; text-align: right;"
-                                                      title="{{ $analisisTc['resumen'] }}">
-                                                    @if($analisisTc['estado'] === 'recotizar')
-                                                        <i class="bi bi-arrow-up-right-circle-fill me-1"></i>Subió (+{{ number_format($analisisTc['delta_bs'], 2) }}) • Recotizar
-                                                    @elseif($analisisTc['estado'] === 'favorable')
-                                                        <i class="bi bi-check-circle-fill me-1"></i>{{ $analisisTc['etiqueta'] }}
-                                                    @else
-                                                        <i class="bi bi-equals me-1"></i>TC vigente (= hoy)
-                                                    @endif
-                                                </span>
-                                            @endif
+                                <div class="fw-bold text-dark text-nowrap">{{ $sim }} {{ number_format($c->total, 2) }}</div>
+                                @if($equiv !== null)
+                                    <div class="small text-secondary text-nowrap">≈ {{ $c->simboloOtraMoneda() }} {{ number_format($equiv, 2) }}</div>
+                                @endif
+                                @if($modalidadPeruActiva && $c->tasa_cambio_aplicada)
+                                    <div class="small text-secondary text-nowrap">TC aplicado {{ number_format($c->tasa_cambio_aplicada, 2) }}</div>
+                                    @if($analisisTc['disponible'])
+                                        <div id="analisisTcCotizacion{{ $c->id }}" data-tc-fragmento>
+                                            <div class="small {{ $analisisTc['estado'] === 'recotizar' ? 'text-warning-emphasis' : 'text-secondary' }}" title="{{ $analisisTc['resumen'] }}">
+                                                @if($analisisTc['estado'] === 'recotizar')
+                                                    Subió +{{ number_format($analisisTc['delta_bs'], 2) }} · Revisar
+                                                @else
+                                                    {{ $analisisTc['etiqueta'] }}
+                                                @endif
+                                            </div>
                                         </div>
                                     @endif
                                 @endif
                             </td>
                             <td class="text-center">
-                                <select class="form-select form-select-sm d-inline-block w-auto estado-select-badge border {{ $estadoColors[$c->estado] ?? 'bg-light' }}"
+                                <select class="form-select form-select-sm cot-estado d-inline-block w-auto"
+                                        aria-label="Estado de {{ $c->numero_cotizacion }}"
                                         onchange="cambiarEstadoCotizacion({{ $c->id }}, this)" data-prev="{{ $c->estado }}">
-                                    <option value="pendiente" {{ $c->estado === 'pendiente' ? 'selected' : '' }}>Pendiente</option>
-                                    <option value="enviada" {{ $c->estado === 'enviada' ? 'selected' : '' }}>Enviada</option>
-                                    <option value="aprobada" {{ $c->estado === 'aprobada' ? 'selected' : '' }}>Aprobada</option>
-                                    <option value="rechazada" {{ $c->estado === 'rechazada' ? 'selected' : '' }}>Rechazada</option>
-                                    <option value="vencida" {{ $c->estado === 'vencida' ? 'selected' : '' }}>Vencida</option>
+                                    @foreach($estados as $estado => $nombre)
+                                        <option value="{{ $estado }}" @selected($c->estado === $estado)>{{ $nombre }}</option>
+                                    @endforeach
                                 </select>
                             </td>
-                            <td class="text-end pe-3">
-                                <div class="cot-actions-wrap">
-                                    <button type="button" class="btn-cot-act btn-cot-ver" onclick="verDetalleCotizacion({{ $c->id }})" title="Ver detalle completo e historial de TC">
-                                        <i class="bi bi-eye-fill"></i><span>Ver</span>
+                            <td class="pe-3">
+                                <div class="cot-actions">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="verDetalleCotizacion({{ $c->id }})" title="Ver detalle">
+                                        <i class="bi bi-eye me-1" aria-hidden="true"></i>Ver
                                     </button>
-                                    <button type="button" class="btn-cot-act btn-cot-wa" onclick="abrirModalWhatsApp({{ $c->id }})" title="Enviar cotización por WhatsApp">
-                                        <i class="bi bi-whatsapp"></i><span>WhatsApp</span>
-                                    </button>
-                                    <a href="{{ route('cotizaciones.pdf', $c->id) }}" target="_blank" class="btn-cot-act btn-cot-pdf" title="Descargar PDF oficial">
-                                        <i class="bi bi-file-earmark-pdf-fill"></i><span>PDF</span>
+                                    <a href="{{ route('cotizaciones.edit', $c->id) }}" class="btn btn-outline-secondary btn-sm" title="Editar cotización">
+                                        <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar
                                     </a>
-                                    <a href="{{ route('cotizaciones.imprimir', $c->id) }}?autoprint=1" target="_blank" class="btn-cot-act btn-cot-print" title="Imprimir proforma">
-                                        <i class="bi bi-printer-fill"></i><span>Impr.</span>
-                                    </a>
-                                    <a href="{{ route('cotizaciones.edit', $c->id) }}" class="btn-cot-act btn-cot-edit" title="Editar cotización">
-                                        <i class="bi bi-pencil-fill"></i><span>Editar</span>
-                                    </a>
-                                    <a href="{{ route('cotizaciones.recotizar', $c->id) }}" class="btn-cot-act btn-cot-recot" title="Crear nueva cotización actualizada al tipo de cambio de hoy">
-                                        <i class="bi bi-arrow-repeat"></i><span>Recotizar</span>
-                                    </a>
-                                    <button type="button" class="btn-cot-act btn-cot-del" onclick="confirmarEliminarCotizacion({{ $c->id }}, '{{ $c->numero_cotizacion }}')" title="Eliminar cotización">
-                                        <i class="bi bi-trash3-fill"></i><span>Eliminar</span>
-                                    </button>
+                                    <div class="dropdown">
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="dropdown"
+                                                data-bs-config='{"popperConfig":{"strategy":"fixed"}}' aria-expanded="false"
+                                                aria-label="Más acciones de {{ $c->numero_cotizacion }}" title="Más acciones">
+                                            <i class="bi bi-three-dots" aria-hidden="true"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li><button type="button" class="dropdown-item" onclick="abrirModalWhatsApp({{ $c->id }})">
+                                                <i class="bi bi-whatsapp me-2" aria-hidden="true"></i>WhatsApp
+                                            </button></li>
+                                            <li><a href="{{ route('cotizaciones.pdf', $c->id) }}" target="_blank" class="dropdown-item">
+                                                <i class="bi bi-file-earmark-pdf me-2" aria-hidden="true"></i>Descargar PDF
+                                            </a></li>
+                                            <li><a href="{{ route('cotizaciones.imprimir', $c->id) }}?autoprint=1" target="_blank" class="dropdown-item">
+                                                <i class="bi bi-printer me-2" aria-hidden="true"></i>Imprimir
+                                            </a></li>
+                                            <li><a href="{{ route('cotizaciones.recotizar', $c->id) }}" class="dropdown-item">
+                                                <i class="bi bi-arrow-repeat me-2" aria-hidden="true"></i>Recotizar
+                                            </a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li><button type="button" class="dropdown-item text-danger-emphasis"
+                                                        onclick="confirmarEliminarCotizacion({{ $c->id }}, @js($c->numero_cotizacion))">
+                                                <i class="bi bi-trash3 me-2" aria-hidden="true"></i>Eliminar
+                                            </button></li>
+                                        </ul>
+                                    </div>
                                 </div>
                                 <form id="formEliminarCot_{{ $c->id }}" method="POST" action="{{ route('cotizaciones.destroy', $c->id) }}" class="d-none">
                                     @csrf
@@ -442,13 +364,13 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">
-                                <i class="bi bi-file-earmark-text fs-1 opacity-50"></i>
-                                <p class="fw-bold mt-2 mb-1">No hay cotizaciones registradas</p>
-                                <p class="small mb-3">Crea tu primera cotización para un cliente o una tienda externa.</p>
-                                <a href="{{ route('cotizaciones.create') }}" class="btn btn-primary btn-sm fw-bold">
-                                    <i class="bi bi-plus-circle me-1"></i> Nueva Cotización
-                                </a>
+                            <td colspan="7" class="text-center py-5 text-secondary">
+                                <i class="bi bi-file-earmark-text fs-3" aria-hidden="true"></i>
+                                <p class="fw-semibold mt-2 mb-0">
+                                    {{ request()->anyFilled(['buscar', 'tipo', 'estado', 'fecha_desde', 'fecha_hasta'])
+                                        ? 'No hay cotizaciones que coincidan con los filtros.'
+                                        : 'Aún no hay cotizaciones registradas.' }}
+                                </p>
                             </td>
                         </tr>
                     @endforelse
@@ -457,7 +379,7 @@
         </div>
 
         @if($cotizaciones->hasPages())
-            <div class="card-footer bg-white border-top py-3 px-3">
+            <div class="border-top py-3 px-3">
                 {{ $cotizaciones->links() }}
             </div>
         @endif
@@ -486,15 +408,15 @@
                     <a href="#" id="detBtnEditar" class="btn btn-outline-secondary btn-sm fw-bold">
                         <i class="bi bi-pencil-fill me-1"></i> Editar
                     </a>
-                    <a href="#" id="detBtnRecotizar" class="btn btn-warning btn-sm fw-bold text-dark">
+                    <a href="#" id="detBtnRecotizar" class="btn btn-outline-secondary btn-sm fw-semibold">
                         <i class="bi bi-arrow-repeat me-1"></i> Recotizar con TC Hoy
                     </a>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
-                    <button type="button" id="detBtnWa" class="btn btn-success btn-sm fw-bold">
+                    <button type="button" id="detBtnWa" class="btn btn-outline-secondary btn-sm fw-semibold">
                         <i class="bi bi-whatsapp me-1"></i> WhatsApp
                     </button>
-                    <a href="#" target="_blank" id="detBtnImprimir" class="btn btn-dark btn-sm fw-bold">
+                    <a href="#" target="_blank" id="detBtnImprimir" class="btn btn-outline-secondary btn-sm fw-semibold">
                         <i class="bi bi-printer-fill me-1"></i> Imprimir
                     </a>
                     <a href="#" target="_blank" id="detBtnPdf" class="btn btn-primary btn-sm fw-bold">
@@ -514,10 +436,10 @@
             <div class="modal-header">
                 <div>
                     <h5 class="modal-title mb-0">
-                        <i class="bi bi-graph-up-arrow me-2"></i>Historial del Tipo de Cambio del Día y Rentabilidad
+                        <i class="bi bi-graph-up-arrow me-2"></i>Historial de tipo de cambio
                     </h5>
-                    <small>
-                        Compara a qué tasa cotizaste cada producto frente al tipo de cambio de hoy (<strong>1 S/ = Bs. {{ number_format($tasaHoy ?? 3.60, 2) }}</strong>) para decidir si mantener precios o recotizar.
+                    <small id="tasaCabeceraComparativa" data-tc-fragmento>
+                        Tasa usada en esta comparativa <strong>1 S/ = Bs. {{ number_format($tasaHoy, 2) }}</strong>
                     </small>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
@@ -526,15 +448,12 @@
                 <ul class="nav nav-pills mb-3 gap-2" id="tabsHistorialTc" role="tablist">
                     <li class="nav-item" role="presentation">
                         <button class="nav-link active fw-bold btn-sm" id="tab-comp-tc-btn" data-bs-toggle="pill" data-bs-target="#paneComparativaTc" type="button" role="tab">
-                            <i class="bi bi-calculator me-1"></i> Análisis por Cotización y Productos
-                            @if(($convieneRecotizarCount ?? 0) > 0)
-                                <span class="badge bg-danger text-white ms-1">{{ $convieneRecotizarCount }}</span>
-                            @endif
+                            <i class="bi bi-calculator me-1"></i> Comparativa de cotizaciones
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link fw-bold btn-sm" id="tab-diario-tc-btn" data-bs-toggle="pill" data-bs-target="#paneDiarioTc" type="button" role="tab">
-                            <i class="bi bi-calendar3 me-1"></i> Registro Diario de Tasas (Perú ↔ Bolivia)
+                            <i class="bi bi-calendar3 me-1"></i> Registro diario de tasas
                         </button>
                     </li>
                 </ul>
@@ -546,12 +465,12 @@
                             <div class="card-body p-2.5 d-flex flex-wrap gap-2 align-items-center justify-content-between">
                                 <div class="input-group input-group-sm" style="max-width: 390px;">
                                     <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
-                                    <input type="text" id="filtroComparativaTcInput" class="form-control" placeholder="Buscar por producto, cliente o N° de cotización...">
+                                    <input type="search" id="filtroComparativaTcInput" class="form-control" aria-label="Buscar cotizaciones en la comparativa" placeholder="Producto, cliente o número de cotización">
                                 </div>
-                                <div class="btn-group btn-group-sm" role="group">
-                                    <button type="button" class="btn btn-primary fw-bold filtro-estado-tc-btn active" onclick="filtrarTablaComparativaTc('todos', this)">Todas</button>
-                                    <button type="button" class="btn btn-outline-danger fw-bold filtro-estado-tc-btn" onclick="filtrarTablaComparativaTc('recotizar', this)">Subió TC (Recotizar)</button>
-                                    <button type="button" class="btn btn-outline-success fw-bold filtro-estado-tc-btn" onclick="filtrarTablaComparativaTc('favorable', this)">Conviene Mantener</button>
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Filtrar por variación de tasa">
+                                    <button type="button" class="btn btn-outline-primary filtro-estado-tc-btn active" aria-pressed="true" onclick="filtrarTablaComparativaTc('todos', this)">Todas</button>
+                                    <button type="button" class="btn btn-outline-primary filtro-estado-tc-btn" aria-pressed="false" onclick="filtrarTablaComparativaTc('recotizar', this)">Por revisar</button>
+                                    <button type="button" class="btn btn-outline-primary filtro-estado-tc-btn" aria-pressed="false" onclick="filtrarTablaComparativaTc('favorable', this)">Tasa favorable</button>
                                 </div>
                             </div>
                         </div>
@@ -564,12 +483,12 @@
                                             <th class="ps-3">Cotización / Fecha</th>
                                             <th>Cliente y Productos Cotizados</th>
                                             <th class="text-center">TC de ese Día</th>
-                                            <th class="text-center">TC Hoy ({{ number_format($tasaHoy ?? 3.60, 2) }})</th>
+                                            <th class="text-center" id="tasaComparativaTc" data-tc-fragmento>TC Hoy ({{ number_format($tasaHoy, 2) }})</th>
                                             <th>Respaldo / ¿Conviene mantener?</th>
                                             <th class="text-end pe-3">Acción</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="tbodyComparativaTc">
+                                    <tbody id="tbodyComparativaTc" data-tc-fragmento>
                                         @forelse(($cotizacionesComparativa ?? []) as $row)
                                             @php
                                                 $cot = $row['cotizacion'];
@@ -603,7 +522,7 @@
                                                 <td class="text-center">
                                                     @if($an['disponible'])
                                                         @php $signo = $an['delta_bs'] > 0 ? '+' : ''; @endphp
-                                                        <span class="badge {{ $an['delta_bs'] > 0.005 ? 'bg-danger-subtle text-danger border-danger-subtle' : ($an['delta_bs'] < -0.005 ? 'bg-success-subtle text-success border-success-subtle' : 'bg-info-subtle text-info-emphasis border-info-subtle') }} border px-2 py-1">
+                                                        <span class="fw-semibold {{ $an['delta_bs'] > 0.005 ? 'text-warning-emphasis' : 'text-secondary' }}">
                                                             {{ $signo }}{{ number_format($an['delta_bs'], 2) }} Bs. ({{ $signo }}{{ number_format($an['delta_pct'], 1) }}%)
                                                         </span>
                                                         @if($an['equiv_hoy'] !== null)
@@ -616,7 +535,7 @@
                                                     @endif
                                                 </td>
                                                 <td style="max-width: 280px;">
-                                                    <div class="badge bg-{{ $an['clase'] }}-subtle text-{{ $an['clase'] === 'danger' ? 'danger' : ($an['clase'] === 'success' ? 'success' : 'info-emphasis') }} border border-{{ $an['clase'] }}-subtle mb-1">
+                                                    <div class="fw-semibold {{ $an['estado'] === 'recotizar' ? 'text-warning-emphasis' : 'text-dark' }}">
                                                         {{ $an['etiqueta'] }}
                                                     </div>
                                                     <div class="text-muted" style="font-size: 12.5px; line-height: 1.35;">
@@ -624,7 +543,7 @@
                                                     </div>
                                                 </td>
                                                 <td class="text-end pe-3 text-nowrap">
-                                                    <a href="{{ route('cotizaciones.recotizar', $cot->id) }}" class="btn btn-sm {{ $an['estado'] === 'recotizar' ? 'btn-warning text-dark' : 'btn-outline-primary' }} fw-bold">
+                                                    <a href="{{ route('cotizaciones.recotizar', $cot->id) }}" class="btn btn-sm btn-outline-secondary fw-semibold">
                                                         <i class="bi bi-arrow-repeat me-1"></i> Recotizar
                                                     </a>
                                                 </td>
@@ -655,13 +574,13 @@
                                             <th class="text-center pe-3">Cotizaciones ese Día</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
+                                    <tbody id="tbodyHistorialTc" data-tc-fragmento>
                                         @forelse(($historialTcDiario ?? []) as $idx => $hRow)
                                             <tr>
                                                 <td class="ps-3 fw-semibold text-dark">
                                                     {{ $hRow['fecha'] }}
                                                     @if($idx === 0)
-                                                        <span class="badge bg-success ms-1">Vigente Hoy</span>
+                                                        <span class="small text-secondary ms-1">Vigente</span>
                                                     @endif
                                                 </td>
                                                 <td class="text-center fw-extrabold text-primary fs-6">
@@ -672,25 +591,19 @@
                                                 </td>
                                                 <td class="text-center">
                                                     @if($hRow['delta'] > 0.0001)
-                                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                                        <span class="text-secondary">
                                                             <i class="bi bi-arrow-up-short"></i> +Bs. {{ number_format($hRow['delta'], 2) }} (Subió)
                                                         </span>
                                                     @elseif($hRow['delta'] < -0.0001)
-                                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                                        <span class="text-secondary">
                                                             <i class="bi bi-arrow-down-short"></i> -Bs. {{ number_format(abs($hRow['delta']), 2) }} (Bajó)
                                                         </span>
                                                     @else
-                                                        <span class="badge bg-light text-muted border">Estable</span>
+                                                        <span class="text-secondary">Estable</span>
                                                     @endif
                                                 </td>
                                                 <td class="text-muted">{{ $hRow['fuente'] }}</td>
-                                                <td class="text-center pe-3">
-                                                    @if($hRow['cots_del_dia'] > 0)
-                                                        <span class="badge bg-primary rounded-pill px-2">{{ $hRow['cots_del_dia'] }} cot.</span>
-                                                    @else
-                                                        <span class="text-muted">0</span>
-                                                    @endif
-                                                </td>
+                                                <td class="text-center pe-3">{{ $hRow['cots_del_dia'] }}</td>
                                             </tr>
                                         @empty
                                             <tr>
@@ -728,13 +641,12 @@
             <div class="modal-body">
                 <input type="hidden" id="waCotId">
                 <input type="hidden" id="waCotEstadoActual">
-                <input type="hidden" id="waCotPdfUrl">
 
                 <div class="mb-3">
-                    <label class="form-label small fw-bold text-dark mb-1">Número de WhatsApp (con código de país)</label>
+                    <label class="form-label mb-1" for="waTelefonoInput">Número de WhatsApp (con código de país)</label>
                     <div class="input-group">
-                        <span class="input-group-text bg-light fw-bold text-success">+</span>
-                        <input type="text" id="waTelefonoInput" class="form-control fw-bold" placeholder="Ej. 51987654321 ó 59178003571">
+                        <span class="input-group-text bg-light">+</span>
+                        <input type="tel" id="waTelefonoInput" class="form-control" placeholder="Ej. 51987654321 o 59178003571">
                         <button type="button" class="btn btn-outline-secondary btn-sm fw-semibold" onclick="aplicarPrefijoWa('51')" title="Agregar código de Perú +51">🇵🇪 +51</button>
                         <button type="button" class="btn btn-outline-secondary btn-sm fw-semibold" onclick="aplicarPrefijoWa('591')" title="Agregar código de Bolivia +591">🇧🇴 +591</button>
                     </div>
@@ -745,7 +657,7 @@
 
                 <div class="mb-2">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <label class="form-label small fw-bold text-dark mb-0">Mensaje de Cotización</label>
+                        <label class="form-label mb-0" for="waMensajeTextarea">Mensaje de cotización</label>
                         <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" onclick="copiarMensajeWa()">
                             <i class="bi bi-clipboard me-1"></i>Copiar texto
                         </button>
@@ -754,7 +666,7 @@
                 </div>
 
                 <div class="alert alert-light border small text-muted py-2 mb-0">
-                    <i class="bi bi-paperclip text-danger me-1"></i>
+                    <i class="bi bi-paperclip me-1"></i>
                     ¿Deseas adjuntar también el archivo PDF? Descárgalo con el botón inferior y arrástralo al chat de WhatsApp.
                 </div>
             </div>
@@ -764,7 +676,7 @@
                 </a>
                 <div class="d-flex gap-2">
                     <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cerrar</button>
-                    <button type="button" class="btn btn-primary fw-bold px-3" onclick="lanzarWhatsApp()">
+                    <button type="button" class="btn btn-primary fw-bold px-3" id="waBtnAbrir" onclick="lanzarWhatsApp()" disabled>
                         <i class="bi bi-whatsapp me-1"></i> Abrir WhatsApp
                     </button>
                 </div>
@@ -779,11 +691,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <div class="d-flex align-items-center gap-2">
-                    <i class="bi bi-check-circle-fill fs-5"></i>
-                    <div>
-                        <h5 class="modal-title mb-0">¡Cotización Guardada Exitosamente!</h5>
-                        <small>Documento generado y listo para entregar</small>
-                    </div>
+                    <h5 class="modal-title mb-0"><i class="bi bi-check-circle me-2"></i>Cotización guardada</h5>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
@@ -799,20 +707,18 @@
                     </div>
                     <div class="d-flex justify-content-between align-items-center">
                         <span class="small text-muted fw-bold">TOTAL COTIZADO:</span>
-                        <span class="fw-extrabold text-success fs-5" id="exitoTotalCot">—</span>
+                        <span class="fw-bold text-dark fs-5" id="exitoTotalCot">—</span>
                     </div>
                 </div>
 
-                <p class="small text-muted fw-semibold mb-3">¿Qué deseas hacer con esta cotización?</p>
-
                 <div class="d-grid gap-2">
-                    <button type="button" id="exitoBtnWa" class="btn btn-success fw-bold py-2.5 shadow-sm d-flex align-items-center justify-content-center gap-2">
+                    <button type="button" id="exitoBtnWa" class="btn btn-outline-secondary fw-semibold d-flex align-items-center justify-content-center gap-2">
                         <i class="bi bi-whatsapp fs-5"></i> Enviar por WhatsApp al Cliente
                     </button>
-                    <a href="#" target="_blank" id="exitoBtnPdf" class="btn btn-danger fw-bold py-2.5 shadow-sm d-flex align-items-center justify-content-center gap-2">
-                        <i class="bi bi-file-earmark-pdf-fill fs-5"></i> Descargar PDF Oficial (con Logo)
+                    <a href="#" target="_blank" id="exitoBtnPdf" class="btn btn-primary fw-semibold d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-file-earmark-pdf-fill fs-5"></i> Descargar PDF
                     </a>
-                    <a href="#" target="_blank" id="exitoBtnImprimir" class="btn btn-dark fw-bold py-2.5 shadow-sm d-flex align-items-center justify-content-center gap-2">
+                    <a href="#" target="_blank" id="exitoBtnImprimir" class="btn btn-outline-secondary fw-semibold d-flex align-items-center justify-content-center gap-2">
                         <i class="bi bi-printer-fill fs-5"></i> Imprimir Cotización
                     </a>
                 </div>
@@ -830,7 +736,9 @@
 </div>
 
 <script>
-    const CSRF_TOKEN = '{{ csrf_token() }}';
+    const CSRF_TOKEN = @js(csrf_token());
+    const COTIZACION_DETALLE_URL = @js(route('cotizaciones.show', '__ID__'));
+    const COTIZACION_ESTADO_URL = @js(route('cotizaciones.estado', '__ID__'));
     const MODALIDAD_PERU_ACTIVA = {{ $modalidadPeruActiva ? 'true' : 'false' }};
 
     function escHtml(str) {
@@ -847,7 +755,7 @@
         const modalEl = document.getElementById('modalExitoCotizacion');
         const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
 
-        fetch(`/cotizaciones/${id}`, {
+        fetch(COTIZACION_DETALLE_URL.replace('__ID__', id), {
             headers: { 'Accept': 'application/json' }
         })
         .then(r => r.json())
@@ -880,7 +788,7 @@
             <div class="text-center py-4"><div class="spinner-border text-primary" role="status"></div></div>`;
         modal.show();
 
-        fetch(`/cotizaciones/${id}`, {
+        fetch(COTIZACION_DETALLE_URL.replace('__ID__', id), {
             headers: { 'Accept': 'application/json' }
         })
         .then(r => r.json())
@@ -891,8 +799,8 @@
             document.getElementById('detModalTitulo').textContent = `Cotización ${d.numero_cotizacion}`;
             document.getElementById('detModalSubtitulo').textContent = `Fecha: ${d.fecha} • Válida hasta: ${d.valida_hasta} • ${d.tipo_label}`;
 
-            document.getElementById('detBtnEditar').href = `/cotizaciones/${d.id}/editar`;
-            document.getElementById('detBtnRecotizar').href = d.recotizar_url || `/cotizaciones/${d.id}/recotizar`;
+            document.getElementById('detBtnEditar').href = d.editar_url;
+            document.getElementById('detBtnRecotizar').href = d.recotizar_url;
             document.getElementById('detBtnPdf').href = d.pdf_url;
             document.getElementById('detBtnImprimir').href = `${d.imprimir_url}?autoprint=1`;
             document.getElementById('detBtnWa').onclick = function () {
@@ -910,7 +818,7 @@
                             <div class="fw-semibold text-dark">${escHtml(it.nombre)}</div>
                             <div class="small text-muted">
                                 ${it.codigo && it.codigo !== '—' ? `Cód: ${escHtml(it.codigo)}` : ''}
-                                ${it.es_externo ? `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1">Externo</span>` : ''}
+                                ${it.es_externo ? '<span class="badge bg-light text-secondary border ms-1">Externo</span>' : ''}
                             </div>
                         </td>
                         <td class="text-center">${escHtml(it.unidad)}</td>
@@ -923,7 +831,7 @@
             let equivHtml = '';
             if (MODALIDAD_PERU_ACTIVA && d.mostrar_equivalente && d.equivalente_monto !== null) {
                 equivHtml = `
-                    <div class="alert alert-info py-2 px-3 mt-2 mb-0 small d-flex justify-content-between align-items-center">
+                    <div class="bg-light border rounded-3 py-2 px-3 mt-2 small d-flex flex-wrap justify-content-between align-items-center gap-1">
                         <span>Equivalente ref. (1 S/ = Bs. ${Number(d.tasa_cambio_aplicada).toFixed(2)}):</span>
                         <strong class="fs-6">${escHtml(d.equivalente_simbolo)} ${Number(d.equivalente_monto).toFixed(2)}</strong>
                     </div>`;
@@ -932,13 +840,14 @@
             let tcAnalisisHtml = '';
             const an = d.analisis_tc || {};
             if (MODALIDAD_PERU_ACTIVA && an.disponible) {
-                const badgeCls = an.clase === 'danger' ? 'alert-danger border-danger-subtle' : (an.clase === 'success' ? 'alert-success border-success-subtle' : 'alert-info border-info-subtle');
+                const claseTc = an.estado === 'recotizar' ? 'text-warning-emphasis' : 'text-secondary';
                 tcAnalisisHtml = `
-                    <div class="alert ${badgeCls} border py-2.5 px-3 mt-3 mb-2 small">
+                    <div class="bg-light border rounded-3 py-2 px-3 mt-3 mb-2 small">
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-                            <strong><i class="bi bi-currency-exchange me-1"></i>Respaldo TC del Día (${escHtml(d.tc_fecha_referencia || d.fecha)}): 1 S/ = Bs. ${Number(an.tasa_cotizada).toFixed(2)} vs Hoy Bs. ${Number(an.tasa_hoy).toFixed(2)}</strong>
-                            <span class="badge bg-white text-dark border">${escHtml(an.etiqueta)}</span>
+                            <strong><i class="bi bi-currency-exchange me-1"></i>TC del ${escHtml(d.tc_fecha_referencia || d.fecha)} · Bs. ${Number(an.tasa_cotizada).toFixed(2)} por sol</strong>
+                            <span class="fw-semibold ${claseTc}">${escHtml(an.etiqueta)}</span>
                         </div>
+                        <div class="text-secondary">Tasa de hoy: Bs. ${Number(an.tasa_hoy).toFixed(2)} por sol</div>
                         <div>${escHtml(an.resumen)}</div>
                     </div>`;
             }
@@ -993,7 +902,7 @@
 
                 <div class="table-responsive mb-3">
                     <table class="table table-sm table-bordered align-middle mb-0">
-                        <thead class="table-dark small">
+                        <thead class="table-light">
                             <tr>
                                 <th class="text-center">#</th>
                                 <th>Producto / Descripción</th>
@@ -1019,7 +928,7 @@
                                 <strong>${sim} ${Number(d.subtotal).toFixed(2)}</strong>
                             </div>
                             ${Number(d.descuento) > 0 ? `
-                                <div class="d-flex justify-content-between small text-danger mb-1">
+                                <div class="d-flex justify-content-between small text-secondary mb-1">
                                     <span>Descuento:</span>
                                     <strong>- ${sim} ${Number(d.descuento).toFixed(2)}</strong>
                                 </div>` : ''}
@@ -1044,26 +953,33 @@
     function abrirModalWhatsApp(id) {
         const modalEl = document.getElementById('modalWhatsAppCotizacion');
         const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        const botonAbrir = document.getElementById('waBtnAbrir');
 
+        botonAbrir.disabled = true;
+        document.getElementById('waCotId').value = '';
+        document.getElementById('waBtnDescargarPdf').removeAttribute('href');
         document.getElementById('waSubtituloModal').textContent = 'Cargando datos...';
         document.getElementById('waTelefonoInput').value = '';
         document.getElementById('waMensajeTextarea').value = 'Generando mensaje de cotización...';
         modal.show();
 
-        fetch(`/cotizaciones/${id}`, {
+        fetch(COTIZACION_DETALLE_URL.replace('__ID__', id), {
             headers: { 'Accept': 'application/json' }
         })
         .then(r => r.json())
         .then(d => {
+            if (!d.success) throw new Error('Error al cargar');
             document.getElementById('waCotId').value = d.id;
             document.getElementById('waCotEstadoActual').value = d.estado;
-            document.getElementById('waCotPdfUrl').value = d.pdf_url;
             document.getElementById('waSubtituloModal').textContent = `${d.numero_cotizacion} — ${d.destinatario_nombre}`;
             document.getElementById('waTelefonoInput').value = d.telefono_wa || '';
             document.getElementById('waMensajeTextarea').value = d.mensaje_wa || '';
             document.getElementById('waBtnDescargarPdf').href = d.pdf_url;
+            botonAbrir.disabled = false;
         })
         .catch(() => {
+            document.getElementById('waSubtituloModal').textContent = 'No se pudo cargar la cotización.';
+            document.getElementById('waMensajeTextarea').value = '';
             if (typeof window.mostrarAlertaFlotante === 'function') {
                 window.mostrarAlertaFlotante('No se pudo cargar la cotización para WhatsApp.', 'danger', 4500);
             } else {
@@ -1095,68 +1011,107 @@
         });
     }
 
-    function lanzarWhatsApp() {
+    async function lanzarWhatsApp() {
         const id = document.getElementById('waCotId').value;
-        const estadoActual = document.getElementById('waCotEstadoActual').value;
-        const tel = (document.getElementById('waTelefonoInput').value || '').replace(/[^0-9]/g, '');
-        const msg = document.getElementById('waMensajeTextarea').value;
+        if (!id) return;
 
-        if (!tel || tel.length < 8) {
-            if (typeof window.mostrarAlertaFlotante === 'function') {
-                window.mostrarAlertaFlotante('Ingresa un número de WhatsApp válido con su código de país (Ej. 51987654321 o 59178003571).', 'warning', 4500);
-            } else {
-                alert('Ingresa un número de WhatsApp válido con su código de país.');
-            }
-            document.getElementById('waTelefonoInput').focus();
+        const estadoActual = document.getElementById('waCotEstadoActual').value;
+        const inputTelefono = document.getElementById('waTelefonoInput');
+        const telefono = inputTelefono.value.replace(/[^0-9]/g, '');
+        const mensaje = document.getElementById('waMensajeTextarea').value;
+
+        if (telefono.length < 8) {
+            notificarEstadoCotizacion('Ingresa un número de WhatsApp válido con su código de país.', 'warning');
+            inputTelefono.focus();
             return;
         }
 
-        const url = `https://wa.me/${tel}?text=${encodeURIComponent(msg)}`;
-        window.open(url, '_blank');
+        window.open(`https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
 
-        if (id && estadoActual === 'pendiente') {
-            fetch(`/cotizaciones/${id}/estado`, {
+        if (estadoActual === 'pendiente') {
+            const boton = document.getElementById('waBtnAbrir');
+            boton.disabled = true;
+            try {
+                const datos = await guardarEstadoCotizacion(id, 'enviada');
+                document.getElementById('waCotEstadoActual').value = datos.estado;
+                notificarEstadoCotizacion('Cotización marcada como enviada.', 'success');
+                const modal = document.getElementById('modalWhatsAppCotizacion');
+                if (modal.classList.contains('show')) {
+                    modal.addEventListener('hidden.bs.modal', () => window.location.reload(), { once: true });
+                } else {
+                    window.location.reload();
+                }
+            } catch (error) {
+                notificarEstadoCotizacion(error.message, 'danger');
+            } finally {
+                boton.disabled = false;
+            }
+        }
+    }
+
+    async function guardarEstadoCotizacion(id, estado) {
+        let respuesta;
+        try {
+            respuesta = await fetch(COTIZACION_ESTADO_URL.replace('__ID__', id), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': CSRF_TOKEN
                 },
-                body: JSON.stringify({ estado: 'enviada' })
-            }).catch(() => {});
+                body: JSON.stringify({ estado })
+            });
+        } catch {
+            throw new Error('No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentar.');
+        }
+
+        const datos = await respuesta.json().catch(() => null);
+        if (respuesta.status === 401 || respuesta.status === 419 || (respuesta.redirected && !datos?.success)) {
+            throw new Error('Tu sesión ya no es válida. Recarga la página y vuelve a ingresar si el sistema lo solicita.');
+        }
+
+        if (respuesta.status === 403) {
+            throw new Error(datos?.error || 'No tienes permiso para cambiar el estado de esta cotización.');
+        }
+        if (respuesta.status === 404) {
+            throw new Error('No se encontró la cotización. Actualiza el listado.');
+        }
+        if (respuesta.status === 422) {
+            throw new Error(datos?.errors?.estado?.[0] || 'Selecciona un estado válido.');
+        }
+        if (!respuesta.ok || !datos?.success) {
+            throw new Error('No se pudo guardar el estado. Vuelve a intentar.');
+        }
+
+        return datos;
+    }
+
+    function notificarEstadoCotizacion(mensaje, tipo) {
+        if (typeof window.mostrarAlertaFlotante === 'function') {
+            window.mostrarAlertaFlotante(escHtml(mensaje), tipo, tipo === 'success' ? 2000 : 5000);
+        } else {
+            alert(mensaje);
         }
     }
 
-    function cambiarEstadoCotizacion(id, selectEl) {
+    async function cambiarEstadoCotizacion(id, selectEl) {
+        const previo = selectEl.dataset.prev;
         const nuevoEstado = selectEl.value;
-        const previo = selectEl.getAttribute('data-prev');
+        if (nuevoEstado === previo) return;
 
-        fetch(`/cotizaciones/${id}/estado`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': CSRF_TOKEN
-            },
-            body: JSON.stringify({ estado: nuevoEstado })
-        })
-        .then(r => r.json())
-        .then(d => {
-            if (!d.success) throw new Error('Error');
-            selectEl.setAttribute('data-prev', nuevoEstado);
-            if (typeof window.mostrarAlertaFlotante === 'function') {
-                window.mostrarAlertaFlotante(`Estado actualizado a ${nuevoEstado}`, 'success', 2000);
-            }
+        selectEl.disabled = true;
+        try {
+            const datos = await guardarEstadoCotizacion(id, nuevoEstado);
+            selectEl.dataset.prev = datos.estado;
+            selectEl.value = datos.estado;
+            const etiqueta = selectEl.selectedOptions[0]?.textContent || datos.estado;
+            notificarEstadoCotizacion(`Estado actualizado a ${etiqueta}.`, 'success');
             setTimeout(() => window.location.reload(), 650);
-        })
-        .catch(() => {
+        } catch (error) {
             selectEl.value = previo;
-            if (typeof window.mostrarAlertaFlotante === 'function') {
-                window.mostrarAlertaFlotante('No se pudo cambiar el estado.', 'danger', 4000);
-            } else {
-                alert('No se pudo cambiar el estado.');
-            }
-        });
+            selectEl.disabled = false;
+            notificarEstadoCotizacion(error.message, 'danger');
+        }
     }
 
     function confirmarEliminarCotizacion(id, numero) {
@@ -1178,6 +1133,37 @@
     }
 
     let filtroEstadoComparativaTc = 'todos';
+    let refrescandoAnalisisTc = false;
+
+    document.addEventListener('tipo-cambio:actualizado', async ({ detail: tasa }) => {
+        const aviso = document.getElementById('avisoVariacionTc');
+        if (!aviso || refrescandoAnalisisTc || (Number(aviso.dataset.tasa) === tasa.tasa_venta
+            && Number(aviso.dataset.compra) === tasa.tasa_compra)) return;
+
+        const url = new URL(window.location.href);
+        url.searchParams.set('refrescar_tc', '1');
+        refrescandoAnalisisTc = true;
+        try {
+            const respuesta = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+            if (!respuesta.ok || respuesta.redirected) return;
+
+            const pagina = new DOMParser().parseFromString(await respuesta.text(), 'text/html');
+            const nuevoAviso = pagina.getElementById(aviso.id);
+            if (!nuevoAviso) return;
+
+            document.querySelectorAll('[data-tc-fragmento]').forEach(elemento => {
+                const nuevo = pagina.getElementById(elemento.id);
+                if (nuevo) elemento.replaceChildren(...nuevo.childNodes);
+            });
+            aviso.dataset.tasa = nuevoAviso.dataset.tasa;
+            aviso.dataset.compra = nuevoAviso.dataset.compra;
+            aplicarFiltroComparativaTc();
+        } catch {
+            // Se conserva el análisis visible hasta el siguiente intento.
+        } finally {
+            refrescandoAnalisisTc = false;
+        }
+    });
 
     function abrirModalHistorialTc(tab) {
         const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalHistorialTc'));
@@ -1203,16 +1189,10 @@
     function filtrarTablaComparativaTc(estado, btn) {
         filtroEstadoComparativaTc = estado;
         document.querySelectorAll('.filtro-estado-tc-btn').forEach(b => {
-            b.classList.remove('active', 'btn-primary', 'btn-danger', 'btn-success');
-            if (b.textContent.includes('Todas')) b.classList.add('btn-outline-primary');
-            if (b.textContent.includes('Recotizar')) b.classList.add('btn-outline-danger');
-            if (b.textContent.includes('Mantener')) b.classList.add('btn-outline-success');
+            const activo = b === btn;
+            b.classList.toggle('active', activo);
+            b.setAttribute('aria-pressed', activo);
         });
-        if (btn) {
-            btn.classList.add('active');
-            btn.classList.remove('btn-outline-primary', 'btn-outline-danger', 'btn-outline-success');
-            btn.classList.add(estado === 'recotizar' ? 'btn-danger' : (estado === 'favorable' ? 'btn-success' : 'btn-primary'));
-        }
         aplicarFiltroComparativaTc();
     }
 

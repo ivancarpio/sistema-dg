@@ -27,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 || ($request->expectsJson() && $request->routeIs(
                     'productos.precios.previsualizar',
                     'productos.precios.aplicar',
+                    'cotizaciones.estado',
                 )),
         );
     })->create();

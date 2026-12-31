@@ -41,6 +41,12 @@ php artisan boost:install
 
 Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
 
+## Sincronización de Ragnar en Docker
+
+El servicio `scheduler` de `docker-compose.yml` ejecuta `php artisan schedule:work`. Laravel consulta a Ragnar cada minuto cuando la modalidad Perú está activa. Las pantallas visibles consultan la tasa guardada en el sistema cada 15 segundos.
+
+Si producción usa otro Compose, incorpora allí un servicio `scheduler` con la misma imagen, configuración de base de datos y almacén de caché compartido que el servicio web de Laravel. Usa una instancia del planificador por despliegue. El comando se puede verificar con `docker compose exec scheduler php artisan schedule:list`.
+
 ## Contributing
 
 Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).

@@ -128,6 +128,86 @@
     letter-spacing: 0.5px;
 }
 
+.resumen-ajuste {
+    --resumen-acento: #166534;
+    --resumen-fondo: #ecfdf3;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    background: #fff;
+    color: #0f172a;
+    font-size: .875rem;
+}
+.resumen-ajuste[data-tipo="SALIDA"] {
+    --resumen-acento: #b91c1c;
+    --resumen-fondo: #fef2f2;
+}
+.resumen-ajuste > summary {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .55rem .75rem;
+    cursor: pointer;
+    list-style: none;
+    background: #f8fafc;
+}
+.resumen-ajuste > summary::-webkit-details-marker { display: none; }
+.resumen-ajuste > summary:focus-visible {
+    outline: 2px solid #0284c7;
+    outline-offset: -3px;
+    border-radius: 10px;
+}
+.resumen-ajuste[open] .resumen-ajuste-flecha { transform: rotate(180deg); }
+.resumen-ajuste-tipo, .resumen-ajuste-cantidad {
+    border-radius: .4rem;
+    padding: .14rem .42rem;
+    background: var(--resumen-fondo);
+    color: var(--resumen-acento);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.resumen-ajuste-lista {
+    max-height: min(14rem, 28vh);
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+.resumen-ajuste-tabla { width: 100%; }
+.resumen-ajuste-tabla th, .resumen-ajuste-tabla td {
+    padding: .4rem .65rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+.resumen-ajuste-tabla th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #f8fafc;
+    color: #475569;
+    font-size: .75rem;
+}
+.resumen-ajuste-tabla td { overflow-wrap: anywhere; }
+.resumen-ajuste-tabla tr:last-child td { border-bottom: 0; }
+.resumen-ajuste-stock { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.resumen-ajuste-tabla [data-resumen-alerta]:not([hidden]) { display: block; }
+.resumen-ajuste-meta {
+    padding: .45rem .75rem;
+    border-top: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: .8rem;
+}
+#modalNuevoAjuste .resumen-ajuste-quitar {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    padding: 0;
+}
+@media (max-width: 575.98px) {
+    .resumen-ajuste > summary { gap: .4rem; font-size: .8rem; }
+    .resumen-ajuste-tabla { font-size: .8rem; }
+    .resumen-ajuste-tabla th, .resumen-ajuste-tabla td { padding: .35rem; }
+}
+
 /* Chips de motivo rápido */
 .chip-motivo {
     cursor: pointer;
@@ -753,7 +833,7 @@
 {{-- Diseñado fielmente al selector de Administración Masiva de Categorías     --}}
 {{-- ========================================================================= --}}
 <div class="modal fade" id="modalNuevoAjuste" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg" style="max-width: 900px;">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" style="max-width: 900px;">
         <form action="/inventario" method="POST" id="formNuevoAjuste" class="modal-content" novalidate>
             @csrf
 
@@ -929,6 +1009,10 @@
                                     data-id="{{ $prod->id }}" 
                                     data-marca="{{ strtolower($nomMarca) }}" 
                                     data-texto="{{ strtolower($prod->codigo . ' ' . $prod->nombre . ' ' . $nomMarca . ' ' . $nomUnidad . ' ' . $nomUnidadSec) }}"
+                                    data-nombre="{{ $prod->nombre }}"
+                                    data-unidad="{{ $nomUnidad }}"
+                                    data-stock="{{ (int) $prod->stock }}"
+                                    data-costo-base="{{ (float) $prod->costo }}"
                                     onclick="toggleCheckProdAjuste(event, 'checkAjuste{{ $prod->id }}')">
                                     <td class="text-center">
                                         <input type="checkbox" name="productos_ids[]" value="{{ $prod->id }}" id="checkAjuste{{ $prod->id }}" class="form-check-input check-prod-ajuste" style="cursor: pointer; width: 1.15rem; height: 1.15rem;">
@@ -994,14 +1078,9 @@
                     </div>
 
                     <!-- Barra informativa inferior -->
-                    <div class="bg-light p-2 px-3 border border-top-0 rounded-bottom d-flex justify-content-between align-items-center small text-muted" style="font-size: 0.78125rem;">
-                        <div>
-                            <i class="bi bi-mouse-fill text-primary me-1"></i>
-                            Haz clic en cualquier fila para seleccionarla. Ingresa la cantidad en la columna derecha.
-                        </div>
-                        <div id="txtResumenFisicoAjuste" class="fw-bold text-primary">
-                            0 productos seleccionados
-                        </div>
+                    <div class="bg-light p-2 px-3 border border-top-0 rounded-bottom small text-muted" style="font-size: 0.78125rem;">
+                        <i class="bi bi-mouse-fill text-primary me-1" aria-hidden="true"></i>
+                        Haz clic en cualquier fila para seleccionarla. Ingresa la cantidad en la columna derecha.
                     </div>
                 </div>
 
@@ -1045,12 +1124,60 @@
 
             {{-- Footer del modal --}}
             <div class="modal-footer d-flex justify-content-between align-items-center">
-                <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">
-                    Cancelar
-                </button>
-                <button type="submit" class="btn btn-primary fw-bold px-4 shadow-sm" id="btnGuardarAjusteModal">
-                    <i class="bi bi-check-circle-fill me-1.5"></i>Guardar Ajuste (<span id="txtBtnGuardarCount">0</span>)
-                </button>
+                <details id="resumenAjuste" class="resumen-ajuste" data-tipo="ENTRADA" data-moneda="{{ $monedaSimbolo }}">
+                    <summary>
+                        <i class="bi bi-list-check text-primary fs-5" aria-hidden="true"></i>
+                        <span class="fw-bold">Resumen del ajuste</span>
+                        <span id="resumenAjusteTipo" class="resumen-ajuste-tipo">Entrada</span>
+                        <span id="resumenAjusteCantidad" class="ms-auto fw-semibold text-secondary">0 productos</span>
+                        <i class="bi bi-chevron-down resumen-ajuste-flecha text-secondary" aria-hidden="true"></i>
+                    </summary>
+                    <p id="resumenAjusteVacio" class="m-0 px-3 py-2 text-secondary">Selecciona productos para revisar el movimiento.</p>
+                    <div id="resumenAjusteLista" class="resumen-ajuste-lista" tabindex="0" role="region" aria-label="Productos seleccionados" hidden>
+                        <table class="resumen-ajuste-tabla" aria-label="Detalle del ajuste de inventario">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Producto</th>
+                                    <th scope="col">Ajuste</th>
+                                    <th scope="col">Stock previsto</th>
+                                    <th scope="col"><span class="visually-hidden">Quitar</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="resumenAjusteFilas"></tbody>
+                        </table>
+                    </div>
+                    <div id="resumenAjusteTotales" class="resumen-ajuste-meta" hidden>
+                        <div id="resumenAjusteUnidades" class="fw-semibold"></div>
+                        <div id="resumenAjusteInversion" class="text-success fw-semibold"></div>
+                        <div id="resumenAjusteAvisos" class="text-danger fw-semibold" role="status"></div>
+                    </div>
+                </details>
+                <template id="resumenAjusteFila">
+                    <tr>
+                        <td>
+                            <div class="fw-semibold" data-resumen-nombre></div>
+                            <small class="text-secondary" data-resumen-identificacion></small>
+                        </td>
+                        <td><span class="resumen-ajuste-cantidad d-inline-block" data-resumen-cantidad></span></td>
+                        <td>
+                            <span class="resumen-ajuste-stock" data-resumen-stock></span>
+                            <small class="text-danger fw-semibold" data-resumen-alerta hidden>Stock insuficiente</small>
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-outline-secondary resumen-ajuste-quitar" data-quitar-ajuste title="Quitar del ajuste">
+                                <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </template>
+                <div class="d-flex w-100 justify-content-between align-items-center gap-2">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4 shadow-sm" id="btnGuardarAjusteModal">
+                        <i class="bi bi-check-circle-fill me-1.5"></i>Guardar Ajuste (<span id="txtBtnGuardarCount">0</span>)
+                    </button>
+                </div>
             </div>
         </form>
     </div>
@@ -1159,18 +1286,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (buscadorModal) buscadorModal.addEventListener('input', filtrarProductosModalAjuste);
     if (filtroMarcaModal) filtroMarcaModal.addEventListener('change', filtrarProductosModalAjuste);
 
-    // Función ultrarrápida para actualizar contadores sin escanear el DOM
-    function actualizarConteoModalAjusteDirecto(count) {
-        const badge = document.getElementById('badgeConteoSeleccionadosAjuste');
-        const txtBtn = document.getElementById('txtBtnGuardarCount');
-        const txtResumen = document.getElementById('txtResumenFisicoAjuste');
-
-        const texto = `${count} seleccionado${count === 1 ? '' : 's'}`;
-        if (badge) badge.textContent = texto;
-        if (txtBtn) txtBtn.textContent = `${count} producto${count === 1 ? '' : 's'}`;
-        if (txtResumen) txtResumen.textContent = `${count} producto${count === 1 ? '' : 's'} seleccionado${count === 1 ? '' : 's'}`;
-    }
-
     // Botón Marcar Visibles en el Modal (Optimizado: Acceso directo a celdas sin cuelgues)
     const btnMarcar = document.getElementById('btnMarcarVisiblesAjuste');
     if (btnMarcar) {
@@ -1182,17 +1297,10 @@ document.addEventListener('DOMContentLoaded', function () {
             const valorGeneral = (cantGeneral && parseInt(cantGeneral.value) > 0) ? parseInt(cantGeneral.value) : 0;
 
             const rows = tbody.querySelectorAll('tr.fila-prod-ajuste');
-            let totalChecked = 0;
-
             for (let i = 0; i < rows.length; i++) {
                 const row = rows[i];
                 const chk = row.querySelector('.check-prod-ajuste');
-                if (!chk) continue;
-
-                if (row.style.display === 'none') {
-                    if (chk.checked) totalChecked++;
-                    continue;
-                }
+                if (!chk || row.style.display === 'none') continue;
 
                 row.classList.add('fila-seleccionada');
                 chk.checked = true;
@@ -1211,7 +1319,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (inputCosto) {
                     inputCosto.disabled = false;
                 }
-                totalChecked++;
             }
 
             actualizarConteoModalAjuste();
@@ -1346,9 +1453,29 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Escuchar cambios de cantidad y costo para recalcular inversión estimada
-    document.querySelectorAll('.input-cant-fila, .input-costo-fila').forEach(inp => {
-        inp.addEventListener('input', actualizarConteoModalAjuste);
+    const resumen = document.getElementById('resumenAjuste');
+    const filasResumen = document.getElementById('resumenAjusteFilas');
+    resumen.addEventListener('toggle', actualizarConteoModalAjuste);
+    filasResumen.addEventListener('click', event => {
+        const boton = event.target.closest('[data-quitar-ajuste]');
+        if (!boton) return;
+
+        const checkbox = document.getElementById(boton.dataset.quitarAjuste);
+        const fila = boton.closest('tr');
+        const vecina = fila.nextElementSibling ?? fila.previousElementSibling;
+        const siguienteProducto = vecina?.querySelector('[data-quitar-ajuste]')?.dataset.quitarAjuste;
+        checkbox.checked = false;
+        actualizarEstadoFilaAjuste(checkbox.id);
+
+        const siguienteBoton = Array.from(filasResumen.querySelectorAll('[data-quitar-ajuste]'))
+            .find(elemento => elemento.dataset.quitarAjuste === siguienteProducto);
+        (siguienteBoton ?? resumen.querySelector('summary')).focus();
+    });
+
+    formAjuste.addEventListener('input', event => {
+        if (event.target.matches('.input-cant-fila, .input-costo-fila')) {
+            actualizarConteoModalAjuste();
+        }
     });
 
 });
@@ -1432,30 +1559,92 @@ function actualizarEstadoFilaAjuste(checkId) {
     actualizarConteoModalAjuste();
 }
 
-function actualizarConteoModalAjuste() {
-    const checks = document.querySelectorAll('.check-prod-ajuste:checked');
-    const count = checks.length;
+const formatoCantidadAjuste = new Intl.NumberFormat('es-BO');
+const formatoImporteAjuste = new Intl.NumberFormat('es-BO', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+});
 
-    let totalInversion = 0;
-    checks.forEach(chk => {
-        const id = chk.value;
-        const inputCant = document.getElementById('inputCantRow' + id);
-        const inputCosto = document.getElementById('inputCostoRow' + id);
-        const cant = inputCant ? (parseFloat(inputCant.value) || 0) : 0;
-        const costo = inputCosto ? (parseFloat(inputCosto.value) || 0) : 0;
-        totalInversion += (cant * costo);
+function actualizarConteoModalAjuste() {
+    const seleccionados = document.querySelectorAll('#tbodyModalProductos .check-prod-ajuste:checked');
+    const cantidadProductos = seleccionados.length;
+    const textoCantidad = `${cantidadProductos} producto${cantidadProductos === 1 ? '' : 's'}`;
+    const resumen = document.getElementById('resumenAjuste');
+    const tipo = document.getElementById('tipoAjusteHidden').value;
+    const esEntrada = tipo === 'ENTRADA';
+
+    document.getElementById('badgeConteoSeleccionadosAjuste').textContent =
+        `${cantidadProductos} seleccionado${cantidadProductos === 1 ? '' : 's'}`;
+    document.getElementById('txtBtnGuardarCount').textContent = textoCantidad;
+    document.getElementById('resumenAjusteCantidad').textContent = textoCantidad;
+    document.getElementById('resumenAjusteTipo').textContent = esEntrada ? 'Entrada' : 'Salida';
+    resumen.dataset.tipo = tipo;
+
+    if (!resumen.open) return;
+
+    const plantilla = document.getElementById('resumenAjusteFila');
+    const filas = document.createDocumentFragment();
+    const totalesPorUnidad = new Map();
+    let sinCantidad = 0;
+    let stockInsuficiente = 0;
+    let inversion = 0;
+
+    seleccionados.forEach(checkbox => {
+        const producto = checkbox.closest('tr');
+        const { nombre, unidad, stock, costoBase } = producto.dataset;
+        const cantidad = parseInt(document.getElementById('inputCantRow' + checkbox.value).value, 10) || 0;
+        const tieneCantidad = cantidad > 0;
+        const stockActual = Number(stock);
+        const stockPrevisto = stockActual + (tieneCantidad ? (esEntrada ? cantidad : -cantidad) : 0);
+        const faltaStock = !esEntrada && tieneCantidad && cantidad > stockActual;
+        const fila = plantilla.content.cloneNode(true);
+        const botonQuitar = fila.querySelector('[data-quitar-ajuste]');
+
+        fila.querySelector('[data-resumen-nombre]').textContent = nombre;
+        fila.querySelector('[data-resumen-identificacion]').textContent = [
+            producto.querySelector('.prod-code').textContent.trim(),
+            producto.querySelector('.marca-badge').textContent.trim(),
+        ].filter(Boolean).join(' · ');
+        const cantidadResumen = fila.querySelector('[data-resumen-cantidad]');
+        cantidadResumen.textContent = tieneCantidad
+            ? `${esEntrada ? '+' : '−'}${formatoCantidadAjuste.format(cantidad)} ${unidad}`
+            : 'Sin cantidad';
+        cantidadResumen.classList.toggle('text-warning-emphasis', !tieneCantidad);
+        cantidadResumen.classList.toggle('bg-warning-subtle', !tieneCantidad);
+
+        fila.querySelector('[data-resumen-stock]').textContent = tieneCantidad
+            ? `${formatoCantidadAjuste.format(stockActual)} → ${formatoCantidadAjuste.format(stockPrevisto)}`
+            : formatoCantidadAjuste.format(stockActual);
+        fila.querySelector('[data-resumen-alerta]').hidden = !faltaStock;
+        botonQuitar.dataset.quitarAjuste = checkbox.id;
+        botonQuitar.setAttribute('aria-label', `Quitar ${nombre} del ajuste`);
+        filas.append(fila);
+
+        if (!tieneCantidad) {
+            sinCantidad++;
+            return;
+        }
+        if (faltaStock) stockInsuficiente++;
+        totalesPorUnidad.set(unidad, (totalesPorUnidad.get(unidad) ?? 0) + cantidad);
+        if (esEntrada) {
+            const costoDigitado = Number(document.getElementById('inputCostoRow' + checkbox.value).value);
+            const costo = costoDigitado > 0 ? costoDigitado : Number(costoBase);
+            inversion += Math.round(cantidad * costo * 100) / 100;
+        }
     });
 
-    const badge = document.getElementById('badgeConteoSeleccionadosAjuste');
-    const txtBtn = document.getElementById('txtBtnGuardarCount');
-    const txtResumen = document.getElementById('txtResumenFisicoAjuste');
-    const tipo = document.getElementById('tipoAjusteHidden')?.value || 'ENTRADA';
-
-    if (badge) badge.textContent = `${count} seleccionado${count === 1 ? '' : 's'}`;
-    if (txtBtn) txtBtn.textContent = `${count} producto${count === 1 ? '' : 's'}`;
-    
-    let txtInv = (tipo === 'ENTRADA' && totalInversion > 0) ? ` &bull; Inversión estimada: <strong class="text-success">{{ $monedaSimbolo }} ${totalInversion.toLocaleString('es-BO', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong>` : '';
-    if (txtResumen) txtResumen.innerHTML = `${count} producto${count === 1 ? '' : 's'} seleccionado${count === 1 ? '' : 's'}${txtInv}`;
+    document.getElementById('resumenAjusteFilas').replaceChildren(filas);
+    document.getElementById('resumenAjusteVacio').hidden = cantidadProductos > 0;
+    document.getElementById('resumenAjusteLista').hidden = cantidadProductos === 0;
+    document.getElementById('resumenAjusteTotales').hidden = cantidadProductos === 0;
+    document.getElementById('resumenAjusteUnidades').textContent = Array.from(totalesPorUnidad,
+        ([unidad, cantidad]) => `${unidad} (${formatoCantidadAjuste.format(cantidad)})`).join(' · ');
+    document.getElementById('resumenAjusteInversion').textContent = esEntrada && inversion > 0
+        ? `Inversión estimada ${resumen.dataset.moneda} ${formatoImporteAjuste.format(inversion)}` : '';
+    document.getElementById('resumenAjusteAvisos').textContent = [
+        sinCantidad ? `${sinCantidad} sin cantidad` : '',
+        stockInsuficiente ? `${stockInsuficiente} con stock insuficiente` : '',
+    ].filter(Boolean).join(' · ');
 }
 
 // Filtro en vivo en la tabla del modal (Multi-palabra y Marca)
